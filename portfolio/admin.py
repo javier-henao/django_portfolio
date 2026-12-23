@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib import admin
 
 from .emails import send_contact_email
-from .models import ContactMessage, Profile, Project
+from .models import Certification, ContactMessage, Experience, Profile, Project
 
 admin.site.site_header = "Portafolio"
 admin.site.site_title = "Portafolio"
@@ -75,10 +75,23 @@ class ProfileAdmin(admin.ModelAdmin):
             },
         ),
         (
+            "Trayectoria",
+            {
+                "fields": ("skills", "languages", "languages_en"),
+                "description": "Habilidades e idiomas que se muestran en la sección Trayectoria.",
+            },
+        ),
+        (
             "Contacto",
             {
-                "fields": ("contact_email", "whatsapp"),
-                "description": "Destino del formulario y enlace de WhatsApp.",
+                "fields": ("contact_email", "whatsapp", "github_url", "linkedin_url"),
+                "description": "Destino del formulario, WhatsApp y perfiles profesionales.",
+            },
+        ),
+        (
+            "Navegación",
+            {
+                "fields": ("show_blog",),
             },
         ),
         (
@@ -127,3 +140,22 @@ class ContactMessageAdmin(admin.ModelAdmin):
             item.save(update_fields=["email_sent", "error"])
             sent += int(ok)
         self.message_user(request, f"Correos enviados: {sent} de {queryset.count()}.")
+
+
+@admin.register(Experience)
+class ExperienceAdmin(admin.ModelAdmin):
+    list_display = ("role", "company", "period", "order")
+    list_editable = ("order",)
+    search_fields = ("role", "company", "description")
+    fieldsets = (
+        ("Contenido", {"fields": ("order", "role", "company", "period", "description")}),
+        ("English", {"fields": ("role_en", "period_en", "description_en")}),
+    )
+
+
+@admin.register(Certification)
+class CertificationAdmin(admin.ModelAdmin):
+    list_display = ("name", "issuer", "year", "order")
+    list_editable = ("order",)
+    search_fields = ("name", "issuer")
+    fields = ("order", "name", "issuer", "year")

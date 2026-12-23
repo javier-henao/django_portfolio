@@ -12,16 +12,16 @@ colors:
   safelightAmber: "oklch(73% 0.15 58)"
   amberDeep: "oklch(50% 0.11 52)"
   amberInk: "oklch(12.5% 0.008 55)"
-  paperLight: "oklch(95% 0.012 80)"
-  paper2Light: "oklch(91% 0.014 78)"
-  paper3Light: "oklch(87% 0.016 75)"
-  inkLight: "oklch(15% 0.008 45)"
-  inkSoftLight: "oklch(30% 0.008 50)"
-  mutedLight: "oklch(45% 0.01 55)"
-  ruleLight: "oklch(80% 0.014 70)"
+  paperLight: "oklch(96% 0.004 230)"
+  paper2Light: "oklch(92.5% 0.005 230)"
+  paper3Light: "oklch(88% 0.007 230)"
+  inkLight: "oklch(15% 0.006 240)"
+  inkSoftLight: "oklch(30% 0.006 245)"
+  mutedLight: "oklch(45% 0.007 245)"
+  ruleLight: "oklch(80% 0.008 230)"
   amberLight: "oklch(60% 0.15 58)"
   amberTextLight: "oklch(46% 0.13 58)"
-  amberInkLight: "oklch(12% 0.008 45)"
+  amberInkLight: "oklch(12% 0.006 240)"
   errorDark: "oklch(72% 0.15 27)"
   errorLight: "oklch(50% 0.19 27)"
 typography:
@@ -104,7 +104,7 @@ components:
 The site is a print room with the lights off. A warm black ground sits a step
 lighter than a print's own black so photographs and type read as objects on
 it; the ink is fibre white; one amber safelight marks the action and the plate
-numbers. Light mode is the same system printed on fibre paper, not a second
+numbers. Light mode is the same system printed on cool proof paper, not a second
 theme.
 
 The work is the content: a large name in hairline condensed capitals, a
@@ -115,7 +115,7 @@ rules and a fine grain on wells. The page stays still like a print; motion
 answers an action (a submit, a hover) and never decorates the scroll.
 
 **Key Characteristics:**
-- Warm print-black and fibre-white in dark mode; fibre paper and dark ink in light mode.
+- Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.
 - One amber safelight, used only on the single primary action and the plate numbers.
 - Zero radius, 1px hairlines, flat tonal surfaces, no shadows.
 - Grayscale photographs printed deep; the construction-sign plates are the signature.
@@ -134,16 +134,16 @@ dark and a light value in `portfolio/static/tokens.css`.
 ### Neutral
 - **Print Black** (`oklch(12.5% 0.008 55)`), **Well** (`oklch(16% 0.009 55)`), **Surface** (`oklch(20.5% 0.01 55)`): the dark ground, the grained close band and the raised tonal step.
 - **Fibre Ink** (`oklch(92% 0.012 78)`), **Soft Ink** (`oklch(80% 0.012 75)`), **Muted** (`oklch(64% 0.012 65)`), **Rule** (`oklch(29% 0.01 55)`): text hierarchy and hairlines in dark mode.
-- **Fibre Paper** (`oklch(95% 0.012 80)`), **Paper 2/3** (`oklch(91% 0.014 78)`, `oklch(87% 0.016 75)`), **Ink** (`oklch(15% 0.008 45)`), **Soft Ink** (`oklch(30% 0.008 50)`), **Muted** (`oklch(45% 0.01 55)`), **Rule** (`oklch(80% 0.014 70)`): the light-mode paper flip.
+- **Proof Paper** (`oklch(96% 0.004 230)`), **Paper 2/3** (`oklch(92.5% 0.005 230)`, `oklch(88% 0.007 230)`), **Ink** (`oklch(15% 0.006 240)`), **Soft Ink** (`oklch(30% 0.006 245)`), **Muted** (`oklch(45% 0.007 245)`), **Rule** (`oklch(80% 0.008 230)`): the light-mode cool proof-paper flip.
 - **Error** (`oklch(72% 0.15 27)` dark / `oklch(50% 0.19 27)` light): field and summary errors only.
 
 **The Safelight Rule.** The safelight lights a control or a number: one filled
 primary per view plus the plate numerals. Never an amber heading, band, glow,
 gradient or section field.
 
-**The Paper Flip Rule.** Light mode swaps the ground and ink tokens one-for-one
-and darkens amber for contrast; it never introduces a second accent or a warm
-cream-and-terracotta palette.
+**The Paper Flip Rule.** Light mode swaps the dark ground for cool proof paper
+and darkens the ink and amber for contrast; it never introduces a second accent
+or a warm cream-and-terracotta palette.
 
 ## Typography
 
@@ -177,8 +177,8 @@ text is never under `1rem` and prose never below 1.3 line-height.
 ## Layout
 
 - **Container:** `1440px` max, centred, gutters `64px` / `24px` (`≤60rem`) / `16px` (`≤40rem`); 12-column grid `repeat(12, minmax(0, 1fr))` with `32px` column gap (`16px` on phones).
-- **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 77px)`) with the name at poster scale, one sentence, two actions, and a **contact-sheet strip** inside the first screen: a 160px square grayscale portrait with the role caption beside the three-project index (hairline rows, amber numerals). At `≤40rem` the strip stacks portrait above the index; the close band is a grained well.
-- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Proyectos → CV close → Contacto; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
+- **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 77px)`) with the name at poster scale, one sentence, two actions, and a **contact-sheet strip** inside the first screen: a 200px square grayscale portrait with the role caption beside the three-project index (hairline rows, amber numerals, 17px titles). At `≤40rem` the strip stacks a 160px portrait above the index; the close band is a grained well.
+- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Trayectoria → Proyectos → CV close → Contacto; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
 - **Nav:** one line, `76px` high, wordmark left; right side: theme toggle, language link, Blog, Contacto, CV. At `≤40rem` the nav wraps and the CV button is hidden from the bar (it remains in the hero and the close band).
 - **Footer:** three columns — wordmark + role, real links (Inicio, Contacto, Blog, CV), copyright.
 - **Spacing tokens:** `2, 4, 8, 12, 16, 24, 40, 64, 96, 144px` (`--space-3xs` … `--space-4xl`).
@@ -213,7 +213,7 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Language link:** one text link showing the other language (`English` / `Español`) with `hreflang` and `lang`; keeps the current path.
 
 ### Hero contact strip
-- **Shape:** two-up row under the hero actions, centred; left: 160px square grayscale portrait (`figure` with role caption in Barlow `0.8125rem` muted); right: an ordered list of up to three projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1rem`, 44px minimum row height.
+- **Shape:** two-up row under the hero actions, centred; left: 200px square grayscale portrait (`figure` with role caption in Barlow `0.875rem` muted); right: an ordered list of up to three projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1.0625rem`, 44px minimum row height.
 - **Links:** the row links to the project URL when present (same destination as the index below); hover turns the title amber-text. No images, no arrows, no eyebrow label: the list is named for assistive tech with `aria-label="Proyectos"`.
 - **Mobile:** at `≤40rem` the strip stacks (portrait above the index, 24px gap) and the index takes the full column width.
 
@@ -221,6 +221,10 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Shape:** 4:3 square image, grayscale `contrast(1.18) brightness(0.97)`, caption `Placa 01` in muted Barlow.
 - **Index row:** 12-column row separated by hairlines; amber plate numeral (`01`, `02`, `03`, tabular) on the left, title/description/link in the middle, plate on the right. On phones the numeral sits above the title and the plate spans the column.
 - **Hover:** linked title and `Ver proyecto` turn amber-text; no image zoom, no lift.
+
+### Trayectoria
+- **Layout:** 12-column section between Perfil and Proyectos; left 7 columns hold the experience list (rows under 1px rules: muted period, display 400 role at `--text-xl`, company, short description at 58ch); right 4 columns hold certifications (rows under rules: name + issuer/year in parentheses), skills and languages as short lines. Subheads (`Experiencia`, `Certificaciones`, `Habilidades`, `Idiomas`) are `h3` set in Barlow `1rem` muted, sentence case, untracked. At `≤60rem` both columns stack full width.
+- **Admin:** `Experiencia` and `Certificaciones` are editable lists; `Habilidades`, `Idiomas` and the GitHub/LinkedIn URLs live in **Contenido del sitio**.
 
 ### Collector's sheet (Perfil)
 - Rows under 1px rules: muted Barlow label on the left, display capitals value on the right; empty values hide the row. Portrait at `300px` max, square, grayscale, with a caption.
@@ -259,3 +263,4 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Don't** invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.
 - **Don't** turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.
 - **Don't** add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied.
+- **Don't** invent feedback or testimonials; the Trayectoria rows come from the CV and are edited in the admin.

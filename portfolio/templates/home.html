@@ -100,6 +100,58 @@
   </div>
 </section>
 
+<section class="section" id="trayectoria">
+  <div class="container">
+    <div class="section-head">
+      <h2>{% trans "Trayectoria" %}</h2>
+    </div>
+    <div class="career-grid">
+      <div class="career-main">
+        <h3 class="career-title">{% trans "Experiencia" %}</h3>
+        <ol class="experience-list">
+          {% for job in experience %}
+          <li class="experience-row">
+            <p class="experience-period">{{ job|localized:"period" }}</p>
+            <h4 class="experience-role">{{ job|localized:"role" }}</h4>
+            <p class="experience-company">{{ job.company }}</p>
+            {% with description=job|localized:"description" %}
+            {% if description %}
+            <p class="experience-desc">{{ description|linebreaksbr }}</p>
+            {% endif %}
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      <aside class="career-aside">
+        {% if certifications %}
+        <h3 class="career-title">{% trans "Certificaciones" %}</h3>
+        <ul class="cert-list">
+          {% for cert in certifications %}
+          <li>
+            <span class="cert-name">{{ cert.name }}</span>
+            {% if cert.issuer or cert.year %}
+            <span class="cert-meta">{{ cert.issuer }}{% if cert.issuer and cert.year %} ({{ cert.year }}){% elif cert.year %}{{ cert.year }}{% endif %}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if site.skills %}
+        <h3 class="career-title">{% trans "Habilidades" %}</h3>
+        <p class="career-line">{{ site.skills }}</p>
+        {% endif %}
+        {% with languages=site|localized:"languages" %}
+        {% if languages %}
+        <h3 class="career-title">{% trans "Idiomas" %}</h3>
+        <p class="career-line">{{ languages }}</p>
+        {% endif %}
+        {% endwith %}
+      </aside>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="proyectos">
   <div class="container">
     <div class="section-head">
@@ -216,6 +268,12 @@
         <p class="contact-lede">{% trans "También puedes escribirme directo:" %}</p>
         <a class="contact-link" href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
         <a class="contact-link" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">WhatsApp {{ site.whatsapp }}</a>
+        {% if site.github_url %}
+        <a class="contact-link" href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub</a>
+        {% endif %}
+        {% if site.linkedin_url %}
+        <a class="contact-link" href="{{ site.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
+        {% endif %}
       </aside>
     </div>
   </div>

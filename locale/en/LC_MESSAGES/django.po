@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:37-0500\n"
+"POT-Creation-Date: 2026-12-22 20:59-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: blog/templates/posts.html:6
+#: blog/templates/posts.html:6 blog/templates/posts.html:8
 #, python-format
 msgid ""
 "Notas de %(name)s sobre desarrollo de software, ciberseguridad e "
@@ -26,11 +26,11 @@ msgstr ""
 "Notes by %(name)s on software development, cybersecurity and artificial "
 "intelligence."
 
-#: blog/templates/posts.html:29
+#: blog/templates/posts.html:31
 msgid "No hay entradas todavía."
 msgstr "No posts yet."
 
-#: blog/templates/posts.html:34
+#: blog/templates/posts.html:36
 msgid "Más entradas"
 msgstr "More posts"
 
@@ -39,25 +39,26 @@ msgid "Contacto desde el portafolio"
 msgstr "Contact from the portfolio"
 
 #: portfolio/emails.py:54 portfolio/forms.py:8
-#: portfolio/templates/home.html:163
+#: portfolio/templates/home.html:239
 msgid "Nombre"
 msgstr "Name"
 
 #: portfolio/emails.py:55 portfolio/forms.py:13
-#: portfolio/templates/home.html:170
+#: portfolio/templates/home.html:246
 msgid "Correo"
 msgstr "Email"
 
-#: portfolio/forms.py:18 portfolio/templates/home.html:178
+#: portfolio/forms.py:18 portfolio/templates/home.html:254
 msgid "Mensaje"
 msgstr "Message"
 
-#: portfolio/templates/home.html:4 portfolio/templates/layout.html:11
+#: portfolio/templates/home.html:4 portfolio/templates/layout.html:13
+#: portfolio/templates/layout.html:18
 msgid "Portafolio"
 msgstr "Portfolio"
 
-#: portfolio/templates/home.html:13 portfolio/templates/home.html:122
-#: portfolio/templates/partials/navbar.html:26
+#: portfolio/templates/home.html:13 portfolio/templates/home.html:198
+#: portfolio/templates/partials/navbar.html:28
 msgid "Descargar CV"
 msgstr "Download CV"
 
@@ -65,92 +66,112 @@ msgstr "Download CV"
 msgid "Ver proyectos"
 msgstr "View projects"
 
-#: portfolio/templates/home.html:23
-msgid "Perfil"
-msgstr "Profile"
-
-#: portfolio/templates/home.html:36
-msgid "Rol"
-msgstr "Role"
-
-#: portfolio/templates/home.html:44
-msgid "Formación"
-msgstr "Education"
-
-#: portfolio/templates/home.html:52
-msgid "Especialidad"
-msgstr "Specialty"
-
-#: portfolio/templates/home.html:60
-msgid "En curso"
-msgstr "Currently learning"
-
-#: portfolio/templates/home.html:68
-msgid "Enfoque"
-msgstr "Focus"
-
-#: portfolio/templates/home.html:82
+#: portfolio/templates/home.html:21 portfolio/templates/home.html:158
 msgid "Proyectos"
 msgstr "Projects"
 
-#: portfolio/templates/home.html:104
+#: portfolio/templates/home.html:47
+msgid "Perfil"
+msgstr "Profile"
+
+#: portfolio/templates/home.html:60
+msgid "Rol"
+msgstr "Role"
+
+#: portfolio/templates/home.html:68
+msgid "Formación"
+msgstr "Education"
+
+#: portfolio/templates/home.html:76
+msgid "Especialidad"
+msgstr "Specialty"
+
+#: portfolio/templates/home.html:84
+msgid "En curso"
+msgstr "Currently learning"
+
+#: portfolio/templates/home.html:92
+msgid "Enfoque"
+msgstr "Focus"
+
+#: portfolio/templates/home.html:106
+msgid "Trayectoria"
+msgstr "Career"
+
+#: portfolio/templates/home.html:110
+msgid "Experiencia"
+msgstr "Experience"
+
+#: portfolio/templates/home.html:128
+msgid "Certificaciones"
+msgstr "Certifications"
+
+#: portfolio/templates/home.html:141
+msgid "Habilidades"
+msgstr "Skills"
+
+#: portfolio/templates/home.html:146
+msgid "Idiomas"
+msgstr "Languages"
+
+#: portfolio/templates/home.html:180
 msgid "Ver proyecto"
 msgstr "View project"
 
-#: portfolio/templates/home.html:109
+#: portfolio/templates/home.html:185
 msgid "Placa"
 msgstr "Plate"
 
-#: portfolio/templates/home.html:130 portfolio/templates/layout.html:51
-#: portfolio/templates/partials/navbar.html:25
+#: portfolio/templates/home.html:206 portfolio/templates/layout.html:67
+#: portfolio/templates/partials/navbar.html:27
 msgid "Contacto"
 msgstr "Contact"
 
-#: portfolio/templates/home.html:131
+#: portfolio/templates/home.html:207
 msgid "Cuéntame qué necesitas y te respondo."
 msgstr "Tell me what you need and I'll get back to you."
 
-#: portfolio/templates/home.html:137
+#: portfolio/templates/home.html:213
 msgid "Mensaje enviado"
 msgstr "Message sent"
 
-#: portfolio/templates/home.html:138
+#: portfolio/templates/home.html:214
 msgid "Gracias por escribir. Te responderé pronto."
 msgstr "Thanks for writing. I'll reply soon."
 
-#: portfolio/templates/home.html:139
+#: portfolio/templates/home.html:215
 msgid "Enviar otro mensaje"
 msgstr "Send another message"
 
-#: portfolio/templates/home.html:146
+#: portfolio/templates/home.html:222
 msgid "Revisa los campos marcados"
 msgstr "Check the marked fields"
 
-#: portfolio/templates/home.html:184
+#: portfolio/templates/home.html:260
 msgid "Web"
 msgstr "Website"
 
-#: portfolio/templates/home.html:187
+#: portfolio/templates/home.html:263
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: portfolio/templates/home.html:187
+#: portfolio/templates/home.html:263
 msgid "Enviar mensaje"
 msgstr "Send message"
 
-#: portfolio/templates/home.html:192
+#: portfolio/templates/home.html:268
 msgid "También puedes escribirme directo:"
 msgstr "You can also reach me directly:"
 
-#: portfolio/templates/layout.html:34
+#: portfolio/templates/layout.html:50
 msgid "Saltar al contenido"
 msgstr "Skip to content"
 
-#: portfolio/templates/layout.html:49
+#: portfolio/templates/layout.html:65
 msgid "Pie de página"
 msgstr "Footer"
 
-#: portfolio/templates/layout.html:50
+#: portfolio/templates/layout.html:66
 msgid "Inicio"
 msgstr "Home"
 
@@ -167,11 +188,11 @@ msgstr "Switch to light mode"
 msgid "Cambiar a modo oscuro"
 msgstr "Switch to dark mode"
 
-#: portfolio/views.py:34
+#: portfolio/views.py:37
 msgid "Espera un momento antes de enviar otro mensaje."
 msgstr "Please wait a moment before sending another message."
 
-#: portfolio/views.py:59
+#: portfolio/views.py:62
 msgid ""
 "No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme por WhatsApp."
 msgstr ""

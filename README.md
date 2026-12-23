@@ -73,8 +73,10 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
   enfoque), introducción de proyectos, texto y PDF del CV y meta descripción.
   Deja vacía una fila de la ficha para ocultarla.
 - **Proyectos**: título, descripción, imagen y enlace (con título y descripción en inglés).
-- **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés).
+- **Experiencias** y **Certificaciones**: la sección Trayectoria de la home; se editan como listas.
+- **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés). El enlace Blog del nav está oculto por defecto (`Contenido del sitio → Mostrar Blog en la navegación`); actívalo cuando haya entradas reales.
 - **Mensajes de contacto**: copia de cada mensaje recibido, estado del envío y acción para reenviar.
+- **Contenido del sitio**: incluye habilidades, idiomas y perfiles GitHub/LinkedIn, que alimentan Trayectoria, Contacto y el JSON-LD `Person`.
 
 Los botones «Descargar CV» usan el PDF subido; si no hay ninguno, sirven el
 del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf`).
@@ -151,9 +153,10 @@ caché del navegador.
 - Fuentes autoalojadas en `portfolio/static/fonts/` (`fonts.css`, subsets latin y
   latin-ext, `font-display: swap`, preload del display 200 y Barlow 400); sin
   peticiones a Google Fonts.
+- Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
-  retrato de 160 px con el rol y el índice de los tres proyectos; en móvil se
-  apila retrato arriba e índice abajo.
+  retrato de 200 px con el rol y el índice de los tres proyectos;
+  en móvil se apila un retrato de 160 px arriba y el índice abajo.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current` en el blog, foco visible,
   resumen de errores con foco al enviar, panel de éxito enfocado, objetivos
   táctiles de 44 px en el nav, `prefers-contrast`/`forced-colors`, y

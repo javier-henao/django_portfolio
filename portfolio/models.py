@@ -137,6 +137,26 @@ class Profile(models.Model):
         default="Backend, data and security",
     )
 
+    skills = CharField(
+        "habilidades",
+        max_length=300,
+        blank=True,
+        default="Python, Django, SQL, Power BI, Cybersecurity Fundamentals, Scrum",
+    )
+    languages = CharField("idiomas", max_length=120, blank=True, default="Inglés A2")
+    languages_en = CharField(
+        "idiomas (inglés)", max_length=120, blank=True, default="English A2"
+    )
+    github_url = models.URLField(
+        "GitHub", blank=True, default="https://github.com/javier-henao"
+    )
+    linkedin_url = models.URLField("LinkedIn", blank=True)
+    show_blog = models.BooleanField(
+        "mostrar Blog en la navegación",
+        default=False,
+        help_text="Actívalo cuando haya entradas reales en el blog.",
+    )
+
     contact_email = models.EmailField(default="contacto@javierhenao.com")
     whatsapp = CharField(
         max_length=30,
@@ -199,3 +219,43 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} <{self.email}>"
+
+
+class Experience(models.Model):
+    """Trayectoria laboral (fila editable en el admin)."""
+
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    role = CharField("cargo", max_length=140)
+    role_en = CharField("cargo (inglés)", max_length=140, blank=True, default="")
+    company = CharField("empresa", max_length=140)
+    period = CharField("periodo", max_length=80)
+    period_en = CharField("periodo (inglés)", max_length=80, blank=True, default="")
+    description = models.TextField("descripción", blank=True, default="")
+    description_en = models.TextField(
+        "descripción (inglés)", blank=True, default=""
+    )
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "experiencia"
+        verbose_name_plural = "experiencias"
+
+    def __str__(self):
+        return f"{self.role} · {self.company}"
+
+
+class Certification(models.Model):
+    """Certificación (fila editable en el admin)."""
+
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    name = CharField("nombre", max_length=160)
+    issuer = CharField("emisor", max_length=120, blank=True, default="")
+    year = CharField("año", max_length=20, blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "certificación"
+        verbose_name_plural = "certificaciones"
+
+    def __str__(self):
+        return self.name

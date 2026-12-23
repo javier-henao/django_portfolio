@@ -12,6 +12,20 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <title>{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}</title>
     <meta name="description" content="{% block description %}{{ site|localized:"meta_description" }}{% endblock %}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="{{ site.name }}">
+    <meta property="og:title" content="{% block og_title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site|localized:"meta_description" }}{% endblock %}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ og_image_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ site.name }}">
+    <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}es_CO{% endif %}">
+    <meta property="og:locale:alternate" content="{% if LANGUAGE_CODE == 'en' %}es_CO{% else %}en_US{% endif %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{{ person_jsonld|safe }}</script>
     <link rel="alternate" hreflang="es" href="{{ es_abs }}">
     <link rel="alternate" hreflang="en" href="{{ en_abs }}">
     <link rel="alternate" hreflang="x-default" href="{{ es_abs }}">
@@ -51,8 +65,16 @@
             <nav class="footer-links" aria-label="{% trans 'Pie de página' %}">
                 <a href="{% url 'home' %}">{% trans "Inicio" %}</a>
                 <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
+                {% if site.show_blog %}
                 <a href="{% url 'blog:posts' %}">Blog</a>
+                {% endif %}
                 <a href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>
+                {% if site.github_url %}
+                <a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub</a>
+                {% endif %}
+                {% if site.linkedin_url %}
+                <a href="{{ site.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
+                {% endif %}
             </nav>
             <p class="footer-note">© {% now "Y" %} {{ site.name }}</p>
         </div>

@@ -4,6 +4,9 @@
 {% block title %}{{ post|localized:"title" }} · {{ site.name }}{% endblock %}
 
 {% block description %}{{ post|localized:"description"|striptags|truncatechars:150 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post|localized:"title" }} · {{ site.name }}{% endblock %}
+{% block og_description %}{{ post|localized:"description"|striptags|truncatechars:150 }}{% endblock %}
 
 {% block content %}
 

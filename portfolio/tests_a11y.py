@@ -14,6 +14,7 @@ class AccessibilityMarkupTests(TestCase):
         self.assertContains(english, "Skip to content")
 
     def test_blog_is_marked_as_current_page(self):
+        Profile.objects.update_or_create(pk=1, defaults={"show_blog": True})
         blog = self.client.get("/blog/")
         self.assertContains(blog, 'aria-current="page"')
 

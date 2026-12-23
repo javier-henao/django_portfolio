@@ -218,7 +218,7 @@ h3 {
 
 .hero-portrait {
   flex: none;
-  width: 160px;
+  width: 200px;
   margin: 0;
 }
 
@@ -232,7 +232,7 @@ h3 {
 .hero-portrait figcaption {
   margin-top: var(--space-xs);
   color: var(--color-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .hero-projects {
@@ -258,7 +258,7 @@ h3 {
   box-sizing: border-box;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.15;
   text-transform: uppercase;
@@ -996,6 +996,11 @@ html[data-theme="light"] .grained::after {
     order: -1;
   }
 
+  .career-main,
+  .career-aside {
+    grid-column: 1 / -1;
+  }
+
   .feature-text,
   .post-feature .post-thumb {
     grid-column: 1 / -1;
@@ -1034,6 +1039,10 @@ html[data-theme="light"] .grained::after {
     width: 100%;
   }
 
+  .hero-portrait {
+    width: 160px;
+  }
+
   .portrait img {
     max-width: 100%;
   }
@@ -1055,6 +1064,153 @@ html[data-theme="light"] .grained::after {
   .field-row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Trayectoria */
+
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2xl) var(--gap-columns);
+  align-items: start;
+}
+
+.career-main {
+  grid-column: 1 / span 7;
+}
+
+.career-aside {
+  grid-column: 9 / span 4;
+}
+
+.career-title {
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.experience-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.experience-row {
+  padding-block: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.experience-period {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.experience-role {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+.experience-company {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+
+.experience-desc {
+  max-width: 58ch;
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.cert-list {
+  margin: 0 0 var(--space-xl);
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.cert-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.cert-name {
+  color: var(--color-ink);
+  font-size: var(--text-md);
+}
+
+.cert-meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.career-line {
+  max-width: 36ch;
+  margin: 0 0 var(--space-xl);
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* Error pages */
+
+.error-body {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+}
+
+.error-page {
+  padding-block: var(--space-3xl);
+}
+
+.error-page .wordmark {
+  display: inline-block;
+  margin-bottom: var(--space-3xl);
+}
+
+.error-code {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 18vw, 12rem);
+  font-weight: 200;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.error-page h1 {
+  margin-top: var(--space-lg);
+  font-size: var(--text-section);
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+
+.error-note {
+  max-width: 52ch;
+  margin-top: var(--space-lg);
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+  font-weight: 300;
+}
+
+.error-page .hero-actions {
+  justify-content: flex-start;
 }
 
 /* Preferencias de accesibilidad */

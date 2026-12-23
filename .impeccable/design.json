@@ -36,17 +36,17 @@
       },
       "paperLight": {
         "role": "neutral",
-        "displayName": "Fibre Paper",
-        "canonical": "oklch(95% 0.012 80)",
+        "displayName": "Proof Paper",
+        "canonical": "oklch(96% 0.004 230)",
         "tonalRamp": [
-          "oklch(15% 0.008 45)",
-          "oklch(30% 0.008 50)",
-          "oklch(45% 0.01 55)",
-          "oklch(62% 0.012 60)",
-          "oklch(75% 0.014 65)",
-          "oklch(80% 0.014 70)",
-          "oklch(87% 0.016 75)",
-          "oklch(95% 0.012 80)"
+          "oklch(15% 0.006 240)",
+          "oklch(30% 0.006 245)",
+          "oklch(45% 0.007 245)",
+          "oklch(62% 0.006 240)",
+          "oklch(75% 0.007 235)",
+          "oklch(80% 0.008 230)",
+          "oklch(88% 0.007 230)",
+          "oklch(96% 0.004 230)"
         ]
       },
       "errorDark": {
@@ -137,9 +137,9 @@
   ],
   "narrative": {
     "northStar": "The Darkroom Print",
-    "overview": "The site is a print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action and the plate numbers. Light mode is the same system printed on fibre paper, not a second theme. The work is the content: a large name in hairline condensed capitals, a collector's sheet for the profile, and the projects printed as grayscale plates under full-width hairlines. Amber is scarce. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. The page stays still like a print; motion answers an action (a submit, a hover) and never decorates the scroll.",
+    "overview": "The site is a print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action and the plate numbers. Light mode is the same system printed on cool proof paper, not a second theme. The work is the content: a large name in hairline condensed capitals, a collector's sheet for the profile, and the projects printed as grayscale plates under full-width hairlines. Amber is scarce. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. The page stays still like a print; motion answers an action (a submit, a hover) and never decorates the scroll.",
     "keyCharacteristics": [
-      "Warm print-black and fibre-white in dark mode; fibre paper and dark ink in light mode.",
+      "Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.",
       "One amber safelight, used only on the single primary action and the plate numbers.",
       "Zero radius, 1px hairlines, flat tonal surfaces, no shadows.",
       "Grayscale photographs printed deep; the construction-sign plates are the signature.",

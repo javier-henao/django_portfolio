@@ -210,7 +210,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Cambia esta versión al modificar CSS/JS para romper la caché del navegador.
-ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-12-23-3")
+ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-12-23-4")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_DIR / "media"

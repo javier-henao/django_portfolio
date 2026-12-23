@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="text-scale" content="scale">
+    <meta name="robots" content="noindex">
+    <title>404 · Javier Henao</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("theme");
+                var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+                document.documentElement.dataset.theme = theme;
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preload" href="{% static 'fonts/sofia-sans-extra-condensed-200-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/barlow-400-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'fonts.css' %}?v=2026-12-23-4">
+    <link rel="stylesheet" href="{% static 'tokens.css' %}?v=2026-12-23-4">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=2026-12-23-4">
+    <link rel="stylesheet" href="{% static 'main.css' %}?v=2026-12-23-4">
+</head>
+<body class="error-body">
+    <main class="container error-page">
+        <a class="wordmark" href="/">Javier Henao</a>
+        <p class="error-code">404</p>
+        <h1>Página no encontrada<br>Page not found</h1>
+        <p class="error-note">La página que buscas no existe o cambió de lugar. The page you are looking for does not exist or has moved.</p>
+        <div class="hero-actions">
+            <a class="btn btn--primary" href="/">Inicio</a>
+            <a class="btn" href="/en/">English home</a>
+        </div>
+    </main>
+</body>
+</html>
