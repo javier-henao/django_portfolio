@@ -528,10 +528,9 @@ html[data-theme="light"] .grained::after {
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.15;
   overflow-wrap: break-word;
   text-decoration: none;
-  text-transform: uppercase;
   transition: color var(--dur-short) var(--ease-out);
 }
 
@@ -858,6 +857,15 @@ html[data-theme="light"] .grained::after {
     flex-wrap: wrap;
     gap: var(--space-sm) var(--space-md);
     padding-block: var(--space-md);
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .nav-links .btn {
+    display: none;
   }
 
   .hero-role {

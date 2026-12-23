@@ -1,8 +1,9 @@
 {% extends 'layout.html' %}
+{% load i18n i18n_extras %}
 
 {% block title %}Blog · {{ site.name }}{% endblock %}
 
-{% block description %}Notas de Javier Henao sobre desarrollo de software, ciberseguridad e inteligencia artificial.{% endblock %}
+{% block description %}{% blocktranslate with name=site.name %}Notas de {{ name }} sobre desarrollo de software, ciberseguridad e inteligencia artificial.{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 
@@ -11,36 +12,40 @@
     <h1>Blog</h1>
   </div>
   {% for post in posts|slice:":1" %}
+  {% with title=post|localized:"title" description=post|localized:"description" %}
   <article class="post-feature">
     <div class="feature-text">
-      <span class="post-date">{{ post.date|date:"j" }} de {{ post.date|date:"F"|lower }} de {{ post.date|date:"Y" }}</span>
-      <h2><a href="{% url 'blog:post_detail' post.id %}">{{ post.title }}</a></h2>
-      <p>{{ post.description|striptags|truncatechars:240 }}</p>
+      <span class="post-date">{{ post.date|date:"DATE_FORMAT" }}</span>
+      <h2><a href="{% url 'blog:post_detail' post.id %}">{{ title }}</a></h2>
+      <p>{{ description|striptags|truncatechars:240 }}</p>
     </div>
     <figure class="post-thumb">
-      <img src="{{ post.image.url }}" alt="{{ post.title }}" decoding="async">
+      <img src="{{ post.image.url }}" alt="{{ title }}" decoding="async">
     </figure>
   </article>
+  {% endwith %}
   {% empty %}
   <h1>Blog</h1>
-  <p>No hay entradas todavía.</p>
+  <p>{% trans "No hay entradas todavía." %}</p>
   {% endfor %}
 </section>
 
 {% if posts|length > 1 %}
-<section class="blog-more container" aria-label="Más entradas">
+<section class="blog-more container" aria-label="{% trans 'Más entradas' %}">
   <ul class="post-list">
     {% for post in posts|slice:"1:" %}
+    {% with title=post|localized:"title" description=post|localized:"description" %}
     <li class="post-row">
       <div class="post-body">
-        <span class="post-date">{{ post.date|date:"j" }} de {{ post.date|date:"F"|lower }} de {{ post.date|date:"Y" }}</span>
-        <h2><a href="{% url 'blog:post_detail' post.id %}">{{ post.title }}</a></h2>
-        <p>{{ post.description|striptags|truncatechars:140 }}</p>
+        <span class="post-date">{{ post.date|date:"DATE_FORMAT" }}</span>
+        <h2><a href="{% url 'blog:post_detail' post.id %}">{{ title }}</a></h2>
+        <p>{{ description|striptags|truncatechars:140 }}</p>
       </div>
       <figure class="post-thumb">
-        <img src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy" decoding="async">
+        <img src="{{ post.image.url }}" alt="{{ title }}" loading="lazy" decoding="async">
       </figure>
     </li>
+    {% endwith %}
     {% endfor %}
   </ul>
 </section>

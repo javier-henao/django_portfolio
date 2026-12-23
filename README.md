@@ -72,8 +72,9 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
   portada, bio, ficha del perfil (rol, formación, especialidad, en curso y
   enfoque), introducción de proyectos, texto y PDF del CV y meta descripción.
   Deja vacía una fila de la ficha para ocultarla.
-- **Proyectos**: título, descripción, imagen y enlace.
-- **Blog**: entradas con fecha, imagen y contenido.
+- **Proyectos**: título, descripción, imagen y enlace (con título y descripción en inglés).
+- **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés).
+- **Mensajes de contacto**: copia de cada mensaje recibido, estado del envío y acción para reenviar.
 
 Los botones «Descargar CV» usan el PDF subido; si no hay ninguno, sirven el
 del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf`).
@@ -82,21 +83,50 @@ del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity
 
 La sección `#contacto` de la home envía un correo al `contact_email` del
 contenido del sitio (por defecto `contacto@javierhenao.com`) y muestra el
-WhatsApp y el correo directos. Para que el formulario envíe, configura SMTP:
+WhatsApp y el correo directos. El envío usa la **API HTTPS de Resend**
+(Railway bloquea SMTP salvo en el plan Pro):
 
-| Variable               | Ejemplo                                      |
+1. Crea una cuenta en Resend y verifica `javierhenao.com` (añade en Cloudflare
+   los registros DKIM/SPF que indique Resend; no toques los MX de Email
+   Routing).
+2. Crea una API key con permiso de envío.
+3. Define en Railway:
+
+| Variable               | Valor                                        |
 | ---------------------- | -------------------------------------------- |
-| `EMAIL_HOST`           | `smtp.gmail.com` o `smtp.resend.com`         |
-| `EMAIL_PORT`           | `587`                                        |
-| `EMAIL_USE_TLS`        | `True`                                       |
-| `EMAIL_HOST_USER`      | `contacto@javierhenao.com` / `resend`        |
-| `EMAIL_HOST_PASSWORD`  | contraseña de aplicación / API key           |
-| `DEFAULT_FROM_EMAIL`   | `contacto@javierhenao.com`                   |
+| `RESEND_API_KEY`       | `re_...`                                     |
+| `DEFAULT_FROM_EMAIL`   | `Portafolio <no-reply@javierhenao.com>`      |
 | `CONTACT_EMAIL`        | `contacto@javierhenao.com` (respaldo)        |
 
-Sin `EMAIL_HOST`, el formulario no finge un envío: muestra un aviso y deja a
-la vista el correo y el WhatsApp. En desarrollo (con `DEBUG=True`) los correos
-se imprimen en la consola.
+Cada mensaje se guarda en **Mensajes de contacto** (admin), con el estado del
+envío y el error si falla; desde ahí se puede reenviar. Hay un límite de un
+envío cada 60 s por sesión y un campo trampa antispam.
+
+Si existe `EMAIL_HOST` se usa SMTP como respaldo (por ejemplo en desarrollo
+con Mailpit). Sin `RESEND_API_KEY` ni `EMAIL_HOST`, en producción el formulario
+muestra un aviso y deja a la vista el correo y el WhatsApp; con `DEBUG=True`
+los correos se imprimen en la consola.
+
+### Idiomas (ES / EN)
+
+- Español en `/` y `/blog/`; inglés en `/en/` y `/en/blog/`. El cambio de
+  idioma está en el nav y conserva la página actual.
+- Textos de la interfaz en `locale/en/LC_MESSAGES/django.po` (y `.mo`
+  compilado, que es el que se commitea). Tras cambiarlos:
+
+  ```bash
+  python manage.py makemessages -l en --ignore=.venv
+  # editar locale/en/LC_MESSAGES/django.po
+  python manage.py compilemessages --ignore=.venv
+  ```
+
+- El contenido dinámico tiene campos `_en` en **Contenido del sitio**,
+  **Proyectos** y **Blog**. Si un campo en inglés está vacío, se muestra el
+  texto en español. Los proyectos y el post inicial ya traen traducción; los
+  nuevos se traducen desde el admin.
+- El CV en inglés es opcional (`CV en inglés` en el admin); si está vacío se
+  sirve el PDF en español.
+- `hreflang` y `<html lang>` se generan en `layout.html`.
 
 ### Modo claro y oscuro
 

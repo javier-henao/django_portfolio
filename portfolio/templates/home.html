@@ -1,26 +1,26 @@
 {% extends 'layout.html' %}
-{% load static %}
+{% load static i18n i18n_extras %}
 
-{% block title %}{{ site.name }} · Portafolio{% endblock %}
+{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}
 
 {% block content %}
 
 <section class="hero">
   <div class="container hero-inner">
     <h1>{{ site.name }}</h1>
-    <p class="hero-sentence">{{ site.hero_sentence }}</p>
+    <p class="hero-sentence">{{ site|localized:"hero_sentence" }}</p>
     <div class="hero-actions">
-      <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener">Descargar CV</a>
-      <a class="btn" href="#proyectos">Ver proyectos</a>
+      <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
+      <a class="btn" href="#proyectos">{% trans "Ver proyectos" %}</a>
     </div>
-    <p class="hero-role">{{ site.role }}</p>
+    <p class="hero-role">{{ site|localized:"role" }}</p>
   </div>
 </section>
 
 <section class="section section--tight" id="perfil">
   <div class="container">
     <div class="section-head">
-      <h2>Perfil</h2>
+      <h2>{% trans "Perfil" %}</h2>
     </div>
     <div class="profile-grid">
       <figure class="portrait">
@@ -28,38 +28,48 @@
         <figcaption>{{ site.name }}</figcaption>
       </figure>
       <div class="profile-body">
-        <p class="profile-bio">{{ site.bio|linebreaksbr }}</p>
+        <p class="profile-bio">{{ site|localized:"bio"|linebreaksbr }}</p>
         <dl class="sheet">
-          {% if site.sheet_role %}
+          {% with value=site|localized:"sheet_role" %}
+          {% if value %}
           <div class="sheet-row">
-            <dt>Rol</dt>
-            <dd>{{ site.sheet_role }}</dd>
+            <dt>{% trans "Rol" %}</dt>
+            <dd>{{ value }}</dd>
           </div>
           {% endif %}
-          {% if site.sheet_education %}
+          {% endwith %}
+          {% with value=site|localized:"sheet_education" %}
+          {% if value %}
           <div class="sheet-row">
-            <dt>Formación</dt>
-            <dd>{{ site.sheet_education }}</dd>
+            <dt>{% trans "Formación" %}</dt>
+            <dd>{{ value }}</dd>
           </div>
           {% endif %}
-          {% if site.sheet_specialty %}
+          {% endwith %}
+          {% with value=site|localized:"sheet_specialty" %}
+          {% if value %}
           <div class="sheet-row">
-            <dt>Especialidad</dt>
-            <dd>{{ site.sheet_specialty }}</dd>
+            <dt>{% trans "Especialidad" %}</dt>
+            <dd>{{ value }}</dd>
           </div>
           {% endif %}
-          {% if site.sheet_learning %}
+          {% endwith %}
+          {% with value=site|localized:"sheet_learning" %}
+          {% if value %}
           <div class="sheet-row">
-            <dt>En curso</dt>
-            <dd>{{ site.sheet_learning }}</dd>
+            <dt>{% trans "En curso" %}</dt>
+            <dd>{{ value }}</dd>
           </div>
           {% endif %}
-          {% if site.sheet_focus %}
+          {% endwith %}
+          {% with value=site|localized:"sheet_focus" %}
+          {% if value %}
           <div class="sheet-row">
-            <dt>Enfoque</dt>
-            <dd>{{ site.sheet_focus }}</dd>
+            <dt>{% trans "Enfoque" %}</dt>
+            <dd>{{ value }}</dd>
           </div>
           {% endif %}
+          {% endwith %}
         </dl>
       </div>
     </div>
@@ -69,33 +79,37 @@
 <section class="section" id="proyectos">
   <div class="container">
     <div class="section-head">
-      <h2>Proyectos</h2>
-      {% if site.project_intro %}
-      <p class="section-note">{{ site.project_intro }}</p>
+      <h2>{% trans "Proyectos" %}</h2>
+      {% with intro=site|localized:"project_intro" %}
+      {% if intro %}
+      <p class="section-note">{{ intro }}</p>
       {% endif %}
+      {% endwith %}
     </div>
     <ol class="work-index">
       {% for project in projects %}
+      {% with title=project|localized:"title" description=project|localized:"description" %}
       <li class="work-row">
         <span class="plate-number">{{ forloop.counter|stringformat:"02d" }}</span>
         <div class="work-copy">
           <h3>
             {% if project.url %}
-            <a href="{{ project.url }}" target="_blank" rel="noopener">{{ project.title }}</a>
+            <a href="{{ project.url }}" target="_blank" rel="noopener">{{ title }}</a>
             {% else %}
-            {{ project.title }}
+            {{ title }}
             {% endif %}
           </h3>
-          <p>{{ project.description }}</p>
+          <p>{{ description }}</p>
           {% if project.url %}
-          <a class="work-link" href="{{ project.url }}" target="_blank" rel="noopener">Ver proyecto</a>
+          <a class="work-link" href="{{ project.url }}" target="_blank" rel="noopener">{% trans "Ver proyecto" %}</a>
           {% endif %}
         </div>
         <figure class="plate">
-          <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy" decoding="async">
-          <figcaption>Placa {{ forloop.counter|stringformat:"02d" }}</figcaption>
+          <img src="{{ project.image.url }}" alt="{{ title }}" loading="lazy" decoding="async">
+          <figcaption>{% trans "Placa" %} {{ forloop.counter|stringformat:"02d" }}</figcaption>
         </figure>
       </li>
+      {% endwith %}
       {% endfor %}
     </ol>
   </div>
@@ -103,9 +117,9 @@
 
 <section class="close grained">
   <div class="container close-grid">
-    <h2>{{ site.cv_heading }}</h2>
+    <h2>{{ site|localized:"cv_heading" }}</h2>
     <div class="close-action">
-      <a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">Descargar CV</a>
+      <a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
     </div>
   </div>
 </section>
@@ -113,16 +127,16 @@
 <section class="section contact" id="contacto">
   <div class="container">
     <div class="section-head">
-      <h2>Contacto</h2>
-      <p class="section-note">Cuéntame qué necesitas y te respondo.</p>
+      <h2>{% trans "Contacto" %}</h2>
+      <p class="section-note">{% trans "Cuéntame qué necesitas y te respondo." %}</p>
     </div>
     <div class="contact-grid">
       <div class="contact-form-wrap">
         {% if sent %}
         <div class="form-success" role="status">
-          <p class="form-success-title">Mensaje enviado</p>
-          <p>Gracias por escribir. Te responderé pronto.</p>
-          <a class="btn" href="{% url 'home' %}#contacto">Enviar otro mensaje</a>
+          <p class="form-success-title">{% trans "Mensaje enviado" %}</p>
+          <p>{% trans "Gracias por escribir. Te responderé pronto." %}</p>
+          <a class="btn" href="{% url 'home' %}#contacto">{% trans "Enviar otro mensaje" %}</a>
         </div>
         {% else %}
         <form class="contact-form" method="post" action="{% url 'home' %}#contacto">
@@ -134,14 +148,14 @@
           {% endif %}
           <div class="field-row">
             <div class="field{% if form.name.errors %} field--error{% endif %}">
-              <label for="{{ form.name.id_for_label }}">Nombre</label>
+              <label for="{{ form.name.id_for_label }}">{% trans "Nombre" %}</label>
               <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
                 value="{{ form.name.value|default_if_none:'' }}" maxlength="80" autocomplete="name" required
                 {% if form.name.errors %}aria-invalid="true" aria-describedby="{{ form.name.id_for_label }}-error"{% endif %}>
               {% for error in form.name.errors %}<p class="field-error" id="{{ form.name.id_for_label }}-error">{{ error }}</p>{% endfor %}
             </div>
             <div class="field{% if form.email.errors %} field--error{% endif %}">
-              <label for="{{ form.email.id_for_label }}">Correo</label>
+              <label for="{{ form.email.id_for_label }}">{% trans "Correo" %}</label>
               <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
                 value="{{ form.email.value|default_if_none:'' }}" maxlength="120" autocomplete="email" required
                 {% if form.email.errors %}aria-invalid="true" aria-describedby="{{ form.email.id_for_label }}-error"{% endif %}>
@@ -149,21 +163,21 @@
             </div>
           </div>
           <div class="field{% if form.message.errors %} field--error{% endif %}">
-            <label for="{{ form.message.id_for_label }}">Mensaje</label>
+            <label for="{{ form.message.id_for_label }}">{% trans "Mensaje" %}</label>
             <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}" rows="6" maxlength="2000" required
               {% if form.message.errors %}aria-invalid="true" aria-describedby="{{ form.message.id_for_label }}-error"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
             {% for error in form.message.errors %}<p class="field-error" id="{{ form.message.id_for_label }}-error">{{ error }}</p>{% endfor %}
           </div>
           <div class="hp" aria-hidden="true">
-            <label for="{{ form.website.id_for_label }}">Web</label>
+            <label for="{{ form.website.id_for_label }}">{% trans "Web" %}</label>
             <input type="text" name="{{ form.website.html_name }}" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off">
           </div>
-          <button class="btn btn--primary" type="submit">Enviar mensaje</button>
+          <button class="btn btn--primary" type="submit">{% trans "Enviar mensaje" %}</button>
         </form>
         {% endif %}
       </div>
       <aside class="contact-direct">
-        <p class="contact-lede">También puedes escribirme directo:</p>
+        <p class="contact-lede">{% trans "También puedes escribirme directo:" %}</p>
         <a class="contact-link" href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
         <a class="contact-link" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">WhatsApp {{ site.whatsapp }}</a>
       </aside>

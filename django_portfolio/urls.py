@@ -3,6 +3,7 @@ URL configuration for django_portfolio project.
 """
 
 from django.conf import settings
+from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
@@ -11,10 +12,15 @@ from portfolio import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", views.home, name="home"),
     path("healthz/", views.healthz, name="healthz"),
-    path("blog/", include("blog.urls")),
 ]
+
+# Español en / y /blog/; inglés en /en/ y /en/blog/.
+urlpatterns += i18n_patterns(
+    path("", views.home, name="home"),
+    path("blog/", include("blog.urls")),
+    prefix_default_language=False,
+)
 
 # Archivos subidos (imágenes de proyectos/posts). En Railway el disco es
 # efímero: los archivos del repositorio se sirven bien, pero lo que se suba

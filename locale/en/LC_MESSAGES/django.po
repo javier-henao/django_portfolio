@@ -1,0 +1,194 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 20:15-0500\n"
+"PO-Revision-Date: 2026-12-22 20:20-0500\n"
+"Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: blog/templates/posts.html:6
+#, python-format
+msgid ""
+"Notas de %(name)s sobre desarrollo de software, ciberseguridad e "
+"inteligencia artificial."
+msgstr ""
+
+#: blog/templates/posts.html:29
+msgid "No hay entradas todavía."
+msgstr "No posts yet."
+
+
+#: blog/templates/posts.html:34
+msgid "Más entradas"
+msgstr "More posts"
+
+
+#: portfolio/emails.py:48
+msgid "Contacto desde el portafolio"
+msgstr "Contact from the portfolio"
+
+
+#: portfolio/emails.py:50 portfolio/forms.py:8
+#: portfolio/templates/home.html:151
+msgid "Nombre"
+msgstr "Name"
+
+
+#: portfolio/emails.py:51 portfolio/forms.py:13
+#: portfolio/templates/home.html:158
+msgid "Correo"
+msgstr "Email"
+
+
+#: portfolio/forms.py:18 portfolio/templates/home.html:166
+msgid "Mensaje"
+msgstr "Message"
+
+
+#: portfolio/templates/home.html:4 portfolio/templates/layout.html:11
+msgid "Portafolio"
+msgstr "Portfolio"
+
+
+#: portfolio/templates/home.html:13 portfolio/templates/home.html:122
+#: portfolio/templates/partials/navbar.html:26
+msgid "Descargar CV"
+msgstr "Download CV"
+
+
+#: portfolio/templates/home.html:14
+msgid "Ver proyectos"
+msgstr "See projects"
+
+
+#: portfolio/templates/home.html:23
+msgid "Perfil"
+msgstr "Profile"
+
+
+#: portfolio/templates/home.html:36
+msgid "Rol"
+msgstr "Role"
+
+
+#: portfolio/templates/home.html:44
+msgid "Formación"
+msgstr "Education"
+
+
+#: portfolio/templates/home.html:52
+msgid "Especialidad"
+msgstr "Specialty"
+
+
+#: portfolio/templates/home.html:60
+msgid "En curso"
+msgstr "Currently learning"
+
+
+#: portfolio/templates/home.html:68
+msgid "Enfoque"
+msgstr "Focus"
+
+
+#: portfolio/templates/home.html:82
+msgid "Proyectos"
+msgstr "Projects"
+
+
+#: portfolio/templates/home.html:104
+msgid "Ver proyecto"
+msgstr "View project"
+
+
+#: portfolio/templates/home.html:109
+msgid "Placa"
+msgstr "Plate"
+
+
+#: portfolio/templates/home.html:130 portfolio/templates/layout.html:49
+#: portfolio/templates/partials/navbar.html:25
+msgid "Contacto"
+msgstr "Contact"
+
+
+#: portfolio/templates/home.html:131
+msgid "Cuéntame qué necesitas y te respondo."
+msgstr "Tell me what you need and I'll get back to you."
+
+
+#: portfolio/templates/home.html:137
+msgid "Mensaje enviado"
+msgstr "Message sent"
+
+
+#: portfolio/templates/home.html:138
+msgid "Gracias por escribir. Te responderé pronto."
+msgstr "Thanks for writing. I'll reply soon."
+
+
+#: portfolio/templates/home.html:139
+msgid "Enviar otro mensaje"
+msgstr "Send another message"
+
+
+#: portfolio/templates/home.html:172
+msgid "Web"
+msgstr "Website"
+
+
+#: portfolio/templates/home.html:175
+msgid "Enviar mensaje"
+msgstr "Send message"
+
+
+#: portfolio/templates/home.html:180
+msgid "También puedes escribirme directo:"
+msgstr "You can also reach me directly:"
+
+
+#: portfolio/templates/layout.html:47
+msgid "Pie de página"
+msgstr "Footer"
+
+
+#: portfolio/templates/layout.html:48
+msgid "Inicio"
+msgstr "Home"
+
+
+#: portfolio/templates/partials/navbar.html:6
+msgid "Principal"
+msgstr "Main"
+
+
+#: portfolio/templates/partials/navbar.html:8
+#: portfolio/templates/partials/navbar.html:10
+msgid "Cambiar a modo claro"
+msgstr "Switch to light mode"
+
+
+#: portfolio/templates/partials/navbar.html:9
+msgid "Cambiar a modo oscuro"
+msgstr "Switch to dark mode"
+
+
+#: portfolio/views.py:34
+msgid "Espera un momento antes de enviar otro mensaje."
+msgstr "Please wait a moment before sending another message."
+
+
+#: portfolio/views.py:59
+msgid ""
+"No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme por WhatsApp."
+msgstr "The message could not be sent. Please try again or reach me on WhatsApp."

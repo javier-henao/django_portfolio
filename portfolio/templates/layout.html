@@ -1,12 +1,18 @@
-{% load static %}
+{% load static i18n i18n_extras %}
+{% get_current_language as LANGUAGE_CODE %}
+{% language_absolute_url 'es' as es_abs %}
+{% language_absolute_url 'en' as en_abs %}
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ site.name }} · Portafolio{% endblock %}</title>
-    <meta name="description" content="{% block description %}{{ site.meta_description }}{% endblock %}">
+    <title>{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site|localized:"meta_description" }}{% endblock %}">
+    <link rel="alternate" hreflang="es" href="{{ es_abs }}">
+    <link rel="alternate" hreflang="en" href="{{ en_abs }}">
+    <link rel="alternate" hreflang="x-default" href="{{ es_abs }}">
     <script>
         (function () {
             try {
@@ -36,11 +42,11 @@
         <div class="container footer-grid">
             <div class="footer-brand">
                 <p class="wordmark">{{ site.name }}</p>
-                <p class="footer-role">{{ site.role }}</p>
+                <p class="footer-role">{{ site|localized:"role" }}</p>
             </div>
-            <nav class="footer-links" aria-label="Pie de página">
-                <a href="{% url 'home' %}">Inicio</a>
-                <a href="{% url 'home' %}#contacto">Contacto</a>
+            <nav class="footer-links" aria-label="{% trans 'Pie de página' %}">
+                <a href="{% url 'home' %}">{% trans "Inicio" %}</a>
+                <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
                 <a href="{% url 'blog:posts' %}">Blog</a>
                 <a href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>
             </nav>
@@ -57,7 +63,7 @@
             function label() {
                 button.setAttribute(
                     "aria-label",
-                    root.dataset.theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"
+                    root.dataset.theme === "light" ? button.dataset.labelDark : button.dataset.labelLight
                 );
             }
 

@@ -9,6 +9,10 @@ from django.db.models.fields.files import ImageField
 class Project(models.Model):
     title = CharField(max_length=100)
     description = CharField(max_length=150)
+    title_en = CharField("título (inglés)", max_length=100, blank=True, default="")
+    description_en = CharField(
+        "descripción (inglés)", max_length=150, blank=True, default=""
+    )
     image = ImageField(upload_to="portfolio/images")
     url = URLField(blank=True)
 
@@ -21,9 +25,21 @@ class Profile(models.Model):
 
     name = CharField(max_length=80, default="Javier Henao")
     role = CharField(max_length=80, default="Python FullStack Developer")
+    role_en = CharField(
+        "cargo (inglés)",
+        max_length=80,
+        blank=True,
+        default="Python FullStack Developer",
+    )
     hero_sentence = CharField(
         max_length=160,
         default="Ingeniero de software y especialista en ciberseguridad.",
+    )
+    hero_sentence_en = CharField(
+        "frase de portada (inglés)",
+        max_length=160,
+        blank=True,
+        default="Software engineer and cybersecurity specialist.",
     )
     bio = models.TextField(
         default=(
@@ -34,11 +50,31 @@ class Profile(models.Model):
             "informática y metodologías ágiles."
         )
     )
+    bio_en = models.TextField(
+        "bio (inglés)",
+        blank=True,
+        default=(
+            "Software Engineer, Cybersecurity Specialist and Artificial Intelligence "
+            "Specialist (in training), with experience in industrial environments, "
+            "process optimization and operational leadership. I have knowledge in "
+            "backend development, data analysis, information security and agile "
+            "methodologies."
+        ),
+    )
     meta_description = CharField(
         max_length=160,
         default=(
             "Portafolio de Javier Henao, ingeniero de software especializado en "
             "ciberseguridad e inteligencia artificial."
+        ),
+    )
+    meta_description_en = CharField(
+        "meta descripción (inglés)",
+        max_length=160,
+        blank=True,
+        default=(
+            "Portfolio of Javier Henao, software engineer specialized in "
+            "cybersecurity and artificial intelligence."
         ),
     )
 
@@ -47,15 +83,59 @@ class Profile(models.Model):
         default=(
             "A continuación encontraras listados todos los proyectos que he "
             "realizado y los que están en desarrollo:"
-        )
+        ),
+    )
+    project_intro_en = models.TextField(
+        "introducción de proyectos (inglés)",
+        blank=True,
+        default=(
+            "Below is a list of all the projects I have completed and those "
+            "currently in progress:"
+        ),
     )
     cv_heading = CharField(max_length=120, default="El CV completo, en PDF")
+    cv_heading_en = CharField(
+        "texto del CV (inglés)",
+        max_length=120,
+        blank=True,
+        default="The full CV, in PDF",
+    )
 
     sheet_role = CharField(max_length=80, blank=True, default="Python FullStack Developer")
+    sheet_role_en = CharField(
+        "rol de la ficha (inglés)",
+        max_length=80,
+        blank=True,
+        default="Python FullStack Developer",
+    )
     sheet_education = CharField(max_length=80, blank=True, default="Ingeniería de Software")
+    sheet_education_en = CharField(
+        "formación de la ficha (inglés)",
+        max_length=80,
+        blank=True,
+        default="Software Engineering",
+    )
     sheet_specialty = CharField(max_length=80, blank=True, default="Ciberseguridad")
+    sheet_specialty_en = CharField(
+        "especialidad de la ficha (inglés)",
+        max_length=80,
+        blank=True,
+        default="Cybersecurity",
+    )
     sheet_learning = CharField(max_length=80, blank=True, default="Inteligencia Artificial")
+    sheet_learning_en = CharField(
+        "en curso de la ficha (inglés)",
+        max_length=80,
+        blank=True,
+        default="Artificial Intelligence",
+    )
     sheet_focus = CharField(max_length=80, blank=True, default="Backend, datos y seguridad")
+    sheet_focus_en = CharField(
+        "enfoque de la ficha (inglés)",
+        max_length=80,
+        blank=True,
+        default="Backend, data and security",
+    )
 
     contact_email = models.EmailField(default="contacto@javierhenao.com")
     whatsapp = CharField(
@@ -70,6 +150,13 @@ class Profile(models.Model):
         blank=True,
         validators=[FileExtensionValidator(["pdf"])],
         help_text="PDF que se descarga con el botón «Descargar CV».",
+    )
+    cv_en = models.FileField(
+        "CV en inglés (PDF)",
+        upload_to="cv/",
+        blank=True,
+        validators=[FileExtensionValidator(["pdf"])],
+        help_text="Opcional. Si está vacío, en la versión en inglés se sirve el CV en español.",
     )
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -93,3 +180,22 @@ class Profile(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+
+
+class ContactMessage(models.Model):
+    """Copia de cada mensaje recibido por el formulario de contacto."""
+
+    name = CharField(max_length=80)
+    email = models.EmailField(max_length=120)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    email_sent = models.BooleanField(default=False)
+    error = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "mensaje de contacto"
+        verbose_name_plural = "mensajes de contacto"
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"

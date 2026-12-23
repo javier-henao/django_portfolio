@@ -84,6 +84,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -187,7 +188,14 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 
-LANGUAGE_CODE = "es-co"
+LANGUAGE_CODE = "es"
+
+LANGUAGES = [
+    ("es", "Español"),
+    ("en", "English"),
+]
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = "America/Bogota"
 
@@ -202,7 +210,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Cambia esta versión al modificar CSS/JS para romper la caché del navegador.
-ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-11-28-1")
+ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-12-23-1")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_DIR / "media"
@@ -223,8 +231,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # Correo (formulario de contacto)
-# Configura EMAIL_HOST y EMAIL_HOST_PASSWORD en Railway. Sin EMAIL_HOST el
-# formulario avisa de que el envío no está disponible (y deja WhatsApp/correo).
+# Recomendado: RESEND_API_KEY (API HTTPS de Resend; funciona en cualquier plan
+# de Railway). SMTP queda como respaldo opcional (solo plan Pro de Railway).
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
@@ -232,7 +241,9 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "contacto@javierhenao.com")
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL", "Portafolio <no-reply@javierhenao.com>"
+)
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "contacto@javierhenao.com")
 
 if EMAIL_HOST:
