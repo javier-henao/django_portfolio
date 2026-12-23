@@ -21,7 +21,7 @@
       {% else %}
       <a class="lang-link" href="{% language_url 'en' %}" hreflang="en" lang="en">English</a>
       {% endif %}
-      <a href="{% url 'blog:posts' %}">Blog</a>
+      <a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a>
       <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
       <a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
     </nav>

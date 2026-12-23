@@ -11,7 +11,7 @@
   <h1>{{ post|localized:"title" }}</h1>
   <span class="post-date">{{ post.date|date:"DATE_FORMAT" }}</span>
   <figure>
-    <img src="{{ post.image.url }}" alt="{{ post|localized:'title' }}">
+    <img src="{{ post.image.url }}" alt="{{ post|localized:'title' }}" width="1024" height="768">
   </figure>
 </section>
 

@@ -20,7 +20,7 @@
       <p>{{ description|striptags|truncatechars:240 }}</p>
     </div>
     <figure class="post-thumb">
-      <img src="{{ post.image.url }}" alt="{{ title }}" decoding="async">
+      <img src="{{ post.image.url }}" alt="{{ title }}" width="1024" height="768" decoding="async">
     </figure>
   </article>
   {% endwith %}
@@ -42,7 +42,7 @@
         <p>{{ description|striptags|truncatechars:140 }}</p>
       </div>
       <figure class="post-thumb">
-        <img src="{{ post.image.url }}" alt="{{ title }}" loading="lazy" decoding="async">
+        <img src="{{ post.image.url }}" alt="{{ title }}" width="1024" height="768" loading="lazy" decoding="async">
       </figure>
     </li>
     {% endwith %}

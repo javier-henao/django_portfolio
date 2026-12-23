@@ -20,7 +20,7 @@ class LanguageRoutingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Download CV")
-        self.assertContains(response, "See projects")
+        self.assertContains(response, "View projects")
         self.assertContains(response, "Profile")
         self.assertContains(response, "Send message")
         self.assertContains(response, 'hreflang="es"')

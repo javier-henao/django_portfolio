@@ -139,6 +139,25 @@ Al cambiar CSS o JS, sube `ASSET_VERSION` en `django_portfolio/settings.py`
 (o define la variable `ASSET_VERSION`): las URLs llevan `?v=` para romper la
 caché del navegador.
 
+### Diseño y accesibilidad
+
+- [`DESIGN.md`](DESIGN.md) es el sistema bloqueado: tokens de `tokens.css`,
+  tipografía, layout, componentes, movimiento y reglas de accesibilidad.
+  [`PRODUCT.md`](PRODUCT.md) guarda el contexto de producto y
+  `.impeccable/design.json` el sidecar de tokens/componentes.
+- El mundo visual es **Darkroom** (sello de Hallmark en `main.css`): negro de
+  imprenta, ámbar de cuarto oscuro, placas en gris y papel claro. No añadir
+  sombras, radios, degradados ni un segundo acento sin actualizar `DESIGN.md`.
+- Accesibilidad WCAG 2.2 AA: skip link, `aria-current` en el blog, foco visible,
+  resumen de errores con foco al enviar, panel de éxito enfocado, objetivos
+  táctiles de 44 px en el nav, `prefers-contrast`/`forced-colors`, y
+  `prefers-reduced-motion` por componente (sin reglas globales de `0.01ms`).
+- Movimiento: solo transiciones de color en hover y una revelación de éxito de
+  420 ms bajo `prefers-reduced-motion: no-preference`.
+- Verificación: `python manage.py test` (incluye `tests_a11y.py`), el
+  `sloplint` de Hallmark, `axe-core` en navegador y el
+  `audit_html.py` de la skill de accesibilidad.
+
 ### Diagnóstico
 
 `GET /healthz/` devuelve `{"status": "ok", "database": "sqlite3"}` (o `503`

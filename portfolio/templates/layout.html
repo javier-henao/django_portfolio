@@ -8,6 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="text-scale" content="scale">
     <title>{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}</title>
     <meta name="description" content="{% block description %}{{ site|localized:"meta_description" }}{% endblock %}">
     <link rel="alternate" hreflang="es" href="{{ es_abs }}">
@@ -31,9 +32,11 @@
 </head>
 <body>
 
+    <a class="skip-link" href="#contenido">{% trans "Saltar al contenido" %}</a>
+
     {% include 'partials/navbar.html' %}
 
-    <main>
+    <main id="contenido" tabindex="-1">
         {% block content %}
         {% endblock content %}
     </main>
@@ -58,27 +61,43 @@
         (function () {
             var root = document.documentElement;
             var button = document.querySelector("[data-theme-toggle]");
-            if (!button) return;
 
-            function label() {
-                button.setAttribute(
-                    "aria-label",
-                    root.dataset.theme === "light" ? button.dataset.labelDark : button.dataset.labelLight
-                );
-            }
+            if (button) {
+                var label = function () {
+                    button.setAttribute(
+                        "aria-label",
+                        root.dataset.theme === "light" ? button.dataset.labelDark : button.dataset.labelLight
+                    );
+                };
 
-            button.addEventListener("click", function () {
-                root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-                try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+                button.addEventListener("click", function () {
+                    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+                    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+                    label();
+                });
+
                 label();
-            });
-
-            label();
-
-            if (document.querySelector(".form-alert, .field-error")) {
-                var contact = document.getElementById("contacto");
-                if (contact) contact.scrollIntoView({ block: "start" });
             }
+
+            var form = document.querySelector(".contact-form");
+            if (form) {
+                form.addEventListener("submit", function () {
+                    var submit = form.querySelector('button[type="submit"]');
+                    if (!submit || submit.disabled) return;
+                    var sending = submit.getAttribute("data-sending-label");
+                    submit.disabled = true;
+                    submit.setAttribute("aria-busy", "true");
+                    if (sending) submit.textContent = sending;
+                });
+            }
+
+            window.addEventListener("load", function () {
+                var summary = document.getElementById("form-errors");
+                if (summary) summary.focus();
+
+                var success = document.getElementById("form-success");
+                if (success) success.focus();
+            });
         })();
     </script>
 

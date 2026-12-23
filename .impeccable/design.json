@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T02:00:00Z",
+  "title": "Design System: Javier Henao — Portafolio",
+  "extensions": {
+    "colorMeta": {
+      "safelightAmber": {
+        "role": "primary",
+        "displayName": "Safelight Amber",
+        "canonical": "oklch(73% 0.15 58)",
+        "tonalRamp": [
+          "oklch(20% 0.06 58)",
+          "oklch(30% 0.09 58)",
+          "oklch(40% 0.12 58)",
+          "oklch(50% 0.11 52)",
+          "oklch(60% 0.15 58)",
+          "oklch(73% 0.15 58)",
+          "oklch(84% 0.11 58)",
+          "oklch(93% 0.05 58)"
+        ]
+      },
+      "printBlack": {
+        "role": "neutral",
+        "displayName": "Print Black",
+        "canonical": "oklch(12.5% 0.008 55)",
+        "tonalRamp": [
+          "oklch(12.5% 0.008 55)",
+          "oklch(20.5% 0.01 55)",
+          "oklch(29% 0.01 55)",
+          "oklch(41% 0.011 58)",
+          "oklch(55% 0.012 60)",
+          "oklch(64% 0.012 65)",
+          "oklch(80% 0.012 75)",
+          "oklch(92% 0.012 78)"
+        ]
+      },
+      "paperLight": {
+        "role": "neutral",
+        "displayName": "Fibre Paper",
+        "canonical": "oklch(95% 0.012 80)",
+        "tonalRamp": [
+          "oklch(15% 0.008 45)",
+          "oklch(30% 0.008 50)",
+          "oklch(45% 0.01 55)",
+          "oklch(62% 0.012 60)",
+          "oklch(75% 0.014 65)",
+          "oklch(80% 0.014 70)",
+          "oklch(87% 0.016 75)",
+          "oklch(95% 0.012 80)"
+        ]
+      },
+      "errorDark": {
+        "role": "neutral",
+        "displayName": "Process Red (dark) / Fixer Red (light)",
+        "canonical": "oklch(72% 0.15 27)",
+        "tonalRamp": [
+          "oklch(25% 0.09 27)",
+          "oklch(35% 0.13 27)",
+          "oklch(45% 0.17 27)",
+          "oklch(50% 0.19 27)",
+          "oklch(60% 0.18 27)",
+          "oklch(72% 0.15 27)",
+          "oklch(82% 0.1 27)",
+          "oklch(92% 0.05 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display — Sofia Sans Extra Condensed 200", "purpose": "The name in the hero, at poster scale, capitals only." },
+      "headline": { "displayName": "Headline — Sofia Sans Extra Condensed 200", "purpose": "Section heads: Perfil, Proyectos, Contacto, blog head." },
+      "title": { "displayName": "Title — Sofia Sans Extra Condensed 400", "purpose": "Project titles, plate numerals, sheet values, display controls." },
+      "body": { "displayName": "Body — Barlow 400", "purpose": "Reading text, labels at 0.875rem, sentence case, untracked." },
+      "lede": { "displayName": "Lede — Barlow 300", "purpose": "Hero sentence and profile bio, 44–62ch." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every authored transition and the single success reveal." },
+      { "name": "dur-micro", "value": "120ms", "purpose": "Reserved for the smallest state changes." },
+      { "name": "dur-short", "value": "220ms", "purpose": "Hover and focus colour feedback on links, buttons and the theme toggle." },
+      { "name": "dur-long", "value": "420ms", "purpose": "The one authored form-success reveal, only under prefers-reduced-motion: no-preference." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "640px" },
+      { "name": "tablet", "value": "960px" },
+      { "name": "container", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action in a view: amber safelight on dark ink, square, 48px tall.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Descargar CV</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--color-ink, oklch(92% 0.012 78)); border-radius: 0; font-family: var(--font-display, sans-serif); font-size: 1.25rem; font-weight: 400; line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary { border-color: var(--color-accent, oklch(73% 0.15 58)); background: var(--color-accent, oklch(73% 0.15 58)); color: var(--color-accent-ink, oklch(12.5% 0.008 55)); } .ds-btn-primary:hover { border-color: var(--color-ink, oklch(92% 0.012 78)); background: var(--color-ink, oklch(92% 0.012 78)); color: var(--color-paper, oklch(12.5% 0.008 55)); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); } .ds-btn:disabled { opacity: 0.6; cursor: not-allowed; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action: transparent ground, 1px ink border; hover fills with ink.",
+      "html": "<a class=\"ds-btn ds-btn-outline\" href=\"#proyectos\">Ver proyectos</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--color-ink, oklch(92% 0.012 78)); border-radius: 0; background: transparent; color: var(--color-ink, oklch(92% 0.012 78)); font-family: var(--font-display, sans-serif); font-size: 1.25rem; font-weight: 400; line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { background: var(--color-ink, oklch(92% 0.012 78)); color: var(--color-paper, oklch(12.5% 0.008 55)); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Theme Toggle",
+      "kind": "button",
+      "refersTo": "theme-toggle",
+      "description": "44px square icon button switching light and dark; sun shown in dark mode, moon in light mode.",
+      "html": "<button class=\"ds-toggle\" type=\"button\" aria-label=\"Cambiar a modo claro\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41\"></path></svg></button>",
+      "css": ".ds-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-rule, oklch(29% 0.01 55)); border-radius: 0; background: transparent; color: var(--color-ink, oklch(92% 0.012 78)); cursor: pointer; transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-toggle:hover { border-color: var(--color-ink, oklch(92% 0.012 78)); } .ds-toggle:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; } .ds-toggle:active { background: var(--color-paper-3, oklch(20.5% 0.01 55)); transform: translateY(1px); }"
+    },
+    {
+      "name": "Skip Link",
+      "kind": "nav",
+      "refersTo": "skip-link",
+      "description": "Bypass link, hidden above the viewport until focused, amber with dark ink; targets main id=contenido.",
+      "html": "<a class=\"ds-skip\" href=\"#contenido\">Saltar al contenido</a>",
+      "css": ".ds-skip { display: inline-block; padding: 12px 16px; background: var(--color-accent, oklch(73% 0.15 58)); color: var(--color-accent-ink, oklch(12.5% 0.008 55)); font-family: var(--font-body, sans-serif); font-size: 1rem; line-height: 1.2; text-decoration: none; } .ds-skip:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-skip:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Plate Index Row",
+      "kind": "custom",
+      "refersTo": "work-row",
+      "description": "Signature project row: amber numeral, display title, description, and a grayscale 4:3 plate under hairlines.",
+      "html": "<article class=\"ds-work\"><span class=\"ds-work-num\">01</span><div class=\"ds-work-copy\"><h3>Proyecto Web App</h3><p>Gestión de pedidos y tienda (en construcción).</p><a href=\"#\">Ver proyecto</a></div><figure class=\"ds-work-plate\"><div class=\"ds-work-img\"></div><figcaption>Placa 01</figcaption></figure></article>",
+      "css": ".ds-work { display: grid; grid-template-columns: 1fr 4fr 4fr; gap: 32px; align-items: start; padding: 32px 0; border-top: 1px solid var(--color-rule, oklch(29% 0.01 55)); border-bottom: 1px solid var(--color-rule, oklch(29% 0.01 55)); color: var(--color-ink, oklch(92% 0.012 78)); font-family: var(--font-body, sans-serif); } .ds-work-num { color: var(--color-accent-text, oklch(73% 0.15 58)); font-family: var(--font-display, sans-serif); font-size: 1.953rem; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; } .ds-work-copy h3 { margin: 0; font-family: var(--font-display, sans-serif); font-size: 1.953rem; font-weight: 400; line-height: 1.05; text-transform: uppercase; } .ds-work-copy p { margin: 12px 0 0; color: var(--color-ink-2, oklch(80% 0.012 75)); font-size: 1rem; } .ds-work-copy a { display: inline-block; margin-top: 16px; color: var(--color-muted, oklch(64% 0.012 65)); font-size: 0.875rem; text-underline-offset: 0.2em; } .ds-work-plate { margin: 0; } .ds-work-img { aspect-ratio: 4 / 3; background: linear-gradient(135deg, oklch(55% 0 0), oklch(80% 0 0)); filter: grayscale(1); } .ds-work-plate figcaption { margin-top: 8px; color: var(--color-muted, oklch(64% 0.012 65)); font-size: 0.8125rem; }"
+    },
+    {
+      "name": "Contact Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Square 48px field with muted 1px border, transparent ground, Barlow label above and inline error below.",
+      "html": "<label class=\"ds-field\"><span>Correo</span><input type=\"email\" placeholder=\"tu@correo.com\" required></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-body, sans-serif); } .ds-field span { color: var(--color-muted, oklch(64% 0.012 65)); font-size: 0.875rem; } .ds-field input { min-height: 48px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--color-muted, oklch(64% 0.012 65)); border-radius: 0; background: transparent; color: var(--color-ink, oklch(92% 0.012 78)); font: inherit; } .ds-field input::placeholder { color: var(--color-muted, oklch(64% 0.012 65)); } .ds-field input:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Darkroom Print",
+    "overview": "The site is a print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action and the plate numbers. Light mode is the same system printed on fibre paper, not a second theme. The work is the content: a large name in hairline condensed capitals, a collector's sheet for the profile, and the projects printed as grayscale plates under full-width hairlines. Amber is scarce. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. The page stays still like a print; motion answers an action (a submit, a hover) and never decorates the scroll.",
+    "keyCharacteristics": [
+      "Warm print-black and fibre-white in dark mode; fibre paper and dark ink in light mode.",
+      "One amber safelight, used only on the single primary action and the plate numbers.",
+      "Zero radius, 1px hairlines, flat tonal surfaces, no shadows.",
+      "Grayscale photographs printed deep; the construction-sign plates are the signature.",
+      "Bilingual (ES/EN) and editable from the Django admin.",
+      "Still motion: colour transitions on hover plus one authored success reveal."
+    ],
+    "rules": [
+      { "name": "The Safelight Rule", "body": "The safelight lights a control or a number: one filled primary per view plus the plate numerals. Never an amber heading, band, glow, gradient or section field.", "section": "colors" },
+      { "name": "The Paper Flip Rule", "body": "Light mode swaps the ground and ink tokens one-for-one and darkens amber for contrast; it never introduces a second accent or a warm cream-and-terracotta palette.", "section": "colors" },
+      { "name": "The Hairline Caps Rule", "body": "Sofia Sans Extra Condensed is used only in capitals, 200 for display and section heads and 400 for item titles and controls. Labels, captions, nav links, form labels and meta stay in Barlow, sentence case, untracked, at 0.875rem or above.", "section": "typography" },
+      { "name": "The Reading Measure Rule", "body": "Prose sits at 58–62ch, the lede at 44ch; body text is never under 1rem and prose never below 1.3 line-height.", "section": "typography" }
+    ],
+    "dos": [
+      "Do keep every colour and font through the tokens in portfolio/static/tokens.css (:root dark, html[data-theme=\"light\"] light); never literal colours or fonts in components.",
+      "Do keep amber to the single filled primary plus plate numerals and hover accents (the Safelight Rule).",
+      "Do separate groups with 1px hairlines and tonal wells; keep 0 radius and no shadows.",
+      "Do keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.",
+      "Do keep the 65ch prose measure, 44ch lede, 16px+ labels and 17px reading body.",
+      "Do ship keyboard focus visible (instant 2px outline), a skip link, aria-current for the blog, error summary focus, role=\"status\" success focus, lang/hreflang, and image width/height attributes.",
+      "Do keep motion to colour transitions on hover and one authored success reveal; opt in with @media (prefers-reduced-motion: no-preference).",
+      "Do keep Spanish at / and English under /en/, with content fields _en falling back to Spanish.",
+      "Do bump ASSET_VERSION whenever CSS or JS changes."
+    ],
+    "donts": [
+      "Don't add shadows, glows, gradients, amber sections, coloured halos or rounded cards.",
+      "Don't use amber for headings or large fields; don't introduce a second accent or a green WhatsApp button.",
+      "Don't use the condensed display face for small labels, captions, nav links or form labels; never tracked-out uppercase labels.",
+      "Don't animate layout properties, scroll-reveal every section, add parallax, bouncing hovers or image zoom; never apply a global animation-duration: 0.01ms reduced-motion hack.",
+      "Don't replace errors with colour-only borders or remove focus outlines without a replacement.",
+      "Don't invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.",
+      "Don't turn the layout into identical card grids or a centred-everything hero; the plates and the index rows carry the work.",
+      "Don't add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied."
+    ]
+  }
+}

@@ -81,8 +81,8 @@ class Profile(models.Model):
     project_intro = models.TextField(
         blank=True,
         default=(
-            "A continuación encontraras listados todos los proyectos que he "
-            "realizado y los que están en desarrollo:"
+            "A continuación encontrarás todos los proyectos que he realizado "
+            "y los que están en desarrollo:"
         ),
     )
     project_intro_en = models.TextField(
