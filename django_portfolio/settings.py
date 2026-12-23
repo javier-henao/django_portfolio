@@ -202,7 +202,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Cambia esta versión al modificar CSS/JS para romper la caché del navegador.
-ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-11-20-4")
+ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-11-28-1")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_DIR / "media"
@@ -220,6 +220,25 @@ STORAGES = {
 # Default primary key field type
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Correo (formulario de contacto)
+# Configura EMAIL_HOST y EMAIL_HOST_PASSWORD en Railway. Sin EMAIL_HOST el
+# formulario avisa de que el envío no está disponible (y deja WhatsApp/correo).
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "contacto@javierhenao.com")
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "contacto@javierhenao.com")
+
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # Seguridad detrás del proxy de Railway

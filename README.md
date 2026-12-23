@@ -78,6 +78,26 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
 Los botones «Descargar CV» usan el PDF subido; si no hay ninguno, sirven el
 del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf`).
 
+### Contacto
+
+La sección `#contacto` de la home envía un correo al `contact_email` del
+contenido del sitio (por defecto `contacto@javierhenao.com`) y muestra el
+WhatsApp y el correo directos. Para que el formulario envíe, configura SMTP:
+
+| Variable               | Ejemplo                                      |
+| ---------------------- | -------------------------------------------- |
+| `EMAIL_HOST`           | `smtp.gmail.com` o `smtp.resend.com`         |
+| `EMAIL_PORT`           | `587`                                        |
+| `EMAIL_USE_TLS`        | `True`                                       |
+| `EMAIL_HOST_USER`      | `contacto@javierhenao.com` / `resend`        |
+| `EMAIL_HOST_PASSWORD`  | contraseña de aplicación / API key           |
+| `DEFAULT_FROM_EMAIL`   | `contacto@javierhenao.com`                   |
+| `CONTACT_EMAIL`        | `contacto@javierhenao.com` (respaldo)        |
+
+Sin `EMAIL_HOST`, el formulario no finge un envío: muestra un aviso y deja a
+la vista el correo y el WhatsApp. En desarrollo (con `DEBUG=True`) los correos
+se imprimen en la consola.
+
 ### Modo claro y oscuro
 
 El tema sigue la preferencia del sistema y el botón del nav la cambia; la

@@ -45,6 +45,13 @@ class ProfileAdmin(admin.ModelAdmin):
             },
         ),
         (
+            "Contacto",
+            {
+                "fields": ("contact_email", "whatsapp"),
+                "description": "Destino del formulario y enlace de WhatsApp.",
+            },
+        ),
+        (
             "Buscadores",
             {
                 "fields": ("meta_description",),

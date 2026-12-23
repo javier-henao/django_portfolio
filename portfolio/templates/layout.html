@@ -40,6 +40,7 @@
             </div>
             <nav class="footer-links" aria-label="Pie de página">
                 <a href="{% url 'home' %}">Inicio</a>
+                <a href="{% url 'home' %}#contacto">Contacto</a>
                 <a href="{% url 'blog:posts' %}">Blog</a>
                 <a href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>
             </nav>
@@ -67,6 +68,11 @@
             });
 
             label();
+
+            if (document.querySelector(".form-alert, .field-error")) {
+                var contact = document.getElementById("contacto");
+                if (contact) contact.scrollIntoView({ block: "start" });
+            }
         })();
     </script>
 

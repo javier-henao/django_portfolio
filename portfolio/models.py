@@ -1,3 +1,5 @@
+import re
+
 from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.models.fields import CharField, URLField
@@ -55,6 +57,13 @@ class Profile(models.Model):
     sheet_learning = CharField(max_length=80, blank=True, default="Inteligencia Artificial")
     sheet_focus = CharField(max_length=80, blank=True, default="Backend, datos y seguridad")
 
+    contact_email = models.EmailField(default="contacto@javierhenao.com")
+    whatsapp = CharField(
+        max_length=30,
+        default="+57 310 429 3734",
+        help_text="Número con indicativo. El enlace de WhatsApp se genera solo.",
+    )
+
     photo = ImageField(upload_to="photo/", blank=True)
     cv = models.FileField(
         upload_to="cv/",
@@ -70,6 +79,16 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.name
+
+    @classmethod
+    def load(cls):
+        """Devuelve la fila única o una instancia con los valores por defecto."""
+        return cls.objects.first() or cls()
+
+    @property
+    def whatsapp_link(self):
+        digits = re.sub(r"\D", "", self.whatsapp or "")
+        return f"https://wa.me/{digits}" if digits else ""
 
     def save(self, *args, **kwargs):
         self.pk = 1
