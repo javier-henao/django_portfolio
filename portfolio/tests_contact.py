@@ -36,6 +36,7 @@ class ResendEmailTests(TestCase):
         self.assertEqual(request.full_url, "https://api.resend.com/emails")
         self.assertEqual(request.get_method(), "POST")
         self.assertEqual(request.get_header("Authorization"), "Bearer re_test_123")
+        self.assertEqual(request.get_header("User-agent"), "javierhenao-portfolio/1.0")
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(payload["from"], "Portafolio <no-reply@javierhenao.com>")
         self.assertEqual(payload["to"], ["contacto@javierhenao.com"])

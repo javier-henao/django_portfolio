@@ -26,6 +26,10 @@ def _send_with_resend(*, subject, body, recipient, reply_to):
         headers={
             "Authorization": f"Bearer {settings.RESEND_API_KEY}",
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            # Cloudflare (delante de api.resend.com) bloquea Python-urllib con
+            # un 403 "error code: 1010"; un User-Agent propio pasa sin problema.
+            "User-Agent": "javierhenao-portfolio/1.0",
         },
         method="POST",
     )
