@@ -51,8 +51,14 @@ to Javier; no metrics, testimonials or client logos are invented.
   fabricated proof; the admin stays in Spanish.
 - Accessibility target: WCAG 2.2 AA (keyboard, focus visible, skip link, error
   summary, sufficient contrast, reduced motion, language attributes).
-- Projects images are currently placeholder "en construcción" plates until
-  real captures are supplied.
+- Project plates: real capture of this portfolio, real CASIN capture, and a
+  designed brand cover for Proyecto Web App (still in progress); replace the
+  cover with a real capture when available.
+- The blog is hidden from the navigation until real entries exist
+  (`show_blog` in the admin); the routes remain available.
+- Career content (experience, certifications, skills, languages) is sourced
+  from Javier's CV and editable in the admin. GitHub profile is linked; no
+  LinkedIn URL was supplied.
 
 ## Brand Commitments
 

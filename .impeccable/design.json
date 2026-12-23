@@ -148,7 +148,7 @@
     ],
     "rules": [
       { "name": "The Safelight Rule", "body": "The safelight lights a control or a number: one filled primary per view plus the plate numerals. Never an amber heading, band, glow, gradient or section field.", "section": "colors" },
-      { "name": "The Paper Flip Rule", "body": "Light mode swaps the ground and ink tokens one-for-one and darkens amber for contrast; it never introduces a second accent or a warm cream-and-terracotta palette.", "section": "colors" },
+      { "name": "The Paper Flip Rule", "body": "Light mode swaps the dark ground for cool proof paper and darkens the ink and amber for contrast; it never introduces a second accent or a warm cream-and-terracotta palette.", "section": "colors" },
       { "name": "The Hairline Caps Rule", "body": "Sofia Sans Extra Condensed is used only in capitals, 200 for display and section heads and 400 for item titles and controls. Labels, captions, nav links, form labels and meta stay in Barlow, sentence case, untracked, at 0.875rem or above.", "section": "typography" },
       { "name": "The Reading Measure Rule", "body": "Prose sits at 58–62ch, the lede at 44ch; body text is never under 1rem and prose never below 1.3 line-height.", "section": "typography" }
     ],
@@ -171,7 +171,7 @@
       "Don't replace errors with colour-only borders or remove focus outlines without a replacement.",
       "Don't invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.",
       "Don't turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.",
-      "Don't add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied."
+      "Don't add a Figma-only or sketch illustration; use real captures, or the brand plate cover for work still in progress."
     ]
   }
 }

@@ -262,5 +262,5 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Don't** replace errors with colour-only borders or remove focus outlines without a replacement.
 - **Don't** invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.
 - **Don't** turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.
-- **Don't** add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied.
+- **Don't** add a Figma-only or sketch illustration; use real captures, or the brand plate cover for work still in progress.
 - **Don't** invent feedback or testimonials; the Trayectoria rows come from the CV and are edited in the admin.
