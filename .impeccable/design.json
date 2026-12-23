@@ -170,7 +170,7 @@
       "Don't animate layout properties, scroll-reveal every section, add parallax, bouncing hovers or image zoom; never apply a global animation-duration: 0.01ms reduced-motion hack.",
       "Don't replace errors with colour-only borders or remove focus outlines without a replacement.",
       "Don't invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.",
-      "Don't turn the layout into identical card grids or a centred-everything hero; the plates and the index rows carry the work.",
+      "Don't turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.",
       "Don't add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied."
     ]
   }

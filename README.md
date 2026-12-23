@@ -148,6 +148,12 @@ caché del navegador.
 - El mundo visual es **Darkroom** (sello de Hallmark en `main.css`): negro de
   imprenta, ámbar de cuarto oscuro, placas en gris y papel claro. No añadir
   sombras, radios, degradados ni un segundo acento sin actualizar `DESIGN.md`.
+- Fuentes autoalojadas en `portfolio/static/fonts/` (`fonts.css`, subsets latin y
+  latin-ext, `font-display: swap`, preload del display 200 y Barlow 400); sin
+  peticiones a Google Fonts.
+- El hero es un Corridor con una tira de contacto en el primer pantallazo:
+  retrato de 160 px con el rol y el índice de los tres proyectos; en móvil se
+  apila retrato arriba e índice abajo.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current` en el blog, foco visible,
   resumen de errores con foco al enviar, panel de éxito enfocado, objetivos
   táctiles de 44 px en el nav, `prefers-contrast`/`forced-colors`, y

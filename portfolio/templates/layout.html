@@ -9,6 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="text-scale" content="scale">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <title>{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}</title>
     <meta name="description" content="{% block description %}{{ site|localized:"meta_description" }}{% endblock %}">
     <link rel="alternate" hreflang="es" href="{{ es_abs }}">
@@ -23,9 +24,9 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400&family=Sofia+Sans+Extra+Condensed:wght@200;400&display=swap" rel="stylesheet">
+    <link rel="preload" href="{% static 'fonts/sofia-sans-extra-condensed-200-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/barlow-400-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'fonts.css' %}?v={{ asset_version }}">
     <link rel="stylesheet" href="{% static 'tokens.css' %}?v={{ asset_version }}">
     <link rel="stylesheet" href="{% static 'base.css' %}?v={{ asset_version }}">
     <link rel="stylesheet" href="{% static 'main.css' %}?v={{ asset_version }}">

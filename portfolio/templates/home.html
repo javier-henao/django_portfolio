@@ -13,7 +13,31 @@
       <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
       <a class="btn" href="#proyectos">{% trans "Ver proyectos" %}</a>
     </div>
-    <p class="hero-role">{{ site|localized:"role" }}</p>
+    <div class="hero-strip">
+      <figure class="hero-portrait">
+        <img src="{{ photo_url }}" alt="{{ site.name }}" width="288" height="288">
+        <figcaption>{{ site|localized:"role" }}</figcaption>
+      </figure>
+      <ol class="hero-projects" aria-label="{% trans 'Proyectos' %}">
+        {% for project in projects|slice:":3" %}
+        {% with title=project|localized:"title" %}
+        <li>
+          {% if project.url %}
+          <a href="{{ project.url }}" target="_blank" rel="noopener">
+            <span class="hero-project-num">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="hero-project-title">{{ title }}</span>
+          </a>
+          {% else %}
+          <span class="hero-project-row">
+            <span class="hero-project-num">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="hero-project-title">{{ title }}</span>
+          </span>
+          {% endif %}
+        </li>
+        {% endwith %}
+        {% endfor %}
+      </ol>
+    </div>
   </div>
 </section>
 

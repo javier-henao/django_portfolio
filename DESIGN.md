@@ -27,7 +27,7 @@ colors:
 typography:
   display:
     fontFamily: "Sofia Sans Extra Condensed, ui-sans-serif, sans-serif"
-    fontSize: "clamp(3.25rem, 14vw, 13rem)"
+    fontSize: "clamp(3.25rem, 11vw, 10rem)"
     fontWeight: 200
     lineHeight: 1
     letterSpacing: "-0.005em"
@@ -153,10 +153,13 @@ cream-and-terracotta palette.
 carries labels, captions and controls' small copy.
 
 **Character:** hairline condensed capitals at poster scale over a plain,
-slightly literary grotesque. The contrast between the two is the voice.
+slightly literary grotesque. The contrast between the two is the voice. Both
+families are **self-hosted** from `portfolio/static/fonts/` through
+`fonts.css` (latin and latin-ext subsets, `font-display: swap`), with the hero
+display and body 400 preloaded; there is no Google Fonts request.
 
 ### Hierarchy
-- **Display** (200, `clamp(3.25rem, 14vw, 13rem)`, line-height 1): the name in the hero, set in capitals.
+- **Display** (200, `clamp(3.25rem, 11vw, 10rem)`, line-height 1): the name in the hero, set in capitals.
 - **Headline** (200, `clamp(2rem, 2.5vw + 1rem, 3.5rem)`, line-height 1): section heads (`Perfil`, `Proyectos`, `Contacto`, blog head).
 - **Title** (400, `clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem)`, line-height 1.05): project titles, plate numerals, sheet values, display controls.
 - **Body** (400, `1.0625rem`, line-height 1.6): reading text, labels at `0.875rem` in the body face, sentence case, untracked.
@@ -174,8 +177,8 @@ text is never under `1rem` and prose never below 1.3 line-height.
 ## Layout
 
 - **Container:** `1440px` max, centred, gutters `64px` / `24px` (`≤60rem`) / `16px` (`≤40rem`); 12-column grid `repeat(12, minmax(0, 1fr))` with `32px` column gap (`16px` on phones).
-- **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 76px)` nav) with the name, one sentence, two actions and the role line; the close band is a grained well.
-- **Page map:** `/` = Hero → Perfil → Proyectos → CV close → Contacto; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
+- **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 77px)`) with the name at poster scale, one sentence, two actions, and a **contact-sheet strip** inside the first screen: a 160px square grayscale portrait with the role caption beside the three-project index (hairline rows, amber numerals). At `≤40rem` the strip stacks portrait above the index; the close band is a grained well.
+- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Proyectos → CV close → Contacto; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
 - **Nav:** one line, `76px` high, wordmark left; right side: theme toggle, language link, Blog, Contacto, CV. At `≤40rem` the nav wraps and the CV button is hidden from the bar (it remains in the hero and the close band).
 - **Footer:** three columns — wordmark + role, real links (Inicio, Contacto, Blog, CV), copyright.
 - **Spacing tokens:** `2, 4, 8, 12, 16, 24, 40, 64, 96, 144px` (`--space-3xs` … `--space-4xl`).
@@ -208,6 +211,11 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **States:** current page (Blog inside the blog) gets `aria-current="page"` plus an underline, never colour alone; hover moves ink to full brightness.
 - **Theme toggle:** `44 × 44px` square with a 20px sun/moon SVG (decorative, `aria-hidden`); `aria-label` is set from data attributes in the page language; the choice is stored in `localStorage`, defaults to the system preference, and the inline head script prevents a flash of the wrong theme.
 - **Language link:** one text link showing the other language (`English` / `Español`) with `hreflang` and `lang`; keeps the current path.
+
+### Hero contact strip
+- **Shape:** two-up row under the hero actions, centred; left: 160px square grayscale portrait (`figure` with role caption in Barlow `0.8125rem` muted); right: an ordered list of up to three projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1rem`, 44px minimum row height.
+- **Links:** the row links to the project URL when present (same destination as the index below); hover turns the title amber-text. No images, no arrows, no eyebrow label: the list is named for assistive tech with `aria-label="Proyectos"`.
+- **Mobile:** at `≤40rem` the strip stacks (portrait above the index, 24px gap) and the index takes the full column width.
 
 ### Plates (signature)
 - **Shape:** 4:3 square image, grayscale `contrast(1.18) brightness(0.97)`, caption `Placa 01` in muted Barlow.
@@ -249,5 +257,5 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Don't** animate layout properties, scroll-reveal every section, add parallax, bouncing hovers or image zoom; never apply a global `animation-duration: 0.01ms` reduced-motion hack.
 - **Don't** replace errors with colour-only borders or remove focus outlines without a replacement.
 - **Don't** invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.
-- **Don't** turn the layout into identical card grids or a centred-everything hero; the plates and the index rows carry the work.
+- **Don't** turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.
 - **Don't** add a Figma-only or sketch illustration; real captures replace the placeholder plates when supplied.

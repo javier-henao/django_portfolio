@@ -16,7 +16,7 @@
 /* Hallmark · finish-review: fix · 7 findings · 7 resolved */
 
 :root {
-  --text-hero: clamp(3.25rem, 14vw, 13rem);
+  --text-hero: clamp(3.25rem, 11vw, 10rem);
   --nav-height: 76px;
 }
 
@@ -174,12 +174,12 @@ h3 {
 .hero {
   display: flex;
   align-items: center;
-  min-height: calc(100dvh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height) - var(--rule-hair));
 }
 
 .hero-inner {
   width: 100%;
-  padding-block: var(--space-3xl);
+  padding-block: var(--space-xl);
   text-align: center;
 }
 
@@ -192,12 +192,12 @@ h3 {
 
 .hero-sentence {
   max-width: 44ch;
-  text-wrap: balance;
-  margin: var(--space-2xl) auto 0;
+  margin: var(--space-xl) auto 0;
   color: var(--color-ink-2);
   font-size: var(--text-lead);
   font-weight: 300;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .hero-actions {
@@ -205,13 +205,86 @@ h3 {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-md);
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-xl);
 }
 
-.hero-role {
-  margin-top: var(--space-3xl);
+.hero-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2xl);
+  margin-top: var(--space-xl);
+}
+
+.hero-portrait {
+  flex: none;
+  width: 160px;
+  margin: 0;
+}
+
+.hero-portrait img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.18) brightness(0.97);
+}
+
+.hero-portrait figcaption {
+  margin-top: var(--space-xs);
   color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.hero-projects {
+  width: min(100%, 22rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  text-align: left;
+}
+
+.hero-projects li {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.hero-projects a,
+.hero-project-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding-block: var(--space-sm);
+  box-sizing: border-box;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.hero-projects a {
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.hero-projects a:hover {
+  color: var(--color-accent-text);
+}
+
+.hero-project-num {
+  flex: none;
+  color: var(--color-accent-text);
+  font-family: var(--font-display);
   font-size: var(--text-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-project-title {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* Sections */
@@ -951,8 +1024,14 @@ html[data-theme="light"] .grained::after {
     display: none;
   }
 
-  .hero-role {
-    margin-top: var(--space-lg);
+  .hero-strip {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .hero-projects {
+    width: 100%;
   }
 
   .portrait img {
