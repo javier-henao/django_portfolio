@@ -20,7 +20,12 @@ urlpatterns = [
 # Español en / y /blog/; inglés en /en/ y /en/blog/.
 urlpatterns += i18n_patterns(
     path("", views.home, name="home"),
+    path("perfil/", views.profile, name="profile"),
+    path("docencia/", views.teaching, name="teaching"),
+    path("trayectoria/", views.career, name="career"),
+    path("proyectos/", views.projects, name="projects"),
     path("aprendamos/", views.training, name="training"),
+    path("contacto/", views.contact, name="contact"),
     path("blog/", include("blog.urls")),
     prefix_default_language=False,
 )

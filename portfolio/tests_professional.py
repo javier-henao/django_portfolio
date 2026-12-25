@@ -4,47 +4,124 @@ from django.views.defaults import server_error
 
 from blog.models import Post
 
-from .models import Certification, Experience, Profile
+from .models import (
+    Certification,
+    Education,
+    Experience,
+    Profile,
+    SkillGroup,
+    TeachingArea,
+)
 
 
 class CareerContentTests(TestCase):
-    def test_spanish_home_shows_experience_and_certifications(self):
-        response = self.client.get("/")
+    def test_spanish_career_page_shows_experience_and_certifications(self):
+        response = self.client.get("/trayectoria/")
 
         self.assertContains(response, "Trayectoria")
-        self.assertContains(response, "Smurfit Westrock Colombia")
-        self.assertContains(response, "Junior Cybersecurity Analyst")
+        self.assertContains(response, "Experiencia profesional")
+        self.assertContains(response, "Smurfit Westrock")
+        self.assertContains(response, "Segundo Operario, Planta de Tratamiento de Madera")
+        self.assertContains(response, "Ayudante de Almacén")
+        self.assertContains(response, "Ayudante General de Planta")
+        self.assertContains(response, "Formación académica")
+        self.assertContains(response, "Especialización en Inteligencia Artificial")
+        self.assertContains(response, "grado previsto en marzo de 2027")
+        self.assertContains(response, "Junior Cybersecurity Analyst Career Path")
+        self.assertContains(response, "Ethical Hacker")
         self.assertContains(response, "Cisco")
-        self.assertContains(response, "Python, Django, SQL")
-        self.assertContains(response, "Inglés A2")
-        self.assertContains(response, "GitHub")
+        self.assertContains(response, "Planeta Formación y Universidades")
+        self.assertNotContains(response, "Scrum SFPC")
+        self.assertNotContains(response, "DevTalles")
 
-    def test_english_home_translates_career_section(self):
-        response = self.client.get("/en/")
+    def test_spanish_profile_page_shows_new_sheet_and_competencies(self):
+        response = self.client.get("/perfil/")
 
-        self.assertContains(response, "Career")
-        self.assertContains(response, "Experience")
-        self.assertContains(response, "Second Operator, Wood Treatment Plant")
-        self.assertContains(response, "Certifications")
-        self.assertContains(response, "English A2")
-        self.assertContains(response, "Smurfit Westrock Colombia")
+        self.assertContains(response, "Ingeniero de Software | Docente Universitario")
+        self.assertContains(response, "El Cerrito, Valle del Cauca")
+        self.assertContains(response, "Español (nativo) · Inglés B1 (lectura técnica)")
+        self.assertContains(response, "Competencias técnicas")
+        self.assertContains(response, "Python, Django, FastAPI")
+        self.assertContains(response, "Ciberseguridad")
+        self.assertContains(response, 'href="https://www.linkedin.com/in/javier-henao"')
+        self.assertContains(response, "19 años de experiencia industrial")
 
-    def test_experience_and_certification_are_editable_in_admin(self):
+    def test_spanish_teaching_page_shows_areas_virtual_and_training(self):
+        response = self.client.get("/docencia/")
+
+        self.assertContains(response, "Docencia")
+        self.assertContains(response, "Áreas de docencia")
+        self.assertContains(response, "Programación y desarrollo de software")
+        self.assertContains(response, "Docencia virtual")
+        self.assertContains(response, "Moodle, Canvas, Google Classroom")
+        self.assertContains(response, "Formación en docencia")
+        self.assertContains(response, "Diplomado en Docencia Universitaria")
+        self.assertContains(response, "Universidad Nacional de Colombia")
+        self.assertContains(response, "Experiencia docente")
+        self.assertContains(response, "Docente de robótica")
+        self.assertContains(response, "Colegio Providencia")
+
+    def test_english_pages_translate_cv_content(self):
+        teaching = self.client.get("/en/docencia/")
+        self.assertContains(teaching, "Teaching areas")
+        self.assertContains(teaching, "Virtual teaching")
+        self.assertContains(teaching, "Platforms")
+        self.assertContains(teaching, "Teacher training")
+        self.assertContains(teaching, "Diploma in University Teaching")
+        self.assertContains(teaching, "Teaching experience")
+        self.assertContains(teaching, "Robotics Teacher")
+
+        career = self.client.get("/en/trayectoria/")
+        self.assertContains(career, "Career")
+        self.assertContains(career, "Professional experience")
+        self.assertContains(career, "Second Operator, Wood Treatment Plant")
+        self.assertContains(career, "Academic background")
+        self.assertContains(career, "Specialization in Artificial Intelligence")
+        self.assertContains(career, "Certifications")
+        self.assertContains(career, "Ethical Hacker")
+
+        profile = self.client.get("/en/perfil/")
+        self.assertContains(profile, "English B1 (technical reading)")
+        self.assertContains(profile, "Location")
+        self.assertContains(profile, "Technical skills")
+
+    def test_cv_structures_match_the_cv(self):
+        self.assertEqual(Experience.objects.filter(kind="work").count(), 3)
+        self.assertEqual(Experience.objects.filter(kind="teaching").count(), 1)
+        self.assertEqual(Education.objects.filter(kind="academic").count(), 5)
+        self.assertEqual(Education.objects.filter(kind="teaching").count(), 3)
+        self.assertEqual(SkillGroup.objects.count(), 6)
+        self.assertEqual(TeachingArea.objects.filter(kind="area").count(), 5)
+        self.assertEqual(TeachingArea.objects.filter(kind="virtual").count(), 4)
+        self.assertEqual(Certification.objects.count(), 6)
+
+    def test_career_models_are_editable_in_admin(self):
         user = User.objects.create_superuser(
             "tester", "tester@example.com", "test-pass-123"
         )
         self.client.force_login(user)
 
+        experience = Experience.objects.first()
         for url in (
             "/admin/portfolio/experience/",
             "/admin/portfolio/experience/add/",
+            f"/admin/portfolio/experience/{experience.pk}/change/",
             "/admin/portfolio/certification/",
             "/admin/portfolio/certification/add/",
+            "/admin/portfolio/education/",
+            "/admin/portfolio/education/add/",
+            "/admin/portfolio/skillgroup/",
+            "/admin/portfolio/skillgroup/add/",
+            "/admin/portfolio/teachingarea/",
+            "/admin/portfolio/teachingarea/add/",
+            "/admin/portfolio/project/",
+            "/admin/portfolio/project/add/",
         ):
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
-        self.assertGreaterEqual(Experience.objects.count(), 2)
-        self.assertGreaterEqual(Certification.objects.count(), 5)
+        profile_add = self.client.get("/admin/portfolio/profile/add/")
+        self.assertContains(profile_add, 'name="location"')
+        self.assertContains(profile_add, 'name="show_training"')
 
 
 class BlogVisibilityTests(TestCase):
@@ -72,6 +149,18 @@ class SeoTests(TestCase):
         self.assertContains(response, "application/ld+json")
         self.assertContains(response, '"@type": "Person"')
         self.assertContains(response, "https://github.com/javier-henao")
+        self.assertContains(response, "https://www.linkedin.com/in/javier-henao")
+
+    def test_inner_pages_have_their_own_canonical_and_social_meta(self):
+        response = self.client.get("/perfil/")
+        self.assertContains(
+            response, '<link rel="canonical" href="http://testserver/perfil/">'
+        )
+        self.assertContains(
+            response,
+            '<link rel="alternate" hreflang="en" href="http://testserver/en/perfil/">',
+        )
+        self.assertContains(response, "og:title")
 
     def test_post_uses_article_open_graph(self):
         post = Post.objects.first()
@@ -87,12 +176,25 @@ class SeoTests(TestCase):
         self.assertContains(response, "Sitemap: http://testserver/sitemap.xml")
         self.assertContains(response, "Disallow: /admin/")
 
+    def test_sitemap_lists_pages_with_alternates(self):
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertEqual(sitemap.status_code, 200)
+        for path in (
+            "/",
+            "/perfil/",
+            "/docencia/",
+            "/trayectoria/",
+            "/proyectos/",
+            "/contacto/",
+        ):
+            self.assertContains(sitemap, f"<loc>http://testserver{path}</loc>")
+            self.assertContains(sitemap, f"<loc>http://testserver/en{path}</loc>")
+        self.assertContains(sitemap, 'hreflang="es"')
+        self.assertContains(sitemap, 'hreflang="en"')
+        self.assertContains(sitemap, 'hreflang="x-default"')
+
     def test_sitemap_hides_blog_until_enabled(self):
         hidden = self.client.get("/sitemap.xml")
-
-        self.assertEqual(hidden.status_code, 200)
-        self.assertContains(hidden, "<loc>http://testserver/</loc>")
-        self.assertContains(hidden, "<loc>http://testserver/en/</loc>")
         self.assertNotContains(hidden, "/en/blog/")
 
         Profile.objects.update_or_create(pk=1, defaults={"show_blog": True})

@@ -5,9 +5,12 @@ from .emails import send_contact_email
 from .models import (
     Certification,
     ContactMessage,
+    Education,
     Experience,
     Profile,
     Project,
+    SkillGroup,
+    TeachingArea,
     TrainingTopic,
     TrainingVideo,
 )
@@ -19,16 +22,31 @@ admin.site.index_title = "Contenido"
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "title_en", "url")
-    search_fields = ("title", "description", "title_en", "description_en")
+    list_display = ("title", "order", "featured", "url")
+    list_editable = ("order", "featured")
+    search_fields = ("title", "description", "title_en", "description_en", "context")
     fieldsets = (
         (
             "Contenido",
-            {"fields": ("title", "description", "image", "url")},
+            {
+                "fields": (
+                    "order",
+                    "title",
+                    "context",
+                    "description",
+                    "image",
+                    "url",
+                    "featured",
+                ),
+                "description": (
+                    "La imagen es opcional: si falta, la placa se dibuja con el "
+                    "título y el contexto sobre el papel de la web."
+                ),
+            },
         ),
         (
             "English",
-            {"fields": ("title_en", "description_en")},
+            {"fields": ("title_en", "context_en", "description_en")},
         ),
     )
 
@@ -39,8 +57,8 @@ class ProfileAdmin(admin.ModelAdmin):
         (
             "Identidad",
             {
-                "fields": ("name", "role", "role_en", "photo"),
-                "description": "Nombre, cargo y retrato que encabezan el sitio.",
+                "fields": ("name", "role", "role_en", "location", "photo"),
+                "description": "Nombre, cargo, ubicación y retrato que encabezan el sitio.",
             },
         ),
         (
@@ -80,13 +98,22 @@ class ProfileAdmin(admin.ModelAdmin):
                     "cv_heading",
                     "cv_heading_en",
                 ),
+                "description": (
+                    "El CV subido se usa solo si el archivo existe en el servidor; "
+                    "si falta, se sirve el PDF del repositorio (español o inglés "
+                    "según el idioma)."
+                ),
             },
         ),
         (
-            "Trayectoria",
+            "Perfil y Trayectoria",
             {
                 "fields": ("skills", "languages", "languages_en"),
-                "description": "Habilidades e idiomas que se muestran en la sección Trayectoria.",
+                "description": (
+                    "Idiomas visibles en Perfil. «Habilidades» alimenta el JSON-LD "
+                    "Person; las competencias visibles están en «Competencias "
+                    "técnicas»."
+                ),
             },
         ),
         (
@@ -172,11 +199,15 @@ class ContactMessageAdmin(admin.ModelAdmin):
 
 @admin.register(Experience)
 class ExperienceAdmin(admin.ModelAdmin):
-    list_display = ("role", "company", "period", "order")
+    list_display = ("role", "kind", "company", "period", "order")
+    list_filter = ("kind",)
     list_editable = ("order",)
     search_fields = ("role", "company", "description")
     fieldsets = (
-        ("Contenido", {"fields": ("order", "role", "company", "period", "description")}),
+        (
+            "Contenido",
+            {"fields": ("kind", "order", "role", "company", "period", "description")},
+        ),
         ("English", {"fields": ("role_en", "period_en", "description_en")}),
     )
 
@@ -185,8 +216,49 @@ class ExperienceAdmin(admin.ModelAdmin):
 class CertificationAdmin(admin.ModelAdmin):
     list_display = ("name", "issuer", "year", "order")
     list_editable = ("order",)
-    search_fields = ("name", "issuer")
-    fields = ("order", "name", "issuer", "year")
+    search_fields = ("name", "name_en", "issuer")
+    fieldsets = (
+        ("Contenido", {"fields": ("order", "name", "issuer", "year")}),
+        ("English", {"fields": ("name_en",)}),
+    )
+
+
+@admin.register(Education)
+class EducationAdmin(admin.ModelAdmin):
+    list_display = ("title", "kind", "institution", "period", "order")
+    list_filter = ("kind",)
+    list_editable = ("order",)
+    search_fields = ("title", "title_en", "institution")
+    fieldsets = (
+        (
+            "Contenido",
+            {"fields": ("kind", "order", "title", "institution", "period", "note")},
+        ),
+        ("English", {"fields": ("title_en", "period_en", "note_en")}),
+    )
+
+
+@admin.register(SkillGroup)
+class SkillGroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "order")
+    list_editable = ("order",)
+    search_fields = ("name", "name_en", "detail")
+    fieldsets = (
+        ("Contenido", {"fields": ("order", "name", "detail")}),
+        ("English", {"fields": ("name_en", "detail_en")}),
+    )
+
+
+@admin.register(TeachingArea)
+class TeachingAreaAdmin(admin.ModelAdmin):
+    list_display = ("name", "kind", "order")
+    list_filter = ("kind",)
+    list_editable = ("order",)
+    search_fields = ("name", "name_en", "detail")
+    fieldsets = (
+        ("Contenido", {"fields": ("kind", "order", "name", "detail")}),
+        ("English", {"fields": ("name_en", "detail_en")}),
+    )
 
 
 @admin.register(TrainingTopic)

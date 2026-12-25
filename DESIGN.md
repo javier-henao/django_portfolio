@@ -186,10 +186,11 @@ text is never under `1rem` and prose never below 1.3 line-height.
 
 - **Container:** `1440px` max, centred, gutters `64px` / `24px` (`≤60rem`) / `16px` (`≤40rem`); 12-column grid `repeat(12, minmax(0, 1fr))` with `32px` column gap (`16px` on phones).
 - **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 77px)`) with the name at poster scale, one sentence, two actions, and a **contact-sheet strip** inside the first screen: a 200px square grayscale portrait with the role caption beside the three-project index (hairline rows, amber numerals, 17px titles). At `≤40rem` the strip stacks a 160px portrait above the index; the close band is a grained well.
-- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Trayectoria → Proyectos → Aprendamos (only when there are published videos) → CV close → Contacto; `/aprendamos/` and `/en/aprendamos/` = training head, topic tabs, video grid and native dialog player; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
-- **Nav:** one line, `76px` high, wordmark left; right side: theme toggle, language link, Blog (when enabled), Aprendamos (when available), Contacto, CV. At `≤40rem` the nav wraps and the CV button is hidden from the bar (it remains in the hero and the close band).
-- **Section dock (home only):** a fixed bar at the bottom center of the viewport with the six section stations (`Inicio · Perfil · Trayectoria · Proyectos · Aprendamos · Contacto`), 44px targets, icon + Barlow label. The active station is tracked while scrolling with `aria-current="location"` and marked by an amber baseline. On `≤60rem` the bar spans the viewport width with icons only; the active station's label floats above it as a small framed tag. The footer reserves bottom space (`has-dock`) so the bar never hides its links.
-- **Footer:** three columns — wordmark + role, real links (Inicio, Aprendamos, Contacto, Blog, CV, GitHub, LinkedIn), copyright.
+- **Page map (multi-page):** `/` = Hero (name, sentence, actions + portrait/featured-project strip) → Explora (page index: Perfil, Docencia, Trayectoria, Proyectos, Aprendamos, Contacto) → Aprendamos teaser (only when there are published videos) → CV close. Inner pages: `/perfil/` (bio, sheet with location and languages, technical competencies), `/docencia/` (teaching areas, virtual teaching, teacher training, teaching experience), `/trayectoria/` (professional experience, academic background, certifications), `/proyectos/` (all projects with context, description, link and plate), `/contacto/` (Resend form and direct links), `/aprendamos/` (training head, topic tabs, video grid and native dialog player); `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes with the same slugs.
+- **Nav:** the top bar is minimal, `76px` high: wordmark left; right side theme toggle, language link and CV download. At `≤40rem` the CV button is hidden from the bar (it remains in the hero, page footers and home close band).
+- **Page dock (site-wide):** a fixed bar at the bottom center of the viewport with the page stations (`Inicio · Perfil · Docencia · Trayectoria · Proyectos · Aprendamos · Contacto`), 44px targets, icon + Barlow label. The current page is rendered server-side with `aria-current="page"` and marked by an amber baseline. On `≤60rem` the bar spans the viewport width with icons only; the active station's label floats above it as a small framed tag. The footer reserves bottom space (`has-dock`) so the bar never hides its links. Old one-page hashes (`/#perfil`, `/#contacto`...) redirect to their page in JS.
+- **Footer:** three columns — wordmark + role, links to every page (Inicio, Perfil, Docencia, Trayectoria, Proyectos, Aprendamos, Contacto, Blog when enabled), CV, GitHub and LinkedIn, copyright.
+- **CV download:** Spanish pages link to `static/portfolio/Javier_Henao_CV_Docencia.pdf`; English pages link to `static/portfolio/Javier_Henao_CV_Docencia_EN.pdf`. An admin upload (CV / CV inglés) is used only when its file exists in storage; otherwise the repository PDF is served.
 - **Spacing tokens:** `2, 4, 8, 12, 16, 24, 40, 64, 96, 144px` (`--space-3xs` … `--space-4xl`).
 
 ## Elevation & Depth
@@ -223,42 +224,46 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Hover / Focus / Active:** colour transitions at `220ms` ease-out; `:focus-visible` is an instant `2px` outline at `--color-focus` with `2px` offset; `:active` shifts `1px` with transform; `disabled` shows `opacity: 0.6`, `cursor: not-allowed` and the native attribute.
 
 ### Navigation
-- **Style:** `76px` masthead over a 1px rule; wordmark in display capitals; links in Barlow `1rem` with `44px` minimum hit height.
-- **States:** current page (Blog inside the blog) gets `aria-current="page"` plus an underline, never colour alone; hover moves ink to full brightness.
+- **Style:** `76px` minimal masthead over a 1px rule; wordmark in display capitals; right side: theme toggle, language link and the CV button (`Descargar CV` / `Download CV`). The page dock carries the main navigation; the footer repeats every page link.
+- **States:** the dock and footer mark the current page with `aria-current="page"` plus an ink colour and the dock's 2px amber baseline, never colour alone. Blog gets its footer `aria-current="page"` when enabled.
 - **Theme toggle:** `44 × 44px` square with a 20px sun/moon SVG (decorative, `aria-hidden`); `aria-label` is set from data attributes in the page language; the choice is stored in `localStorage`, defaults to the system preference, and the inline head script prevents a flash of the wrong theme.
-- **Language link:** one text link showing the other language (`English` / `Español`) with `hreflang` and `lang`; keeps the current path.
+- **Language link:** one text link showing the other language (`English` / `Español`) with `hreflang` and `lang`; keeps the current path and query string (updated by JS when the training filter or player changes `?tema` / `?v`).
 
-### Section dock
-- **Shape:** fixed bottom-center bar (`z-sticky`), 1px rule, square corners, `--color-bar` translucent paper with `backdrop-filter: blur(14px) saturate(0.9)`; solid `--color-paper-2` fallback without support or with `prefers-reduced-transparency`. Items are 44px-min icon + Barlow label links; the active station carries `aria-current="location"`, ink colour and a 2px amber baseline.
+### Page dock
+- **Shape:** fixed bottom-center bar (`z-sticky`) on every page, 1px rule, square corners, `--color-bar` translucent paper with `backdrop-filter: blur(14px) saturate(0.9)`; solid `--color-paper-2` fallback without support or with `prefers-reduced-transparency`. Items are 44px-min icon + Barlow label links to `/`, `/perfil/`, `/docencia/`, `/trayectoria/`, `/proyectos/`, `/aprendamos/` (when available) and `/contacto/`; the current page carries `aria-current="page"`.
 - **Magnification:** pointer-fine devices with motion allowed get a macOS-style scale on `transform` only (`--dock-scale`, focus or nearest pointer wins, neighbours 1.06, hovered 1.15, `transform-origin: bottom center`); tracking transitions at 60ms, release at 220ms ease-out. Keyboard focus drives the same function; touch and reduced-motion users keep colour and underline only.
-- **Scroll spy:** a rAF-throttled scroll listener marks the section crossing 35% of the viewport; `Inicio` scrolls to the top, other stations scroll to their section with `scroll-margin-top`. Without JS the bar remains as plain anchor links.
-- **Mobile (`≤60rem`):** full-width bar inset by the gutter and `env(safe-area-inset-bottom)`, icons evenly distributed; the active label becomes a small framed tag above its station so the bar never shifts width.
+- **Mobile (`≤60rem`):** full-width bar inset by the gutter and `env(safe-area-inset-bottom)`, icons evenly distributed; the active label becomes a small framed tag above its station so the bar never shifts width. It works as plain links without JS.
 
 ### Hero contact strip
-- **Shape:** two-up row under the hero actions, centred; left: 200px square grayscale portrait (`figure` with role caption in Barlow `0.875rem` muted); right: an ordered list of up to three projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1.0625rem`, 44px minimum row height.
-- **Links:** the row links to the project URL when present (same destination as the index below); hover turns the title amber-text. No images, no arrows, no eyebrow label: the list is named for assistive tech with `aria-label="Proyectos"`.
+- **Shape:** two-up row under the hero actions, centred; left: 200px square grayscale portrait (`figure` with role caption in Barlow `0.875rem` muted); right: an ordered list of up to three featured projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1.0625rem`, 44px minimum row height.
+- **Links:** the row links to the project URL when present, or to the project's row on `/proyectos/` (`#proyecto-<id>`) otherwise; hover turns the title amber-text. No images, no arrows, no eyebrow label: the list is named for assistive tech with `aria-label="Proyectos"`.
 - **Mobile:** at `≤40rem` the strip stacks (portrait above the index, 24px gap) and the index takes the full column width.
 
+### Inner page frame
+- **Page head:** big display `h1` at `--text-display` (200 capitals), optional `.page-note` (muted Barlow, 52ch) or `.page-lede` (300, 58ch), `120px` bottom margin at desktop (`64px` at `≤60rem`).
+- **Home page index (Explora):** hairline rows with amber plate numeral, display 400 page title at `--text-2xl` and a 52ch description; the whole row is the link; at `≤60rem` it collapses to one column.
+- **Perfil (`/perfil/`):** portrait + 62ch bio + collector's sheet (role, education, specialty, in progress, focus, location, languages, empty rows hidden); below, a `Competencias técnicas` display section head and a `dl` of six competency rows (display label left, 62ch detail right).
+- **Docencia (`/docencia/`):** 7/4 grid: main column `Áreas de docencia` (5 detail rows) and `Experiencia docente` (experience rows); aside `Docencia virtual` (4 detail rows), `Formación en docencia` (education rows) and an optional link to Aprendamos. At `≤60rem` both columns stack.
+- **Trayectoria (`/trayectoria/`):** 7/4 grid: main column `Experiencia profesional` (3 roles with period, display role, company and description at 58ch) and `Formación académica` (5 education rows); aside `Certificaciones` (6 rows with issuer and year). At `≤60rem` both columns stack.
+- **Proyectos (`/proyectos/`):** page head with editable intro; one row per project under hairlines: amber plate numeral, display title at `--text-2xl` (linked only when a real URL exists), muted context line, 58ch description, optional `Ver proyecto`; right column 4:3 plate.
+
 ### Plates (signature)
-- **Shape:** 4:3 square image, grayscale `contrast(1.18) brightness(0.97)`, caption `Placa 01` in muted Barlow.
-- **Index row:** 12-column row separated by hairlines; amber plate numeral (`01`, `02`, `03`, tabular) on the left, title/description/link in the middle, plate on the right. On phones the numeral sits above the title and the plate spans the column.
+- **Shape:** 4:3 image, grayscale `contrast(1.18) brightness(0.97)`, caption `Placa 01` in muted Barlow. Projects without a real capture use a **typographic brand plate** (`.plate-fallback`): flat `paper-3` field, amber plate numeral, display title and muted context; no invented screenshots.
+- **Index row:** 12-column row separated by hairlines; amber plate numeral (`01`, `02`, tabular) on the left, title/context/description/link in the middle, plate on the right. On phones the numeral and copy sit above the plate, full width.
 - **Hover:** linked title and `Ver proyecto` turn amber-text; no image zoom, no lift.
 
-### Trayectoria
-- **Layout:** 12-column section between Perfil and Proyectos; left 7 columns hold the experience list (rows under 1px rules: muted period, display 400 role at `--text-xl`, company, short description at 58ch); right 4 columns hold certifications (rows under rules: name + issuer/year in parentheses), skills and languages as short lines. Subheads (`Experiencia`, `Certificaciones`, `Habilidades`, `Idiomas`) are `h3` set in Barlow `1rem` muted, sentence case, untracked. At `≤60rem` both columns stack full width.
-- **Admin:** `Experiencia` and `Certificaciones` are editable lists; `Habilidades`, `Idiomas` and the GitHub/LinkedIn URLs live in **Contenido del sitio**.
-
-### Collector's sheet (Perfil)
-- Rows under 1px rules: muted Barlow label on the left, display capitals value on the right; empty values hide the row. Portrait at `300px` max, square, grayscale, with a caption.
+### Trayectoria, Docencia and Perfil data
+- **Admin lists:** `Experiencias` (kind Profesional/Docente, role, company, period, description ES/EN), `Formación` (kind Académica/Formación docente, title, institution, period, note ES/EN), `Certificaciones` (name ES/EN, issuer, year), `Competencias técnicas` (name, detail ES/EN), `Contenidos de docencia` (kind Área de docencia/Docencia virtual, name, detail ES/EN). All seeded from Javier's CV in migration 0017 and editable afterwards.
+- **Collector's sheet (Perfil):** rows under 1px rules: muted Barlow label on the left, display capitals value on the right; empty values hide the row. Portrait at `300px` max, square, grayscale, with a caption.
 
 ### Contact form
-- **Fields:** `48px` min-height inputs/textarea, 1px `--color-muted` border, transparent ground, labels in Barlow `0.875rem` muted; grid is two columns for name/email, one for message.
+- **Fields:** `48px` min-height inputs/textarea, 1px `--color-muted` border, transparent ground, labels in Barlow `0.875rem` muted; grid is two columns for name/email, one for message. Lives on `/contacto/` with direct email, WhatsApp, LinkedIn, GitHub and location beside it.
 - **States:** invalid fields take `--color-error` border; inline error text sits under the field and is linked with `aria-describedby`; a failed submit renders an error summary (`role="alert"`, `tabindex="-1"`) at the top with links to each invalid field, and focus moves to it.
 - **Success:** a `role="status"` panel replaces the form, receives focus, and reveals once with a 420ms translate/fade only when `prefers-reduced-motion: no-preference`; otherwise it is static and visible.
 - **Submit:** the button is disabled after a valid submit and swaps its label to `Enviando…` / `Sending…` to prevent double-posts; the server also throttles one message per 60s per session and keeps a honeypot field.
 
 ### Aprendamos
-- **Home teaser:** between Proyectos and the CV close, only when `show_training` is on and at least one video is published. `Aprendamos` headline, editable intro note beside it (it states that the classes are free), up to three video cards and the button `Ver todas las clases`.
+- **Home teaser:** on the home page after the Explora index, only when `show_training` is on and at least one video is published. `Aprendamos` headline, editable intro note beside it (it states that the classes are free), up to three video cards (first featured wide, two smaller) and the button `Ver todas las clases`.
 - **Video cards:** 3 columns (`2` at `≤60rem`, `1` at `≤40rem`); 16:9 grayscale YouTube still with a 48px square amber play glyph; topic + optional duration in muted Barlow `0.875rem`; title in display 400 capitals (`--text-title`, `h3` on the home teaser, `h2` on the catalog page); optional summary at 46ch. Hover turns the title amber-text and the glyph ink; no zoom, no lift.
 - **Catalog page (`/aprendamos/`, `/en/aprendamos/`):** H1 `Aprendamos` (`Let's learn`), free-class lede, class count and optional channel link; no eyebrow label before the heading. Topic filter buttons (`aria-pressed`, `role="group"`) above a single grid; a topic-lede line appears only when a topic is active. Without JS the filter bar stays hidden and every card remains visible, linking directly to YouTube.
 - **Player:** a native modal `<dialog>` (`aria-labelledby`, `closedby="any"`, no ARIA role overrides, no manual focus trap). Cards open it via JS, deep-linkable with `?v=<slug>`; the YouTube iframe is created only while open, uses `youtube-nocookie.com`, and is removed on close to stop playback. `Cerrar`, topic, title, summary and `Ver en YouTube` are inside. Esc, backdrop click and the close button all dismiss; focus lands on the dialog title and returns to the card.
@@ -283,6 +288,8 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Do** use the native `<dialog>` for the player (`showModal()`, `aria-labelledby`, `closedby="any"`, native focus return, no manual focus trap) and remove the iframe on close to stop playback.
 - **Do** keep the focus blur to the dock and dialog scrim, with a solid fallback and a reduced-transparency path.
 - **Do** keep Spanish at `/` and English under `/en/`, with content fields `_en` falling back to Spanish.
+- **Do** serve the Spanish CV (`Javier_Henao_CV_Docencia.pdf`) on Spanish pages and the English CV (`Javier_Henao_CV_Docencia_EN.pdf`) on English pages; an admin upload is used only if its file exists (`storage.exists`), otherwise the repository PDF is linked.
+- **Do** keep page bodies thin: home is a landing with an index; each section lives on its own route (`/perfil/`, `/docencia/`, `/trayectoria/`, `/proyectos/`, `/contacto/`) and every page declares its own title, description, canonical and hreflang.
 - **Do** bump `ASSET_VERSION` whenever CSS or JS changes.
 
 ### Don't:

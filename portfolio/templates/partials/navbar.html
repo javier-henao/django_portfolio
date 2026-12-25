@@ -3,7 +3,7 @@
 <header class="site-header">
   <div class="container site-nav">
     <a class="wordmark" href="{% url 'home' %}">{{ site.name }}</a>
-    <nav class="nav-links" aria-label="{% trans 'Principal' %}">
+    <div class="nav-links">
       <button class="theme-toggle" type="button" data-theme-toggle
         data-label-light="{% trans 'Cambiar a modo claro' %}"
         data-label-dark="{% trans 'Cambiar a modo oscuro' %}"
@@ -21,14 +21,7 @@
       {% else %}
       <a class="lang-link" href="{% language_url 'en' %}" hreflang="en" lang="en">English</a>
       {% endif %}
-      {% if site.show_blog %}
-      <a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a>
-      {% endif %}
-      {% if training_available %}
-      <a href="{% url 'training' %}"{% if request.resolver_match.url_name == "training" %} aria-current="page"{% endif %}>{% trans "Aprendamos" %}</a>
-      {% endif %}
-      <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
       <a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
-    </nav>
+    </div>
   </div>
 </header>

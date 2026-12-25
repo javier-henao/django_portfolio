@@ -1,6 +1,20 @@
 # Portafolio personal — Django
 
-Portafolio y blog personal desarrollado con Django y desplegado en Railway.
+Portafolio, perfil docente, blog y clases en video de Javier Henao, desarrollado con Django y desplegado en Railway.
+
+## Páginas
+
+- `/` Inicio: hero, índice **Explora**, avance de Aprendamos (si hay videos) y descarga del CV.
+- `/perfil/` Perfil: bio, ficha (ubicación e idiomas incluidos) y competencias técnicas.
+- `/docencia/` Docencia: áreas de docencia, docencia virtual, formación en docencia y experiencia docente.
+- `/trayectoria/` Trayectoria: experiencia profesional, formación académica y certificaciones.
+- `/proyectos/` Proyectos: catálogo completo con contexto, descripción y placa (captura real o portada tipográfica).
+- `/aprendamos/` Aprendamos: clases gratuitas en video desde YouTube (no listado).
+- `/contacto/` Contacto: formulario Resend, correo, WhatsApp, LinkedIn, GitHub y ubicación.
+- `/blog/` Blog (oculto hasta activar `Mostrar Blog` en el admin).
+
+Cada ruta existe también bajo `/en/` con el mismo slug (`/en/perfil/`, `/en/docencia/`…).
+La navegación principal es el dock inferior de páginas; la cabecera superior es mínima (marca, tema, idioma y CV) y el footer repite todos los enlaces.
 
 ## Stack
 
@@ -68,19 +82,40 @@ app.
 
 Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
 
-- **Contenido del sitio** (fila única): nombre, cargo, retrato, frase de
-  portada, bio, ficha del perfil (rol, formación, especialidad, en curso y
-  enfoque), introducción de proyectos, texto y PDF del CV y meta descripción.
-  Deja vacía una fila de la ficha para ocultarla.
-- **Proyectos**: título, descripción, imagen y enlace (con título y descripción en inglés).
-- **Experiencias** y **Certificaciones**: la sección Trayectoria de la home; se editan como listas.
+- **Contenido del sitio** (fila única): nombre, cargo (ES/EN), ubicación, retrato,
+  frase de portada, bio, ficha del perfil (rol, formación, especialidad, en
+  curso, enfoque), introducción de proyectos, texto y PDF del CV (ES/EN), meta
+  descripción y configuración de Aprendamos (interruptor, introducción ES/EN y
+  canal de YouTube). Deja vacía una fila de la ficha para ocultarla.
+- **Proyectos**: orden, título, contexto o rol (ES/EN), descripción larga
+  (ES/EN), imagen opcional, enlace y «destacado en el inicio». Si no hay imagen,
+  la placa se dibuja con el título y el contexto (portada tipográfica Darkroom).
+- **Experiencias**: tipo Profesional o Docente, cargo, empresa o institución,
+  periodo y descripción (ES/EN).
+- **Formación**: tipo Académica o Formación docente, título, institución,
+  periodo y nota (ES/EN).
+- **Certificaciones**: nombre (ES/EN), emisor y año.
+- **Competencias técnicas**: grupos con nombre y detalle (ES/EN) para Perfil.
+- **Contenidos de docencia**: tipo Área de docencia o Docencia virtual, nombre y
+  detalle (ES/EN) para Docencia.
 - **Temas de Aprendamos** y **Videos de Aprendamos**: la sección Aprendamos (clases gratuitas en video). Ver más abajo.
-- **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés). El enlace Blog del nav está oculto por defecto (`Contenido del sitio → Mostrar Blog en la navegación`); actívalo cuando haya entradas reales.
+- **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés). El enlace Blog del footer está oculto por defecto (`Contenido del sitio → Mostrar Blog en la navegación`); actívalo cuando haya entradas reales.
 - **Mensajes de contacto**: copia de cada mensaje recibido, estado del envío y acción para reenviar.
-- **Contenido del sitio**: incluye habilidades, idiomas, perfiles GitHub/LinkedIn y la configuración de Aprendamos (interruptor, introducción ES/EN y canal de YouTube), que alimentan Trayectoria, Contacto, Aprendamos y el JSON-LD `Person`.
+- **Contenido del sitio**: incluye habilidades (para el JSON-LD `Person`), idiomas y perfiles GitHub/LinkedIn, que alimentan Perfil, Contacto, el footer y el JSON-LD.
 
-Los botones «Descargar CV» usan el PDF subido; si no hay ninguno, sirven el
-del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf`).
+### CV (ES / EN)
+
+- En páginas en español, «Descargar CV» enlaza
+  `portfolio/static/portfolio/Javier_Henao_CV_Docencia.pdf`.
+- En páginas en inglés enlaza
+  `portfolio/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf` (traducción al
+  inglés del CV docente, 2 páginas).
+- Si subes un PDF en **Contenido del sitio → CV** o **CV en inglés**, se usa
+  solo mientras el archivo exista en el almacenamiento (`storage.exists`). Si el
+  archivo se perdió en un redeploy, se sirve automáticamente el PDF del
+  repositorio correspondiente al idioma, nunca un enlace 404.
+- El CV antiguo (`Javier_Henao_Software_Cybersecurity_CV.pdf`) se conserva como
+  archivo histórico, pero ya no es el enlace por defecto.
 
 ### Aprendamos (clases en video)
 
@@ -114,9 +149,9 @@ videos quedan visibles.
 
 ### Contacto
 
-La sección `#contacto` de la home envía un correo al `contact_email` del
-contenido del sitio (por defecto `contacto@javierhenao.com`) y muestra el
-WhatsApp y el correo directos. El envío usa la **API HTTPS de Resend**
+La página `/contacto/` (y `/en/contacto/`) envía un correo al `contact_email`
+del contenido del sitio (por defecto `contacto@javierhenao.com`) y muestra
+correo, WhatsApp, LinkedIn, GitHub y ubicación. El envío usa la **API HTTPS de Resend**
 (Railway bloquea SMTP salvo en el plan Pro):
 
 1. Crea una cuenta en Resend y verifica `javierhenao.com` (añade en Cloudflare
@@ -142,9 +177,10 @@ los correos se imprimen en la consola.
 
 ### Idiomas (ES / EN)
 
-- Español en `/`, `/aprendamos/` y `/blog/`; inglés en `/en/`,
-  `/en/aprendamos/` y `/en/blog/`. El cambio de idioma está en el nav y conserva
-  la página actual.
+- Español en `/`, `/perfil/`, `/docencia/`, `/trayectoria/`, `/proyectos/`,
+  `/aprendamos/`, `/contacto/` y `/blog/`; inglés con los mismos slugs bajo
+  `/en/`. El cambio de idioma está en el nav y conserva la página y la query
+  actual (`?tema`, `?v`).
 - Textos de la interfaz en `locale/en/LC_MESSAGES/django.po` (y `.mo`
   compilado, que es el que se commitea). Tras cambiarlos:
 
@@ -155,12 +191,13 @@ los correos se imprimen en la consola.
   ```
 
 - El contenido dinámico tiene campos `_en` en **Contenido del sitio**,
-  **Proyectos**, **Temas/Videos de Aprendamos** y **Blog**. Si un campo en
-  inglés está vacío, se muestra el texto en español. Los proyectos y el post
-  inicial ya traen traducción; los nuevos se traducen desde el admin.
-- El CV en inglés es opcional (`CV en inglés` en el admin); si está vacío se
-  sirve el PDF en español.
-- `hreflang` y `<html lang>` se generan en `layout.html`.
+  **Proyectos**, **Experiencias**, **Formación**, **Certificaciones**,
+  **Competencias técnicas**, **Contenidos de docencia**, **Temas/Videos de
+  Aprendamos** y **Blog**. Si un campo en inglés está vacío, se muestra el texto
+  en español. El contenido de la migración 0017 ya trae ambas traducciones.
+- El CV en inglés se sirve desde el repositorio; si subes uno propio en
+  `CV en inglés` y el archivo existe, tiene prioridad.
+- `hreflang`, `canonical` y `<html lang>` se generan en `layout.html` por página.
 
 ### Modo claro y oscuro
 
@@ -189,19 +226,23 @@ caché del navegador.
   peticiones a Google Fonts.
 - Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
-  retrato de 200 px con el rol y el índice de los tres proyectos;
-  en móvil se apila un retrato de 160 px arriba y el índice abajo.
-- Accesibilidad WCAG 2.2 AA: skip link, `aria-current` en el blog, foco visible,
-  resumen de errores con foco al enviar, panel de éxito enfocado, objetivos
-  táctiles de 44 px en el nav, `prefers-contrast`/`forced-colors`, y
-  `prefers-reduced-motion` por componente (sin reglas globales de `0.01ms`).
-- Movimiento (Darkroom 2.0): dock de secciones con magnificación y scroll spy
-  en el home (`site.js`), pestañas de tema con crossfade (View Transitions),
-  título y marco que viajan de la tarjeta al reproductor (elemento compartido) y
-  scrim con blur de foco. Todo el movimiento espacial está bajo
+  retrato de 200 px con el rol y el índice de los tres proyectos destacados;
+  en móvil se apila un retrato de 160 px arriba y el índice abajo. Debajo, el
+  índice **Explora** lleva a las páginas interiores.
+- Accesibilidad WCAG 2.2 AA: skip link, `aria-current="page"` en el dock y el
+  footer, foco visible, resumen de errores con foco al enviar, panel de éxito
+  enfocado, objetivos táctiles de 44 px en el dock, nav y campos,
+  `prefers-contrast`/`forced-colors`, y `prefers-reduced-motion` por componente
+  (sin reglas globales de `0.01ms`).
+- Movimiento (Darkroom 2.0): dock de páginas con magnificación bajo puntero o
+  foco (`site.js`), pestañas de tema con crossfade (View Transitions), título y
+  marco que viajan de la tarjeta al reproductor (elemento compartido) y scrim
+  con blur de foco. Todo el movimiento espacial está bajo
   `prefers-reduced-motion: no-preference` y se desactiva por JS; el blur del
   dock y del scrim tiene respaldo sólido y `prefers-reduced-transparency`.
-- Verificación: `python manage.py test` (incluye `tests_a11y.py` y
+  Los enlaces antiguos `/#perfil`, `/#contacto`, etc. redirigen a su página.
+- Verificación: `python manage.py test` (incluye `tests_a11y.py`,
+  `tests_contact.py`, `tests_i18n.py`, `tests_professional.py` y
   `tests_training.py`), el `sloplint` de Hallmark, `axe-core` en navegador y el
   `audit_html.py` de la skill de accesibilidad.
 

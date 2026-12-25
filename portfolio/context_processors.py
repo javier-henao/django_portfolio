@@ -7,9 +7,22 @@ from django.utils.translation import get_language
 
 from .models import Profile, TrainingVideo
 
-DEFAULT_CV = "portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf"
+DEFAULT_CV_ES = "portfolio/Javier_Henao_CV_Docencia.pdf"
+DEFAULT_CV_EN = "portfolio/Javier_Henao_CV_Docencia_EN.pdf"
 DEFAULT_PHOTO = "portfolio/foto.jpg"
 OG_IMAGE = "portfolio/og-image.jpg"
+
+
+def _file_url_if_exists(field):
+    """URL del archivo subido solo si sigue existiendo en el almacenamiento."""
+    if not field or not field.name:
+        return ""
+    try:
+        if field.storage.exists(field.name):
+            return field.url
+    except Exception:  # noqa: BLE001 - almacenamiento no disponible: usar respaldo
+        return ""
+    return ""
 
 
 def site_content(request):
@@ -25,12 +38,10 @@ def site_content(request):
                 return value
         return getattr(site, field, "")
 
-    if is_en and site.cv_en:
-        cv_url = site.cv_en.url
-    elif site.cv:
-        cv_url = site.cv.url
+    if is_en:
+        cv_url = _file_url_if_exists(site.cv_en) or static(DEFAULT_CV_EN)
     else:
-        cv_url = static(DEFAULT_CV)
+        cv_url = _file_url_if_exists(site.cv) or static(DEFAULT_CV_ES)
 
     photo_url = site.photo.url if site.photo else static(DEFAULT_PHOTO)
 

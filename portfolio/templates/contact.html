@@ -1,0 +1,91 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% trans "Contacto" %} · {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Escríbele a {{ name }} para proyectos de software, docencia, colaboraciones o clases.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Contacto" %} · {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Escríbele a {{ name }} para proyectos de software, docencia, colaboraciones o clases.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="page container" id="contacto">
+  <header class="page-head">
+    <h1>{% trans "Contacto" %}</h1>
+    <p class="page-note">{% trans "Cuéntame qué necesitas y te respondo." %}</p>
+  </header>
+  <div class="contact-grid">
+    <div class="contact-form-wrap">
+      {% if sent %}
+      <div class="form-success" id="form-success" role="status" tabindex="-1">
+        <p class="form-success-title">{% trans "Mensaje enviado" %}</p>
+        <p>{% trans "Gracias por escribir. Te responderé pronto." %}</p>
+        <a class="btn" href="{% url 'contact' %}#contacto">{% trans "Enviar otro mensaje" %}</a>
+      </div>
+      {% else %}
+      <form class="contact-form" method="post" action="{% url 'contact' %}#contacto">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="form-summary" id="form-errors" role="alert" tabindex="-1" aria-labelledby="form-errors-title">
+          <p class="form-summary-title" id="form-errors-title">{% trans "Revisa los campos marcados" %}</p>
+          <ul>
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+            {% for field in form %}
+            {% if field.name != "website" %}
+            {% for error in field.errors %}
+            <li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a></li>
+            {% endfor %}
+            {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        <div class="field-row">
+          <div class="field{% if form.name.errors %} field--error{% endif %}">
+            <label for="{{ form.name.id_for_label }}">{% trans "Nombre" %}</label>
+            <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
+              value="{{ form.name.value|default_if_none:'' }}" maxlength="80" autocomplete="name" required
+              {% if form.name.errors %}aria-invalid="true" aria-describedby="{{ form.name.id_for_label }}-error"{% endif %}>
+            {% for error in form.name.errors %}<p class="field-error" id="{{ form.name.id_for_label }}-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="field{% if form.email.errors %} field--error{% endif %}">
+            <label for="{{ form.email.id_for_label }}">{% trans "Correo" %}</label>
+            <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
+              value="{{ form.email.value|default_if_none:'' }}" maxlength="120" autocomplete="email" required
+              {% if form.email.errors %}aria-invalid="true" aria-describedby="{{ form.email.id_for_label }}-error"{% endif %}>
+            {% for error in form.email.errors %}<p class="field-error" id="{{ form.email.id_for_label }}-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="field{% if form.message.errors %} field--error{% endif %}">
+          <label for="{{ form.message.id_for_label }}">{% trans "Mensaje" %}</label>
+          <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}" rows="6" maxlength="2000" required
+            {% if form.message.errors %}aria-invalid="true" aria-describedby="{{ form.message.id_for_label }}-error"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
+          {% for error in form.message.errors %}<p class="field-error" id="{{ form.message.id_for_label }}-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="{{ form.website.id_for_label }}">{% trans "Web" %}</label>
+          <input type="text" name="{{ form.website.html_name }}" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn btn--primary" type="submit" data-sending-label="{% trans 'Enviando…' %}">{% trans "Enviar mensaje" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <aside class="contact-direct">
+      <p class="contact-lede">{% trans "También puedes escribirme directo:" %}</p>
+      <a class="contact-link" href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+      <a class="contact-link" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">WhatsApp {{ site.whatsapp }}</a>
+      {% if site.linkedin_url %}
+      <a class="contact-link" href="{{ site.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
+      {% endif %}
+      {% if site.github_url %}
+      <a class="contact-link" href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub</a>
+      {% endif %}
+      {% if site.location %}
+      <p class="contact-location">{{ site.location }}</p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+
+{% endblock content %}

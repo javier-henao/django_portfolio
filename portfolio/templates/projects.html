@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% trans "Proyectos" %} · {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Proyectos de {{ name }}: software, datos e inteligencia artificial, ciberseguridad, cloud y automatización.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Proyectos" %} · {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Proyectos de {{ name }}: software, datos e inteligencia artificial, ciberseguridad, cloud y automatización.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="page container">
+  <header class="page-head">
+    <h1>{% trans "Proyectos" %}</h1>
+    {% with intro=site|localized:"project_intro" %}
+    {% if intro %}
+    <p class="page-lede">{{ intro }}</p>
+    {% endif %}
+    {% endwith %}
+  </header>
+
+  <ol class="work-index">
+    {% for project in projects %}
+    {% with title=project|localized:"title" description=project|localized:"description" project_context=project|localized:"context" %}
+    <li class="work-row" id="proyecto-{{ project.pk }}">
+      <span class="plate-number">{{ forloop.counter|stringformat:"02d" }}</span>
+      <div class="work-copy">
+        <h2 class="work-title">
+          {% if project.url %}
+          <a href="{{ project.url }}" target="_blank" rel="noopener">{{ title }}</a>
+          {% else %}
+          {{ title }}
+          {% endif %}
+        </h2>
+        {% if project_context %}
+        <p class="work-context">{{ project_context }}</p>
+        {% endif %}
+        <p class="work-desc">{{ description }}</p>
+        {% if project.url %}
+        <a class="work-link" href="{{ project.url }}" target="_blank" rel="noopener">{% trans "Ver proyecto" %}</a>
+        {% endif %}
+      </div>
+      <figure class="plate">
+        {% if project.image %}
+        <img src="{{ project.image.url }}" alt="{{ title }}" width="1024" height="768" loading="lazy" decoding="async">
+        {% else %}
+        <div class="plate-fallback" role="img" aria-label="{{ title }}">
+          <span class="plate-fallback-num">{{ forloop.counter|stringformat:"02d" }}</span>
+          <span class="plate-fallback-title">{{ title }}</span>
+          {% if project_context %}<span class="plate-fallback-meta">{{ project_context }}</span>{% endif %}
+        </div>
+        {% endif %}
+        <figcaption>{% trans "Placa" %} {{ forloop.counter|stringformat:"02d" }}</figcaption>
+      </figure>
+    </li>
+    {% endwith %}
+    {% endfor %}
+  </ol>
+</section>
+
+{% endblock content %}

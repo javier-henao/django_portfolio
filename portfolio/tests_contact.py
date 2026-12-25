@@ -95,12 +95,12 @@ class ContactViewTests(TestCase):
     @patch("portfolio.views.send_contact_email", return_value=(True, ""))
     def test_valid_submission_sends_and_redirects(self, send_mock):
         response = self.client.post(
-            "/",
+            "/contacto/",
             {"name": "Ana", "email": "ana@example.com", "message": "Hola", "website": ""},
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "/?enviado=1#contacto")
+        self.assertEqual(response["Location"], "/contacto/?enviado=1#contacto")
         send_mock.assert_called_once()
         message = ContactMessage.objects.get()
         self.assertEqual(message.name, "Ana")
@@ -110,7 +110,7 @@ class ContactViewTests(TestCase):
     @patch("portfolio.views.send_contact_email", return_value=(False, "Resend HTTP 403"))
     def test_failed_send_keeps_message_and_shows_error(self, send_mock):
         response = self.client.post(
-            "/",
+            "/contacto/",
             {"name": "Ana", "email": "ana@example.com", "message": "Hola", "website": ""},
         )
 
@@ -123,7 +123,7 @@ class ContactViewTests(TestCase):
     @patch("portfolio.views.send_contact_email", return_value=(True, ""))
     def test_honeypot_is_silently_ignored(self, send_mock):
         response = self.client.post(
-            "/",
+            "/contacto/",
             {
                 "name": "Bot",
                 "email": "bot@example.com",
@@ -139,18 +139,18 @@ class ContactViewTests(TestCase):
     @patch("portfolio.views.send_contact_email", return_value=(True, ""))
     def test_english_submission_redirects_to_english_url(self, send_mock):
         response = self.client.post(
-            "/en/",
+            "/en/contacto/",
             {"name": "Ana", "email": "ana@example.com", "message": "Hello", "website": ""},
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "/en/?enviado=1#contacto")
+        self.assertEqual(response["Location"], "/en/contacto/?enviado=1#contacto")
 
     @patch("portfolio.views.send_contact_email", return_value=(True, ""))
     def test_second_submission_is_throttled(self, send_mock):
         payload = {"name": "Ana", "email": "ana@example.com", "message": "Hola", "website": ""}
-        first = self.client.post("/", payload)
-        second = self.client.post("/", payload)
+        first = self.client.post("/contacto/", payload)
+        second = self.client.post("/contacto/", payload)
 
         self.assertEqual(first.status_code, 302)
         self.assertEqual(second.status_code, 200)
@@ -160,8 +160,16 @@ class ContactViewTests(TestCase):
 
     @patch("portfolio.views.send_contact_email", return_value=(True, ""))
     def test_invalid_form_does_not_send(self, send_mock):
-        response = self.client.post("/", {"name": "", "email": "no-es-correo", "message": ""})
+        response = self.client.post(
+            "/contacto/", {"name": "", "email": "no-es-correo", "message": ""}
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(ContactMessage.objects.count(), 0)
         send_mock.assert_not_called()
+
+    def test_home_does_not_render_the_contact_form(self):
+        home = self.client.get("/")
+        self.assertNotContains(home, 'class="contact-form"')
+        self.assertContains(self.client.get("/contacto/"), 'class="contact-form"')
+        self.assertContains(self.client.get("/en/contacto/"), 'class="contact-form"')

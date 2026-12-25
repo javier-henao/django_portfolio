@@ -351,24 +351,35 @@ class TrainingA11yTests(TestCase):
             youtube_url="https://youtu.be/dQw4w9WgXcQ",
         )
 
-    def test_dock_links_match_home_sections(self):
+    def test_dock_links_match_pages(self):
         home = self.client.get("/")
-        self.assertContains(home, 'aria-label="Secciones"')
-        self.assertContains(home, 'aria-current="location"')
-        for section_id in (
+        self.assertContains(home, 'aria-label="Páginas"')
+        self.assertContains(home, 'data-dock-link="inicio" aria-current="page"')
+        for link in (
             "inicio",
             "perfil",
+            "docencia",
             "trayectoria",
             "proyectos",
             "aprendamos",
             "contacto",
         ):
-            self.assertContains(home, f'data-dock-link="{section_id}"')
-            self.assertContains(home, f'id="{section_id}"')
+            self.assertContains(home, f'data-dock-link="{link}"')
+        for href in (
+            "/perfil/",
+            "/docencia/",
+            "/trayectoria/",
+            "/proyectos/",
+            "/contacto/",
+        ):
+            self.assertContains(home, f'href="{href}"')
 
     def test_training_link_is_current_page_in_nav(self):
         page = self.client.get("/aprendamos/")
-        self.assertContains(page, 'href="/aprendamos/" aria-current="page"')
+        self.assertContains(
+            page,
+            'href="/aprendamos/" data-dock-link="aprendamos" aria-current="page"',
+        )
         self.assertContains(page, 'aria-label="Filtrar por tema"')
         self.assertNotContains(page, 'role="dialog"')
         self.assertNotContains(page, 'aria-modal="true"')

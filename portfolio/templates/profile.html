@@ -1,0 +1,97 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% trans "Perfil" %} · {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Perfil profesional de {{ name }}: ingeniero de software y docente universitario, formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Perfil" %} · {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Perfil profesional de {{ name }}: ingeniero de software y docente universitario, formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="page container">
+  <header class="page-head">
+    <h1>{% trans "Perfil" %}</h1>
+    <p class="page-note">{% trans "Quién soy, qué hago y en qué estoy trabajando." %}</p>
+  </header>
+  <div class="profile-grid">
+    <figure class="portrait">
+      <img src="{{ photo_url }}" alt="{{ site.name }}" width="288" height="288">
+      <figcaption>{{ site.name }}</figcaption>
+    </figure>
+    <div class="profile-body">
+      <p class="profile-bio">{{ site|localized:"bio"|linebreaksbr }}</p>
+      <dl class="sheet">
+        {% with value=site|localized:"sheet_role" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Rol" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"sheet_education" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Formación" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"sheet_specialty" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Especialidad" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"sheet_learning" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "En curso" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"sheet_focus" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Enfoque" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% if site.location %}
+        <div class="sheet-row">
+          <dt>{% trans "Ubicación" %}</dt>
+          <dd>{{ site.location }}</dd>
+        </div>
+        {% endif %}
+        {% with value=site|localized:"languages" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Idiomas" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </dl>
+    </div>
+  </div>
+</section>
+
+{% if skill_groups %}
+<section class="page-section container" aria-labelledby="competencias-title">
+  <h2 id="competencias-title" class="competency-title">{% trans "Competencias técnicas" %}</h2>
+  <dl class="competency-list">
+    {% for group in skill_groups %}
+    <div class="competency-row">
+      <dt>{{ group|localized:"name" }}</dt>
+      <dd>{{ group|localized:"detail" }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
+
+{% endblock content %}

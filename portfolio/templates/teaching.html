@@ -1,0 +1,97 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% trans "Docencia" %} · {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Docencia universitaria virtual de {{ name }}: áreas de docencia, docencia virtual, formación docente y experiencia con estudiantes.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Docencia" %} · {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Docencia universitaria virtual de {{ name }}: áreas de docencia, docencia virtual, formación docente y experiencia con estudiantes.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="page container">
+  <header class="page-head">
+    <h1>{% trans "Docencia" %}</h1>
+    <p class="page-lede">{% trans "Diseño clases virtuales aplicadas, sincrónicas y asincrónicas, con laboratorios remotos y proyectos reales en programación, datos e inteligencia artificial, ciberseguridad y robótica." %}</p>
+  </header>
+
+  <div class="career-grid">
+    <div class="career-main">
+      {% if teaching_areas %}
+      <section aria-labelledby="areas-title">
+        <h2 id="areas-title" class="career-title">{% trans "Áreas de docencia" %}</h2>
+        <ul class="detail-list">
+          {% for item in teaching_areas %}
+          <li class="detail-row">
+            <p class="detail-name">{{ item|localized:"name" }}</p>
+            <p class="detail-desc">{{ item|localized:"detail" }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if teaching_experience %}
+      <section class="page-section" aria-labelledby="teaching-experience-title">
+        <h2 id="teaching-experience-title" class="career-title">{% trans "Experiencia docente" %}</h2>
+        <ol class="experience-list">
+          {% for job in teaching_experience %}
+          <li class="experience-row">
+            <p class="experience-period">{{ job|localized:"period" }}</p>
+            <h3 class="experience-role">{{ job|localized:"role" }}</h3>
+            <p class="experience-company">{{ job.company }}</p>
+            {% with description=job|localized:"description" %}
+            {% if description %}
+            <p class="experience-desc">{{ description|linebreaksbr }}</p>
+            {% endif %}
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="career-aside">
+      {% if virtual_practices %}
+      <section aria-labelledby="virtual-title">
+        <h2 id="virtual-title" class="career-title">{% trans "Docencia virtual" %}</h2>
+        <ul class="detail-list">
+          {% for item in virtual_practices %}
+          <li class="detail-row">
+            <p class="detail-name">{{ item|localized:"name" }}</p>
+            <p class="detail-desc">{{ item|localized:"detail" }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if teacher_training %}
+      <section class="page-section" aria-labelledby="teacher-training-title">
+        <h2 id="teacher-training-title" class="career-title">{% trans "Formación en docencia" %}</h2>
+        <ul class="education-list">
+          {% for item in teacher_training %}
+          <li class="education-row">
+            <h3 class="education-title">{{ item|localized:"title" }}</h3>
+            {% with period=item|localized:"period" %}
+            <p class="education-meta">{{ item.institution }}{% if period %} · {{ period }}{% endif %}</p>
+            {% endwith %}
+            {% with note=item|localized:"note" %}
+            {% if note %}<p class="education-note">{{ note }}</p>{% endif %}
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if training_available %}
+      <p class="career-line">
+        <a class="work-link" href="{% url 'training' %}">{% trans "Ver clases en Aprendamos" %}</a>
+      </p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+
+{% endblock content %}

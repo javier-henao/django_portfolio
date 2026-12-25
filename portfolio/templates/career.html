@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% trans "Trayectoria" %} · {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Experiencia profesional, formación académica y certificaciones de {{ name }}, ingeniero de software y docente universitario.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Trayectoria" %} · {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Experiencia profesional, formación académica y certificaciones de {{ name }}, ingeniero de software y docente universitario.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="page container">
+  <header class="page-head">
+    <h1>{% trans "Trayectoria" %}</h1>
+    <p class="page-note">{% trans "Experiencia, formación y certificaciones." %}</p>
+  </header>
+
+  <div class="career-grid">
+    <div class="career-main">
+      {% if experience %}
+      <section aria-labelledby="experience-title">
+        <h2 id="experience-title" class="career-title">{% trans "Experiencia profesional" %}</h2>
+        <ol class="experience-list">
+          {% for job in experience %}
+          <li class="experience-row">
+            <p class="experience-period">{{ job|localized:"period" }}</p>
+            <h3 class="experience-role">{{ job|localized:"role" }}</h3>
+            <p class="experience-company">{{ job.company }}</p>
+            {% with description=job|localized:"description" %}
+            {% if description %}
+            <p class="experience-desc">{{ description|linebreaksbr }}</p>
+            {% endif %}
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {% if education %}
+      <section class="page-section" aria-labelledby="education-title">
+        <h2 id="education-title" class="career-title">{% trans "Formación académica" %}</h2>
+        <ul class="education-list">
+          {% for item in education %}
+          <li class="education-row">
+            <h3 class="education-title">{{ item|localized:"title" }}</h3>
+            {% with period=item|localized:"period" %}
+            <p class="education-meta">{{ item.institution }}{% if period %} · {{ period }}{% endif %}</p>
+            {% endwith %}
+            {% with note=item|localized:"note" %}
+            {% if note %}<p class="education-note">{{ note }}</p>{% endif %}
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="career-aside">
+      {% if certifications %}
+      <section aria-labelledby="certifications-title">
+        <h2 id="certifications-title" class="career-title">{% trans "Certificaciones" %}</h2>
+        <ul class="cert-list">
+          {% for cert in certifications %}
+          <li>
+            <span class="cert-name">{{ cert|localized:"name" }}</span>
+            {% if cert.issuer or cert.year %}
+            <span class="cert-meta">{{ cert.issuer }}{% if cert.issuer and cert.year %} ({{ cert.year }}){% elif cert.year %}{{ cert.year }}{% endif %}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+
+{% endblock content %}

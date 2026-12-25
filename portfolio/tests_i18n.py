@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 
@@ -12,7 +14,7 @@ class LanguageRoutingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Descargar CV")
-        self.assertContains(response, "Enviar mensaje")
+        self.assertContains(response, "Explora")
         self.assertContains(response, 'href="/en/"')
 
     def test_english_home_is_served_under_en(self):
@@ -22,16 +24,31 @@ class LanguageRoutingTests(TestCase):
         self.assertContains(response, "Download CV")
         self.assertContains(response, "View projects")
         self.assertContains(response, "Profile")
-        self.assertContains(response, "Send message")
+        self.assertContains(response, "Teaching")
         self.assertContains(response, 'hreflang="es"')
         self.assertContains(response, 'hreflang="en"')
 
-    def test_language_switcher_preserves_the_path(self):
-        response = self.client.get("/en/blog/")
+    def test_pages_exist_in_both_languages(self):
+        for path in (
+            "/perfil/",
+            "/docencia/",
+            "/trayectoria/",
+            "/proyectos/",
+            "/aprendamos/",
+            "/contacto/",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+                self.assertEqual(self.client.get(f"/en{path}").status_code, 200)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'href="/blog/"')
-        self.assertContains(response, ">Español</a>")
+    def test_language_switcher_preserves_the_path(self):
+        blog = self.client.get("/en/blog/")
+        self.assertContains(blog, 'href="/blog/"')
+        self.assertContains(blog, ">Español</a>")
+
+        profile = self.client.get("/en/perfil/")
+        self.assertContains(profile, 'href="/perfil/"')
+        self.assertContains(profile, ">Español</a>")
 
     def test_blog_paths_exist_in_both_languages(self):
         self.assertEqual(self.client.get("/blog/").status_code, 200)
@@ -53,12 +70,12 @@ class LocalizedContentTests(TestCase):
             image="portfolio/images/y.jpg",
         )
 
-        english = self.client.get("/en/")
+        english = self.client.get("/en/proyectos/")
         self.assertContains(english, "English project")
         self.assertContains(english, "English description")
         self.assertContains(english, "Proyecto sin inglés")
 
-        spanish = self.client.get("/")
+        spanish = self.client.get("/proyectos/")
         self.assertContains(spanish, "Proyecto solo español")
         self.assertNotContains(spanish, "English project")
 
@@ -79,7 +96,34 @@ class LocalizedContentTests(TestCase):
         self.assertContains(spanish, "Cargo en español")
         self.assertContains(spanish, "Frase en español")
 
-    def test_english_cv_is_used_when_present_and_falls_back_to_spanish(self):
+    def test_repository_cv_pdfs_exist(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        for name in (
+            "Javier_Henao_CV_Docencia.pdf",
+            "Javier_Henao_CV_Docencia_EN.pdf",
+        ):
+            with self.subTest(name=name):
+                path = Path(settings.BASE_DIR) / "portfolio/static/portfolio" / name
+                self.assertTrue(path.exists(), name)
+                self.assertEqual(path.read_bytes()[:5], b"%PDF-")
+
+    def test_default_cv_depends_on_language(self):
+        spanish = self.client.get("/")
+        self.assertContains(spanish, "/static/portfolio/Javier_Henao_CV_Docencia.pdf")
+        self.assertNotContains(spanish, "Javier_Henao_CV_Docencia_EN.pdf")
+
+        english = self.client.get("/en/")
+        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
+        self.assertNotContains(
+            english,
+            'href="/static/portfolio/Javier_Henao_CV_Docencia.pdf"',
+        )
+
+    @patch("django.core.files.storage.FileSystemStorage.exists", return_value=True)
+    def test_uploaded_cv_files_are_used_when_they_exist(self, exists):
         Profile.objects.create(
             name="Javier Henao",
             cv="cv/spanish.pdf",
@@ -91,9 +135,30 @@ class LocalizedContentTests(TestCase):
         spanish = self.client.get("/")
         self.assertContains(spanish, "/media/cv/spanish.pdf")
 
-        Profile.objects.update(cv_en="")
-        fallback = self.client.get("/en/")
-        self.assertContains(fallback, "/media/cv/spanish.pdf")
+    @patch("django.core.files.storage.FileSystemStorage.exists", return_value=True)
+    def test_english_without_cv_en_uses_the_english_repo_pdf(self, exists):
+        Profile.objects.create(name="Javier Henao", cv="cv/spanish.pdf")
+
+        english = self.client.get("/en/")
+        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
+        spanish = self.client.get("/")
+        self.assertContains(spanish, "/media/cv/spanish.pdf")
+
+    @patch("django.core.files.storage.FileSystemStorage.exists", return_value=False)
+    def test_missing_uploaded_cv_falls_back_to_repo_pdfs(self, exists):
+        Profile.objects.create(
+            name="Javier Henao",
+            cv="cv/missing.pdf",
+            cv_en="cv/missing_en.pdf",
+        )
+
+        spanish = self.client.get("/")
+        self.assertContains(spanish, "/static/portfolio/Javier_Henao_CV_Docencia.pdf")
+        self.assertNotContains(spanish, "/media/cv/missing.pdf")
+
+        english = self.client.get("/en/")
+        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
+        self.assertNotContains(english, "/media/cv/missing_en.pdf")
 
     def test_post_english_title_and_fallback(self):
         post_en = Post.objects.create(

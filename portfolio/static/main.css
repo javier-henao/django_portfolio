@@ -425,21 +425,37 @@ h3 {
   grid-column: 2 / span 5;
 }
 
-.work-copy h3 {
+.work-title {
+  max-width: none;
+  margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.work-copy h3 a {
+.work-title a {
   text-decoration: none;
   transition: color var(--dur-short) var(--ease-out);
 }
 
-.work-copy h3 a:hover {
+.work-title a:hover {
   color: var(--color-accent-text);
 }
 
-.work-copy p {
-  max-width: 46ch;
+.work-copy .work-context {
+  max-width: 48ch;
+  margin-top: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.work-copy .work-desc {
+  max-width: 58ch;
   margin-top: var(--space-sm);
   color: var(--color-ink-2);
 }
@@ -1879,6 +1895,299 @@ html[data-theme="light"] .grained::after {
 
   .video-dialog-title {
     font-size: var(--text-xl);
+  }
+}
+
+/* Páginas interiores */
+
+.page {
+  padding-top: var(--section-gap-s);
+  padding-bottom: var(--section-gap);
+}
+
+.page-head {
+  margin-bottom: var(--section-gap-s);
+}
+
+.page-head h1 {
+  max-width: none;
+  font-size: var(--text-display);
+  font-weight: 200;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.page-note {
+  max-width: 52ch;
+  margin-top: var(--space-md);
+  color: var(--color-muted);
+  font-size: var(--text-md);
+}
+
+.page-lede {
+  max-width: 58ch;
+  margin-top: var(--space-lg);
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.page-section {
+  margin-top: var(--section-gap-s);
+}
+
+.page + .page-section {
+  padding-bottom: var(--section-gap);
+}
+
+.competency-title {
+  max-width: none;
+  margin: 0 0 var(--space-xl);
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+/* Índice de páginas del inicio */
+
+.page-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.page-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-lg) var(--gap-columns);
+  align-items: baseline;
+  padding-block: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.page-row .plate-number {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-row-link {
+  grid-column: 2 / span 10;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-md) var(--gap-columns);
+  align-items: baseline;
+  min-height: 44px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.page-row-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.page-row-link:hover .page-row-title,
+.page-row-link:focus-visible .page-row-title {
+  color: var(--color-accent-text);
+}
+
+.page-row-desc {
+  max-width: 52ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+/* Competencias técnicas (Perfil) */
+
+.competency-list {
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.competency-row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--space-xs) var(--gap-columns);
+  padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.competency-row dt {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.competency-row dd {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* Docencia: áreas y prácticas */
+
+.detail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.detail-row {
+  padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.detail-name {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.detail-desc {
+  max-width: 58ch;
+  margin-top: var(--space-3xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* Formación académica y docente */
+
+.education-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.education-row {
+  padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.education-title {
+  max-width: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.education-meta {
+  margin-top: var(--space-3xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.education-note {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* Portada tipográfica para proyectos sin captura */
+
+.plate-fallback {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 4 / 3;
+  padding: var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  overflow: hidden;
+}
+
+.plate-fallback-num {
+  color: var(--color-accent-text);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 200;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-fallback-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.plate-fallback-meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.contact-location {
+  margin-top: var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 60rem) {
+  .career-main,
+  .career-aside {
+    grid-column: 1 / -1;
+  }
+
+  .page-head {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .page-row-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+
+  .competency-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 40rem) {
+  .page-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+
+  .page-row .plate-number,
+  .page-row-link {
+    grid-column: 1 / -1;
   }
 }
 

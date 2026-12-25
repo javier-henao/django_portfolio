@@ -35,88 +35,14 @@
     true
   );
 
-  /* Dock: magnificación, scroll suave y sección activa. */
+  /* Dock de páginas: magnificación bajo puntero o foco. */
   function initDock() {
     var dock = document.querySelector("[data-section-dock]");
     if (!dock) return;
 
-    var links = Array.prototype.slice.call(dock.querySelectorAll("[data-dock-link]"));
-    var sections = links
-      .map(function (link) {
-        return document.getElementById(link.getAttribute("data-dock-link"));
-      })
-      .filter(Boolean);
-    if (!sections.length) return;
-
+    var links = Array.prototype.slice.call(dock.querySelectorAll(".dock-item"));
+    if (!links.length) return;
     var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    var currentId = "";
-
-    function setCurrent(id) {
-      if (id === currentId) return;
-      currentId = id;
-      links.forEach(function (link) {
-        if (link.getAttribute("data-dock-link") === id) {
-          link.setAttribute("aria-current", "location");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      });
-    }
-
-    function updateActive() {
-      var line = window.scrollY + window.innerHeight * 0.35;
-      var current = sections[0];
-      for (var i = 0; i < sections.length; i++) {
-        var top = sections[i].getBoundingClientRect().top + window.scrollY;
-        if (top <= line) current = sections[i];
-      }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-        current = sections[sections.length - 1];
-      }
-      setCurrent(current.id);
-    }
-
-    links.forEach(function (link) {
-      link.addEventListener("click", function (event) {
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.button !== 0
-        ) {
-          return;
-        }
-        var id = link.getAttribute("data-dock-link");
-        var section = document.getElementById(id);
-        if (!section) return;
-        event.preventDefault();
-        var behavior = motionAllowed() ? "smooth" : "auto";
-        if (id === "inicio") {
-          window.scrollTo({ top: 0, behavior: behavior });
-        } else {
-          section.scrollIntoView({ behavior: behavior, block: "start" });
-        }
-        if (window.history && window.history.pushState) {
-          window.history.pushState(null, "", "#" + id);
-        }
-        setCurrent(id);
-      });
-    });
-
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () {
-        ticking = false;
-        updateActive();
-      });
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    window.addEventListener("hashchange", updateActive);
-    updateActive();
 
     function initMagnify() {
       if (!finePointer.matches) return;
@@ -472,6 +398,26 @@
     }
   }
 
+  /* Enlaces antiguos de una sola página (/#perfil, /#contacto...) a su página. */
+  function redirectLegacyHash() {
+    var map = {
+      "#perfil": "perfil/",
+      "#docencia": "docencia/",
+      "#trayectoria": "trayectoria/",
+      "#proyectos": "proyectos/",
+      "#aprendamos": "aprendamos/",
+      "#contacto": "contacto/",
+    };
+    var target = map[window.location.hash];
+    if (!target) return;
+    if (window.location.pathname === "/") {
+      window.location.replace("/" + target);
+    } else if (window.location.pathname === "/en/") {
+      window.location.replace("/en/" + target);
+    }
+  }
+
+  redirectLegacyHash();
   initDock();
   var tabsController = initTopicTabs();
   initVideoDialog(tabsController);

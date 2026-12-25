@@ -16,12 +16,15 @@ or dark conditions.
 
 ## Product Purpose
 
-Personal portfolio, blog and free class catalog of Javier Henao. It presents
-who he is (portrait, bio, profile sheet), the projects he has built and is
-building, his writing, his classes in Aprendamos (embedded YouTube videos kept
-unlisted on YouTube), and gives visitors the CV as a PDF and a direct way to
-get in touch. Success is a visitor understanding the work in the first minute
-and downloading the CV, watching a class or sending a message.
+Personal multi-page portfolio, teaching profile, blog and free class catalog
+of Javier Henao. It presents who he is (profile and technical competencies),
+his teaching (areas, virtual teaching, teacher training and experience), his
+career (professional experience, academic background and certifications), the
+projects he has built, his writing, his classes in Aprendamos (embedded YouTube
+videos kept unlisted), and gives visitors the CV as a PDF (Spanish or English by
+language) and a direct way to get in touch. Success is a visitor understanding
+the work in the first minute and downloading the CV, watching a class or
+sending a message.
 
 ## Positioning
 
@@ -33,19 +36,26 @@ to Javier; no metrics, testimonials or client logos are invented.
 
 ## Operating Context
 
-- Public routes: `/`, `/aprendamos/` and `/blog/` in Spanish; `/en/`,
-  `/en/aprendamos/` and `/en/blog/` in English.
-- Content edited at `/admin/`: site content (singleton), projects, posts,
-  Aprendamos topics (`Temas de Aprendamos`) and videos (`Videos de Aprendamos`),
-  contact messages, and the CV PDF (English CV optional).
-- Aprendamos is a section on the home page and a catalog page. Videos live on
+- Public routes (multi-page): `/`, `/perfil/`, `/docencia/`, `/trayectoria/`,
+  `/proyectos/`, `/aprendamos/`, `/contacto/` and `/blog/` in Spanish; the same
+  slugs under `/en/` in English.
+- Content edited at `/admin/`: site content (singleton incl. location and CV),
+  projects, posts, experiences (professional and teaching), education (academic
+  and teacher training), certifications, technical competencies, teaching
+  contents (areas and virtual teaching), Aprendamos topics and videos, and
+  contact messages.
+- Aprendamos is a teaser on the home page and a catalog page. Videos live on
   YouTube as **unlisted** (`No listado`, not private) and are pasted by URL;
   thumbnails come from YouTube, no image upload is needed. The section, its
-  dock station, nav links and sitemap entry appear only when `show_training` is
-  on and at least one video is published.
-- Contact form posts to the home, stores a `ContactMessage`, and sends to
-  `contacto@javierhenao.com` through Resend (HTTPS API). A WhatsApp link
-  (`wa.me/573104293734`) is shown next to the form.
+  dock station and sitemap entry appear only when `show_training` is on and at
+  least one video is published.
+- Contact form lives on `/contacto/`, stores a `ContactMessage`, and sends to
+  `contacto@javierhenao.com` through Resend (HTTPS API). WhatsApp, email,
+  LinkedIn, GitHub and location are shown next to the form.
+- CV downloads: Spanish pages serve `Javier_Henao_CV_Docencia.pdf`; English
+  pages serve `Javier_Henao_CV_Docencia_EN.pdf` (generated from the same CV).
+  Admin uploads (CV / CV inglés) are used only while their files exist in
+  storage; otherwise the repository PDFs are linked (no broken media links).
 - Deployed on Railway with PostgreSQL; assets are versioned with
   `ASSET_VERSION` to survive the CDN/browser cache.
 - The site is used on small phones and large desktops; both themes follow the
@@ -64,22 +74,36 @@ to Javier; no metrics, testimonials or client logos are invented.
   attributes). The video player is a native modal `<dialog>`; filter tabs are
   buttons with `aria-pressed`; all classes remain visible and linked to YouTube
   without JavaScript.
-- Home navigation: a fixed section dock (`Inicio · Perfil · Trayectoria ·
-  Proyectos · Aprendamos · Contacto`) with scroll spy, smooth anchors, and
-  pointer/focus magnification on fine pointers; on phones it becomes an icon
-  bar with the active station's label above it.
-- Project plates: real capture of this portfolio, real CASIN capture, and a
-  designed brand cover for Proyecto Web App (still in progress); replace the
-  cover with a real capture when available.
-- The blog is hidden from the navigation until real entries exist
+- Navigation: a minimal top bar (wordmark, theme, language, CV) plus a fixed
+  page dock (`Inicio · Perfil · Docencia · Trayectoria · Proyectos · Aprendamos ·
+  Contacto`) on every page with `aria-current="page"`, pointer/focus
+  magnification on fine pointers, and an icon bar with the active label above
+  it on phones. The footer repeats every page link. Old one-page hashes
+  (`/#perfil`, `/#contacto`...) redirect to their pages in JS.
+- Home is a short landing (hero, Explora page index, Aprendamos teaser when
+  available, CV close) — not a single long page.
+- Projects: CASIN, EmoScope, Churn, Cloud Computing Labs, PTM checklist and
+  industrial automation from the CV plus Personal Portfolio and Web App
+  Project. Real captures exist for CASIN, Personal Portfolio and Web App
+  Project; the other five use a typographic brand plate. No repository URL is
+  invented for projects without a real link.
+- The blog is hidden from the footer/dock until real entries exist
   (`show_blog` in the admin); the routes remain available.
-- Career content (experience, certifications, skills, languages) is sourced
-  from Javier's CV and editable in the admin. GitHub profile is linked; no
-  LinkedIn URL was supplied.
+- Content is sourced from Javier's CV Docencia (Dec 2026): profile, teaching
+  areas, virtual teaching, teacher training, teaching experience, three
+  Smurfit Westrock roles (2007–present), five academic programs, three
+  teacher-training items, six certifications, six technical competency groups
+  and languages (Spanish native, English B1 technical reading); all editable in
+  the admin. Location El Cerrito, Valle del Cauca; LinkedIn and GitHub linked.
+- Content truth decisions: AI specialization is in progress with expected
+  graduation March 2027; teaching/technical competencies are kept out of the
+  Smurfit job duties; Scrum SFPC and DevTalles were removed from certifications
+  per the CV.
 
 ## Brand Commitments
 
-- Name: Javier Henao. Rol: Python FullStack Developer.
+- Name: Javier Henao. Rol: Ingeniero de Software | Docente Universitario
+  (EN: Software Engineer | University Lecturer).
 - Visual world: Darkroom — warm print black, fibre-white ink, one amber
   safelight, grayscale photographs, zero radius, hairline rules, Sofia Sans
   Extra Condensed capitals over Barlow.

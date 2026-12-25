@@ -45,11 +45,12 @@
     <link rel="stylesheet" href="{% static 'base.css' %}?v={{ asset_version }}">
     <link rel="stylesheet" href="{% static 'main.css' %}?v={{ asset_version }}">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="has-dock">
 
     <a class="skip-link" href="#contenido">{% trans "Saltar al contenido" %}</a>
 
     {% include 'partials/navbar.html' %}
+    {% include 'partials/dock.html' %}
 
     <main id="contenido" tabindex="-1">
         {% block content %}
@@ -63,13 +64,17 @@
                 <p class="footer-role">{{ site|localized:"role" }}</p>
             </div>
             <nav class="footer-links" aria-label="{% trans 'Pie de página' %}">
-                <a href="{% url 'home' %}">{% trans "Inicio" %}</a>
+                <a href="{% url 'home' %}"{% if request.resolver_match.url_name == "home" %} aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
+                <a href="{% url 'profile' %}"{% if request.resolver_match.url_name == "profile" %} aria-current="page"{% endif %}>{% trans "Perfil" %}</a>
+                <a href="{% url 'teaching' %}"{% if request.resolver_match.url_name == "teaching" %} aria-current="page"{% endif %}>{% trans "Docencia" %}</a>
+                <a href="{% url 'career' %}"{% if request.resolver_match.url_name == "career" %} aria-current="page"{% endif %}>{% trans "Trayectoria" %}</a>
+                <a href="{% url 'projects' %}"{% if request.resolver_match.url_name == "projects" %} aria-current="page"{% endif %}>{% trans "Proyectos" %}</a>
                 {% if training_available %}
-                <a href="{% url 'training' %}">{% trans "Aprendamos" %}</a>
+                <a href="{% url 'training' %}"{% if request.resolver_match.url_name == "training" %} aria-current="page"{% endif %}>{% trans "Aprendamos" %}</a>
                 {% endif %}
-                <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
+                <a href="{% url 'contact' %}"{% if request.resolver_match.url_name == "contact" %} aria-current="page"{% endif %}>{% trans "Contacto" %}</a>
                 {% if site.show_blog %}
-                <a href="{% url 'blog:posts' %}">Blog</a>
+                <a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a>
                 {% endif %}
                 <a href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>
                 {% if site.github_url %}

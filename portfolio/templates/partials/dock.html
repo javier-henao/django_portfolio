@@ -1,20 +1,29 @@
 {% load i18n %}
-<nav class="section-dock" aria-label="{% trans 'Secciones' %}" data-section-dock>
-  <a class="dock-item" href="#inicio" aria-current="location" data-dock-link="inicio">
+{% with current=request.resolver_match.url_name %}
+<nav class="section-dock" aria-label="{% trans 'Páginas' %}" data-section-dock>
+  <a class="dock-item" href="{% url 'home' %}" data-dock-link="inicio"{% if current == "home" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <path d="M4 11.5 12 4l8 7.5"></path>
       <path d="M6.5 10v9.5h11V10"></path>
     </svg>
     <span class="dock-label">{% trans "Inicio" %}</span>
   </a>
-  <a class="dock-item" href="#perfil" data-dock-link="perfil">
+  <a class="dock-item" href="{% url 'profile' %}" data-dock-link="perfil"{% if current == "profile" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <circle cx="12" cy="8" r="3.5"></circle>
       <path d="M5 20c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5"></path>
     </svg>
     <span class="dock-label">{% trans "Perfil" %}</span>
   </a>
-  <a class="dock-item" href="#trayectoria" data-dock-link="trayectoria">
+  <a class="dock-item" href="{% url 'teaching' %}" data-dock-link="docencia"{% if current == "teaching" %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M3 9l9-5 9 5-9 5-9-5Z"></path>
+      <path d="M7 11.2V16c0 1.5 2.2 2.6 5 2.6s5-1.1 5-2.6v-4.8"></path>
+      <path d="M21 9v5.5"></path>
+    </svg>
+    <span class="dock-label">{% trans "Docencia" %}</span>
+  </a>
+  <a class="dock-item" href="{% url 'career' %}" data-dock-link="trayectoria"{% if current == "career" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <rect x="4" y="7" width="16" height="12"></rect>
       <path d="M9 7V5h6v2"></path>
@@ -22,7 +31,7 @@
     </svg>
     <span class="dock-label">{% trans "Trayectoria" %}</span>
   </a>
-  <a class="dock-item" href="#proyectos" data-dock-link="proyectos">
+  <a class="dock-item" href="{% url 'projects' %}" data-dock-link="proyectos"{% if current == "projects" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <rect x="4" y="4" width="6.5" height="6.5"></rect>
       <rect x="13.5" y="4" width="6.5" height="6.5"></rect>
@@ -31,8 +40,8 @@
     </svg>
     <span class="dock-label">{% trans "Proyectos" %}</span>
   </a>
-  {% if training_enabled %}
-  <a class="dock-item" href="#aprendamos" data-dock-link="aprendamos">
+  {% if training_available %}
+  <a class="dock-item" href="{% url 'training' %}" data-dock-link="aprendamos"{% if current == "training" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5"></circle>
       <path d="M10 8.5v7l6-3.5-6-3.5Z"></path>
@@ -40,7 +49,7 @@
     <span class="dock-label">{% trans "Aprendamos" %}</span>
   </a>
   {% endif %}
-  <a class="dock-item" href="#contacto" data-dock-link="contacto">
+  <a class="dock-item" href="{% url 'contact' %}" data-dock-link="contacto"{% if current == "contact" %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <rect x="3.5" y="5.5" width="17" height="13"></rect>
       <path d="m4 7 8 6 8-6"></path>
@@ -48,3 +57,4 @@
     <span class="dock-label">{% trans "Contacto" %}</span>
   </a>
 </nav>
+{% endwith %}

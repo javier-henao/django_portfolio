@@ -18,9 +18,12 @@ from blog.models import Post
 from .models import (
     Certification,
     ContactMessage,
+    Education,
     Experience,
     Profile,
     Project,
+    SkillGroup,
+    TeachingArea,
     TrainingTopic,
     TrainingVideo,
 )
@@ -63,18 +66,87 @@ def training_is_available(site=None):
 
 @never_cache
 def home(request):
-    projects = Project.objects.all()
+    """Inicio: portada breve con accesos a las páginas y clases publicadas."""
+    site = Profile.load()
+    projects = list(Project.objects.all())
+    featured = [project for project in projects if project.featured][:3] or projects[:3]
+    training_videos = list(published_training_videos()) if site.show_training else []
+    return render(
+        request,
+        "home.html",
+        {
+            "featured_projects": featured,
+            "training_enabled": bool(training_videos),
+            "training_preview": training_videos[:3],
+            "training_total": len(training_videos),
+        },
+    )
+
+
+@never_cache
+def profile(request):
+    """Perfil: bio, ficha, ubicación, idiomas y competencias técnicas."""
+    return render(
+        request,
+        "profile.html",
+        {"skill_groups": SkillGroup.objects.all()},
+    )
+
+
+@never_cache
+def teaching(request):
+    """Docencia: áreas, docencia virtual, formación y experiencia docente."""
+    return render(
+        request,
+        "teaching.html",
+        {
+            "teaching_areas": TeachingArea.objects.filter(
+                kind=TeachingArea.KIND_AREA
+            ),
+            "virtual_practices": TeachingArea.objects.filter(
+                kind=TeachingArea.KIND_VIRTUAL
+            ),
+            "teacher_training": Education.objects.filter(
+                kind=Education.KIND_TEACHING
+            ),
+            "teaching_experience": Experience.objects.filter(
+                kind=Experience.KIND_TEACHING
+            ),
+        },
+    )
+
+
+@never_cache
+def career(request):
+    """Trayectoria: experiencia profesional, formación académica y certificaciones."""
+    return render(
+        request,
+        "career.html",
+        {
+            "experience": Experience.objects.filter(kind=Experience.KIND_WORK),
+            "education": Education.objects.filter(kind=Education.KIND_ACADEMIC),
+            "certifications": Certification.objects.all(),
+        },
+    )
+
+
+@never_cache
+def projects(request):
+    """Proyectos: catálogo completo con contexto, descripción y placa."""
+    return render(request, "projects.html", {"projects": Project.objects.all()})
+
+
+@never_cache
+def contact(request):
+    """Contacto: formulario Resend y vías directas."""
     site = Profile.load()
     form = ContactForm(request.POST or None)
     sent = request.GET.get("enviado") == "1"
-    training_videos = list(published_training_videos()) if site.show_training else []
-    training_enabled = bool(training_videos)
-    training_preview = training_videos[:3]
 
     if request.method == "POST" and form.is_valid():
         # Trampa antispam: si viene rellena, fingimos éxito sin enviar nada.
         if form.cleaned_data["website"]:
-            return redirect(f"{reverse('home')}?enviado=1#contacto")
+            return redirect(f"{reverse('contact')}?enviado=1#contacto")
 
         now = time.time()
         last = request.session.get("contact_last")
@@ -101,7 +173,7 @@ def home(request):
 
             if ok:
                 request.session["contact_last"] = now
-                return redirect(f"{reverse('home')}?enviado=1#contacto")
+                return redirect(f"{reverse('contact')}?enviado=1#contacto")
 
             form.add_error(
                 None,
@@ -111,20 +183,7 @@ def home(request):
                 ),
             )
 
-    return render(
-        request,
-        "home.html",
-        {
-            "projects": projects,
-            "form": form,
-            "sent": sent,
-            "experience": Experience.objects.all(),
-            "certifications": Certification.objects.all(),
-            "training_enabled": training_enabled,
-            "training_preview": training_preview,
-            "training_total": len(training_videos),
-        },
-    )
+    return render(request, "contact.html", {"form": form, "sent": sent})
 
 
 @never_cache
@@ -181,7 +240,14 @@ def _sitemap_entry(request, path, alternates):
 @never_cache
 def sitemap(request):
     site = Profile.load()
-    pairs = [("/", "/en/")]
+    pairs = [
+        ("/", "/en/"),
+        ("/perfil/", "/en/perfil/"),
+        ("/docencia/", "/en/docencia/"),
+        ("/trayectoria/", "/en/trayectoria/"),
+        ("/proyectos/", "/en/proyectos/"),
+        ("/contacto/", "/en/contacto/"),
+    ]
     if training_is_available(site):
         pairs.append(("/aprendamos/", "/en/aprendamos/"))
     if site.show_blog:

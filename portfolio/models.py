@@ -61,14 +61,33 @@ def unique_slug(model, value, fallback="video", max_length=120, exclude_pk=None)
 
 
 class Project(models.Model):
-    title = CharField(max_length=100)
-    description = CharField(max_length=150)
-    title_en = CharField("título (inglés)", max_length=100, blank=True, default="")
-    description_en = CharField(
-        "descripción (inglés)", max_length=150, blank=True, default=""
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    title = CharField("título", max_length=140)
+    title_en = CharField("título (inglés)", max_length=140, blank=True, default="")
+    context = CharField(
+        "contexto o rol",
+        max_length=160,
+        blank=True,
+        default="",
+        help_text="Por ejemplo: «Desarrollo full-stack · Django + PostgreSQL · 2026».",
     )
-    image = ImageField(upload_to="portfolio/images")
+    context_en = CharField(
+        "contexto o rol (inglés)", max_length=160, blank=True, default=""
+    )
+    description = models.TextField("descripción")
+    description_en = models.TextField("descripción (inglés)", blank=True, default="")
+    image = ImageField(upload_to="portfolio/images", blank=True)
     url = URLField(blank=True)
+    featured = models.BooleanField(
+        "destacado en el inicio",
+        default=False,
+        help_text="Si hay destacados, el inicio muestra los tres primeros en el índice del hero.",
+    )
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "proyecto"
+        verbose_name_plural = "proyectos"
 
     def __str__(self):
         return self.title
@@ -78,48 +97,70 @@ class Profile(models.Model):
     """Contenido editable del sitio. Fila única (pk=1)."""
 
     name = CharField(max_length=80, default="Javier Henao")
-    role = CharField(max_length=80, default="Python FullStack Developer")
+    role = CharField(max_length=120, default="Ingeniero de Software | Docente Universitario")
     role_en = CharField(
         "cargo (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
-        default="Python FullStack Developer",
+        default="Software Engineer | University Lecturer",
+    )
+    location = CharField(
+        "ubicación",
+        max_length=120,
+        blank=True,
+        default="El Cerrito, Valle del Cauca",
     )
     hero_sentence = CharField(
         max_length=160,
-        default="Ingeniero de software y especialista en ciberseguridad.",
+        default=(
+            "Ingeniero de software y docente universitario. Docencia virtual, "
+            "ciberseguridad e inteligencia artificial."
+        ),
     )
     hero_sentence_en = CharField(
         "frase de portada (inglés)",
         max_length=160,
         blank=True,
-        default="Software engineer and cybersecurity specialist.",
+        default=(
+            "Software engineer and university lecturer. Virtual teaching, "
+            "cybersecurity and artificial intelligence."
+        ),
     )
     bio = models.TextField(
         default=(
-            "Ingeniero de Software, Especialista en Ciberseguridad y Especialista "
-            "en Inteligencia Artificial (en formación), con experiencia en entornos "
-            "industriales, optimización de procesos y liderazgo operativo. Poseo "
-            "conocimientos en desarrollo backend, análisis de datos, seguridad "
-            "informática y metodologías ágiles."
+            "Ingeniero de Software con formación para la docencia universitaria "
+            "virtual en áreas STEM, Especialista en Ciberseguridad y con la "
+            "Especialización en Inteligencia Artificial en curso (grado previsto en "
+            "marzo de 2027), con Diplomado en Docencia Universitaria (Universidad "
+            "Nacional de Colombia) y curso de ambientes virtuales de aprendizaje "
+            "(UNAD). 19 años de experiencia industrial, liderazgo de equipos y "
+            "transformación digital. Diseño clases virtuales aplicadas, sincrónicas "
+            "y asincrónicas, con laboratorios remotos y proyectos reales, en "
+            "programación con Python, Django, bases de datos, analítica, "
+            "ciberseguridad e inteligencia artificial."
         )
     )
     bio_en = models.TextField(
         "bio (inglés)",
         blank=True,
         default=(
-            "Software Engineer, Cybersecurity Specialist and Artificial Intelligence "
-            "Specialist (in training), with experience in industrial environments, "
-            "process optimization and operational leadership. I have knowledge in "
-            "backend development, data analysis, information security and agile "
-            "methodologies."
+            "Software Engineer with training for virtual university teaching in "
+            "STEM areas, Cybersecurity Specialist, and currently completing a "
+            "Specialization in Artificial Intelligence (expected graduation in "
+            "March 2027), with a Diploma in University Teaching (Universidad "
+            "Nacional de Colombia) and a course in virtual learning environments "
+            "(UNAD). 19 years of industrial experience, team leadership and digital "
+            "transformation. I design applied virtual classes, synchronous and "
+            "asynchronous, with remote labs and real projects, in programming with "
+            "Python, Django, databases, analytics, cybersecurity and artificial "
+            "intelligence."
         ),
     )
     meta_description = CharField(
         max_length=160,
         default=(
-            "Portafolio de Javier Henao, ingeniero de software especializado en "
-            "ciberseguridad e inteligencia artificial."
+            "Portafolio de Javier Henao: ingeniero de software y docente "
+            "universitario. Proyectos, docencia, trayectoria y clases gratuitas."
         ),
     )
     meta_description_en = CharField(
@@ -127,24 +168,26 @@ class Profile(models.Model):
         max_length=160,
         blank=True,
         default=(
-            "Portfolio of Javier Henao, software engineer specialized in "
-            "cybersecurity and artificial intelligence."
+            "Portfolio of Javier Henao: software engineer and university lecturer. "
+            "Projects, teaching, career and free classes."
         ),
     )
 
     project_intro = models.TextField(
         blank=True,
         default=(
-            "A continuación encontrarás todos los proyectos que he realizado "
-            "y los que están en desarrollo:"
+            "Proyectos de software, datos e inteligencia artificial, ciberseguridad, "
+            "cloud y automatización. Cada uno con su contexto, tecnologías y "
+            "resultados."
         ),
     )
     project_intro_en = models.TextField(
         "introducción de proyectos (inglés)",
         blank=True,
         default=(
-            "Below is a list of all the projects I have completed and those "
-            "currently in progress:"
+            "Software, data and artificial intelligence, cybersecurity, cloud and "
+            "automation projects. Each one with its context, technologies and "
+            "results."
         ),
     )
     training_intro = models.TextField(
@@ -171,56 +214,79 @@ class Profile(models.Model):
         default="The full CV, in PDF",
     )
 
-    sheet_role = CharField(max_length=80, blank=True, default="Python FullStack Developer")
+    sheet_role = CharField(
+        max_length=120, blank=True, default="Ingeniero de Software | Docente Universitario"
+    )
     sheet_role_en = CharField(
         "rol de la ficha (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
-        default="Python FullStack Developer",
+        default="Software Engineer | University Lecturer",
     )
-    sheet_education = CharField(max_length=80, blank=True, default="Ingeniería de Software")
+    sheet_education = CharField(max_length=120, blank=True, default="Ingeniería de Software")
     sheet_education_en = CharField(
         "formación de la ficha (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
         default="Software Engineering",
     )
-    sheet_specialty = CharField(max_length=80, blank=True, default="Ciberseguridad")
+    sheet_specialty = CharField(max_length=120, blank=True, default="Ciberseguridad")
     sheet_specialty_en = CharField(
         "especialidad de la ficha (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
         default="Cybersecurity",
     )
-    sheet_learning = CharField(max_length=80, blank=True, default="Inteligencia Artificial")
+    sheet_learning = CharField(
+        max_length=120, blank=True, default="Inteligencia Artificial (en curso)"
+    )
     sheet_learning_en = CharField(
         "en curso de la ficha (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
-        default="Artificial Intelligence",
+        default="Artificial Intelligence (in progress)",
     )
-    sheet_focus = CharField(max_length=80, blank=True, default="Backend, datos y seguridad")
+    sheet_focus = CharField(
+        max_length=120, blank=True, default="Backend, datos, seguridad y docencia"
+    )
     sheet_focus_en = CharField(
         "enfoque de la ficha (inglés)",
-        max_length=80,
+        max_length=120,
         blank=True,
-        default="Backend, data and security",
+        default="Backend, data, security and teaching",
     )
 
     skills = CharField(
-        "habilidades",
+        "habilidades (JSON-LD)",
         max_length=300,
         blank=True,
-        default="Python, Django, SQL, Power BI, Cybersecurity Fundamentals, Scrum",
+        default=(
+            "Python, Django, FastAPI, SQL, PostgreSQL, Power BI, Machine Learning, "
+            "Ciberseguridad, Docencia virtual"
+        ),
+        help_text=(
+            "Lista separada por comas; alimenta knowsAbout del JSON-LD Person. "
+            "Las competencias visibles se editan en «Competencias técnicas»."
+        ),
     )
-    languages = CharField("idiomas", max_length=120, blank=True, default="Inglés A2")
+    languages = CharField(
+        "idiomas",
+        max_length=120,
+        blank=True,
+        default="Español (nativo) · Inglés B1 (lectura técnica)",
+    )
     languages_en = CharField(
-        "idiomas (inglés)", max_length=120, blank=True, default="English A2"
+        "idiomas (inglés)",
+        max_length=120,
+        blank=True,
+        default="Spanish (native) · English B1 (technical reading)",
     )
     github_url = models.URLField(
         "GitHub", blank=True, default="https://github.com/javier-henao"
     )
-    linkedin_url = models.URLField("LinkedIn", blank=True)
+    linkedin_url = models.URLField(
+        "LinkedIn", blank=True, default="https://www.linkedin.com/in/javier-henao"
+    )
     youtube_url = models.URLField(
         "canal de YouTube",
         blank=True,
@@ -253,14 +319,20 @@ class Profile(models.Model):
         upload_to="cv/",
         blank=True,
         validators=[FileExtensionValidator(["pdf"])],
-        help_text="PDF que se descarga con el botón «Descargar CV».",
+        help_text=(
+            "PDF en español para «Descargar CV». Si está vacío o el archivo no "
+            "existe en el servidor, se sirve el CV del repositorio."
+        ),
     )
     cv_en = models.FileField(
         "CV en inglés (PDF)",
         upload_to="cv/",
         blank=True,
         validators=[FileExtensionValidator(["pdf"])],
-        help_text="Opcional. Si está vacío, en la versión en inglés se sirve el CV en español.",
+        help_text=(
+            "Opcional. Si está vacío o el archivo no existe, en la versión en "
+            "inglés se sirve el CV en inglés del repositorio."
+        ),
     )
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -306,12 +378,20 @@ class ContactMessage(models.Model):
 
 
 class Experience(models.Model):
-    """Trayectoria laboral (fila editable en el admin)."""
+    """Experiencia profesional o docente (fila editable en el admin)."""
 
+    KIND_WORK = "work"
+    KIND_TEACHING = "teaching"
+    KIND_CHOICES = [
+        (KIND_WORK, "Profesional"),
+        (KIND_TEACHING, "Docente"),
+    ]
+
+    kind = CharField("tipo", max_length=16, choices=KIND_CHOICES, default=KIND_WORK)
     order = models.PositiveSmallIntegerField("orden", default=0)
-    role = CharField("cargo", max_length=140)
-    role_en = CharField("cargo (inglés)", max_length=140, blank=True, default="")
-    company = CharField("empresa", max_length=140)
+    role = CharField("cargo", max_length=160)
+    role_en = CharField("cargo (inglés)", max_length=160, blank=True, default="")
+    company = CharField("empresa o institución", max_length=180)
     period = CharField("periodo", max_length=80)
     period_en = CharField("periodo (inglés)", max_length=80, blank=True, default="")
     description = models.TextField("descripción", blank=True, default="")
@@ -332,14 +412,88 @@ class Certification(models.Model):
     """Certificación (fila editable en el admin)."""
 
     order = models.PositiveSmallIntegerField("orden", default=0)
-    name = CharField("nombre", max_length=160)
-    issuer = CharField("emisor", max_length=120, blank=True, default="")
+    name = CharField("nombre", max_length=180)
+    name_en = CharField("nombre (inglés)", max_length=180, blank=True, default="")
+    issuer = CharField("emisor", max_length=140, blank=True, default="")
     year = CharField("año", max_length=20, blank=True, default="")
 
     class Meta:
         ordering = ["order", "id"]
         verbose_name = "certificación"
         verbose_name_plural = "certificaciones"
+
+    def __str__(self):
+        return self.name
+
+
+class Education(models.Model):
+    """Formación académica o formación docente (editable en el admin)."""
+
+    KIND_ACADEMIC = "academic"
+    KIND_TEACHING = "teaching"
+    KIND_CHOICES = [
+        (KIND_ACADEMIC, "Académica"),
+        (KIND_TEACHING, "Formación docente"),
+    ]
+
+    kind = CharField("tipo", max_length=16, choices=KIND_CHOICES, default=KIND_ACADEMIC)
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    title = CharField("título", max_length=180)
+    title_en = CharField("título (inglés)", max_length=180, blank=True, default="")
+    institution = CharField("institución", max_length=180)
+    period = CharField("periodo", max_length=80)
+    period_en = CharField("periodo (inglés)", max_length=80, blank=True, default="")
+    note = CharField("nota", max_length=140, blank=True, default="")
+    note_en = CharField("nota (inglés)", max_length=140, blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "formación"
+        verbose_name_plural = "formación"
+
+    def __str__(self):
+        return f"{self.title} · {self.institution}"
+
+
+class SkillGroup(models.Model):
+    """Grupo de competencias técnicas (editable en el admin)."""
+
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    name = CharField("nombre", max_length=80)
+    name_en = CharField("nombre (inglés)", max_length=80, blank=True, default="")
+    detail = models.TextField("detalle")
+    detail_en = models.TextField("detalle (inglés)", blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "competencia técnica"
+        verbose_name_plural = "competencias técnicas"
+
+    def __str__(self):
+        return self.name
+
+
+class TeachingArea(models.Model):
+    """Área de docencia o práctica de docencia virtual (editable en el admin)."""
+
+    KIND_AREA = "area"
+    KIND_VIRTUAL = "virtual"
+    KIND_CHOICES = [
+        (KIND_AREA, "Área de docencia"),
+        (KIND_VIRTUAL, "Docencia virtual"),
+    ]
+
+    kind = CharField("tipo", max_length=16, choices=KIND_CHOICES, default=KIND_AREA)
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    name = CharField("nombre", max_length=120)
+    name_en = CharField("nombre (inglés)", max_length=120, blank=True, default="")
+    detail = models.TextField("detalle")
+    detail_en = models.TextField("detalle (inglés)", blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "contenido de docencia"
+        verbose_name_plural = "contenidos de docencia"
 
     def __str__(self):
         return self.name
