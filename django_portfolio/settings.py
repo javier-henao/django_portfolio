@@ -51,6 +51,9 @@ _default_hosts = [
     "127.0.0.1",
     "www.javierhenao.com",
     "javierhenao.com",
+    # Dominio del servicio Railway: solo /healthz/ responde ahí; el resto de
+    # rutas lo redirige CanonicalHostMiddleware al dominio propio.
+    "web-production-1ee9b.up.railway.app",
 ]
 
 _railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")

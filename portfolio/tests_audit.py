@@ -4,7 +4,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.middleware.csp import ContentSecurityPolicyMiddleware
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, TestCase
 
 from django_portfolio import urls
 from . import views
@@ -90,13 +90,6 @@ class SecurityHeadersTests(TestCase):
                     "https://javierhenao.com/perfil/?desde=auditoria",
                 )
 
-    @override_settings(
-        ALLOWED_HOSTS=[
-            "testserver",
-            "javierhenao.com",
-            "web-production-1ee9b.up.railway.app",
-        ]
-    )
     def test_healthz_and_testserver_are_not_redirected(self):
         health = self.client.get(
             "/healthz/", HTTP_HOST="web-production-1ee9b.up.railway.app"
