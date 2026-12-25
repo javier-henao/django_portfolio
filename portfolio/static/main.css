@@ -474,6 +474,17 @@ h3 {
   color: var(--color-accent-text);
 }
 
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin-top: var(--space-md);
+}
+
+.work-links .work-link {
+  margin-top: 0;
+}
+
 .plate {
   grid-column: 8 / span 5;
   margin: 0;

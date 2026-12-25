@@ -85,8 +85,10 @@ to Javier; no metrics, testimonials or client logos are invented.
 - Projects: CASIN, EmoScope, Churn, Cloud Computing Labs, PTM checklist and
   industrial automation from the CV plus Personal Portfolio and Web App
   Project. Real captures exist for CASIN, Personal Portfolio and Web App
-  Project; the other five use a typographic brand plate. No repository URL is
-  invented for projects without a real link.
+  Project; the other five use a typographic brand plate. Public GitHub
+  repositories are linked where they exist (EmoScope, churn_predictor, PTM,
+  django_portfolio, ProyectoWeb) via `repo_url`, shown as `Código en GitHub`; no
+  repository URL is invented for projects without a real link.
 - The blog is hidden from the footer/dock until real entries exist
   (`show_blog` in the admin); the routes remain available.
 - Content is sourced from Javier's CV Docencia (Dec 2026): profile, teaching

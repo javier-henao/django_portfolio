@@ -88,8 +88,13 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
   descripción y configuración de Aprendamos (interruptor, introducción ES/EN y
   canal de YouTube). Deja vacía una fila de la ficha para ocultarla.
 - **Proyectos**: orden, título, contexto o rol (ES/EN), descripción larga
-  (ES/EN), imagen opcional, enlace y «destacado en el inicio». Si no hay imagen,
-  la placa se dibuja con el título y el contexto (portada tipográfica Darkroom).
+  (ES/EN), imagen opcional, enlace del proyecto, repositorio (GitHub) y
+  «destacado en el inicio». Si no hay imagen, la placa se dibuja con el título y
+  el contexto (portada tipográfica Darkroom). El título enlaza al proyecto o al
+  repositorio; debajo se muestran «Ver proyecto» y «Código en GitHub» cuando
+  existen. Repositorios enlazados: EmoScope (`emoscope`), Churn
+  (`churn_predictor`), App PTM (`ptm`), Portafolio Personal (`django_portfolio`)
+  y Proyecto Web App (`ProyectoWeb`).
 - **Experiencias**: tipo Profesional o Docente, cargo, empresa o institución,
   periodo y descripción (ES/EN).
 - **Formación**: tipo Académica o Formación docente, título, institución,

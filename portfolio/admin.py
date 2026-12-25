@@ -22,7 +22,7 @@ admin.site.index_title = "Contenido"
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "order", "featured", "url")
+    list_display = ("title", "order", "featured", "url", "repo_url")
     list_editable = ("order", "featured")
     search_fields = ("title", "description", "title_en", "description_en", "context")
     fieldsets = (
@@ -36,6 +36,7 @@ class ProjectAdmin(admin.ModelAdmin):
                     "description",
                     "image",
                     "url",
+                    "repo_url",
                     "featured",
                 ),
                 "description": (

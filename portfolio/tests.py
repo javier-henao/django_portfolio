@@ -73,3 +73,24 @@ class CvProjectsTests(TestCase):
         self.assertContains(response, "Cloud Computing Labs")
         self.assertContains(response, "Full-stack development")
         self.assertContains(response, "IEEE-format paper")
+        self.assertContains(response, "Code on GitHub")
+
+    def test_projects_link_their_public_github_repositories(self):
+        response = self.client.get("/proyectos/")
+
+        for repo in (
+            "https://github.com/javier-henao/emoscope",
+            "https://github.com/javier-henao/churn_predictor",
+            "https://github.com/javier-henao/ptm",
+            "https://github.com/javier-henao/django_portfolio",
+            "https://github.com/javier-henao/ProyectoWeb",
+        ):
+            self.assertContains(response, f'href="{repo}"')
+        self.assertContains(response, "Código en GitHub")
+
+        emoscope = Project.objects.get(title__icontains="EmoScope")
+        self.assertEqual(emoscope.repo_url, "https://github.com/javier-henao/emoscope")
+        self.assertEqual(emoscope.url, "")
+        web_app = Project.objects.get(title="Proyecto Web App")
+        self.assertEqual(web_app.repo_url, "https://github.com/javier-henao/ProyectoWeb")
+        self.assertEqual(web_app.url, "")

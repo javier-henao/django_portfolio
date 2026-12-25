@@ -77,7 +77,12 @@ class Project(models.Model):
     description = models.TextField("descripción")
     description_en = models.TextField("descripción (inglés)", blank=True, default="")
     image = ImageField(upload_to="portfolio/images", blank=True)
-    url = URLField(blank=True)
+    url = URLField("enlace del proyecto", blank=True)
+    repo_url = models.URLField(
+        "repositorio (GitHub)",
+        blank=True,
+        help_text="Opcional. Enlace al repositorio público del proyecto.",
+    )
     featured = models.BooleanField(
         "destacado en el inicio",
         default=False,

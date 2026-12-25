@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:10-0500\n"
+"POT-Creation-Date: 2026-12-25 13:18-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -63,7 +63,9 @@ msgstr "Career"
 msgid ""
 "Experiencia profesional, formación académica y certificaciones de %(name)s, "
 "ingeniero de software y docente universitario."
-msgstr "Professional experience, academic background and certifications of %(name)s, software engineer and university lecturer."
+msgstr ""
+"Professional experience, academic background and certifications of %(name)s, "
+"software engineer and university lecturer."
 
 #: portfolio/templates/career.html:14
 msgid "Experiencia, formación y certificaciones."
@@ -92,7 +94,9 @@ msgstr "Contact"
 msgid ""
 "Escríbele a %(name)s para proyectos de software, docencia, colaboraciones o "
 "clases."
-msgstr "Write to %(name)s about software projects, teaching, collaborations or classes."
+msgstr ""
+"Write to %(name)s about software projects, teaching, collaborations or "
+"classes."
 
 #: portfolio/templates/contact.html:14
 msgid "Cuéntame qué necesitas y te respondo."
@@ -168,7 +172,8 @@ msgstr "Profile"
 #: portfolio/templates/home.html:52
 msgid ""
 "Quién soy, mi formación, ubicación e idiomas, y mis competencias técnicas."
-msgstr "Who I am, my education, location and languages, and my technical skills."
+msgstr ""
+"Who I am, my education, location and languages, and my technical skills."
 
 #: portfolio/templates/home.html:58 portfolio/templates/layout.html:69
 #: portfolio/templates/partials/dock.html:24
@@ -181,7 +186,9 @@ msgstr "Teaching"
 msgid ""
 "Áreas que enseño, docencia virtual, formación docente y experiencia con "
 "estudiantes."
-msgstr "What I teach, virtual teaching, teacher training and experience with students."
+msgstr ""
+"What I teach, virtual teaching, teacher training and experience with "
+"students."
 
 #: portfolio/templates/home.html:66
 msgid "Experiencia profesional, formación académica y certificaciones."
@@ -191,7 +198,9 @@ msgstr "Professional experience, academic background and certifications."
 msgid ""
 "Software, datos e inteligencia artificial, ciberseguridad, cloud y "
 "automatización."
-msgstr "Software, data and artificial intelligence, cybersecurity, cloud and automation."
+msgstr ""
+"Software, data and artificial intelligence, cybersecurity, cloud and "
+"automation."
 
 #: portfolio/templates/home.html:80 portfolio/templates/home.html:100
 #: portfolio/templates/layout.html:73 portfolio/templates/partials/dock.html:49
@@ -253,7 +262,9 @@ msgstr "Watch on YouTube"
 msgid ""
 "Perfil profesional de %(name)s: ingeniero de software y docente "
 "universitario, formación, ubicación, idiomas y competencias técnicas."
-msgstr "Professional profile of %(name)s: software engineer and university lecturer, education, location, languages and technical skills."
+msgstr ""
+"Professional profile of %(name)s: software engineer and university lecturer, "
+"education, location, languages and technical skills."
 
 #: portfolio/templates/profile.html:14
 msgid "Quién soy, qué hago y en qué estoy trabajando."
@@ -296,13 +307,19 @@ msgstr "Technical skills"
 msgid ""
 "Proyectos de %(name)s: software, datos e inteligencia artificial, "
 "ciberseguridad, cloud y automatización."
-msgstr "Projects by %(name)s: software, data and artificial intelligence, cybersecurity, cloud and automation."
+msgstr ""
+"Projects by %(name)s: software, data and artificial intelligence, "
+"cybersecurity, cloud and automation."
 
-#: portfolio/templates/projects.html:39
+#: portfolio/templates/projects.html:43
 msgid "Ver proyecto"
 msgstr "View project"
 
-#: portfolio/templates/projects.html:52
+#: portfolio/templates/projects.html:46
+msgid "Código en GitHub"
+msgstr "Code on GitHub"
+
+#: portfolio/templates/projects.html:61
 msgid "Placa"
 msgstr "Plate"
 
@@ -311,14 +328,19 @@ msgstr "Plate"
 msgid ""
 "Docencia universitaria virtual de %(name)s: áreas de docencia, docencia "
 "virtual, formación docente y experiencia con estudiantes."
-msgstr "Virtual university teaching by %(name)s: teaching areas, virtual teaching, teacher training and experience with students."
+msgstr ""
+"Virtual university teaching by %(name)s: teaching areas, virtual teaching, "
+"teacher training and experience with students."
 
 #: portfolio/templates/teaching.html:14
 msgid ""
 "Diseño clases virtuales aplicadas, sincrónicas y asincrónicas, con "
 "laboratorios remotos y proyectos reales en programación, datos e "
 "inteligencia artificial, ciberseguridad y robótica."
-msgstr "I design applied virtual classes, synchronous and asynchronous, with remote labs and real projects in programming, data and artificial intelligence, cybersecurity and robotics."
+msgstr ""
+"I design applied virtual classes, synchronous and asynchronous, with remote "
+"labs and real projects in programming, data and artificial intelligence, "
+"cybersecurity and robotics."
 
 #: portfolio/templates/teaching.html:21
 msgid "Áreas de docencia"

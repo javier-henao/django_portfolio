@@ -27,6 +27,8 @@
         <h2 class="work-title">
           {% if project.url %}
           <a href="{{ project.url }}" target="_blank" rel="noopener">{{ title }}</a>
+          {% elif project.repo_url %}
+          <a href="{{ project.repo_url }}" target="_blank" rel="noopener">{{ title }}</a>
           {% else %}
           {{ title }}
           {% endif %}
@@ -35,8 +37,15 @@
         <p class="work-context">{{ project_context }}</p>
         {% endif %}
         <p class="work-desc">{{ description }}</p>
-        {% if project.url %}
-        <a class="work-link" href="{{ project.url }}" target="_blank" rel="noopener">{% trans "Ver proyecto" %}</a>
+        {% if project.url or project.repo_url %}
+        <p class="work-links">
+          {% if project.url %}
+          <a class="work-link" href="{{ project.url }}" target="_blank" rel="noopener">{% trans "Ver proyecto" %}</a>
+          {% endif %}
+          {% if project.repo_url %}
+          <a class="work-link" href="{{ project.repo_url }}" target="_blank" rel="noopener">{% trans "Código en GitHub" %}</a>
+          {% endif %}
+        </p>
         {% endif %}
       </div>
       <figure class="plate">
