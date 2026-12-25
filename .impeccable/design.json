@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T18:30:00Z",
+  "generatedAt": "2026-12-25T19:00:00Z",
   "title": "Design System: Javier Henao — Portafolio",
   "extensions": {
     "colorMeta": {
@@ -216,7 +216,7 @@
   ],
   "narrative": {
     "northStar": "The Darkroom Print",
-    "overview": "The site is a multi-page print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action, the plate numbers and the active page. Light mode is the same system printed on cool proof paper, not a second theme. Home is a short landing: hero with three featured projects, an Explora index of pages, Aprendamos teaser when classes exist, and the CV close. Inner pages (Perfil, Docencia, Trayectoria, Proyectos, Contacto, Aprendamos) carry the work under hairline rules, grayscale plates and typographic brand plates where no capture exists. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. Scroll never animates. Motion answers an action: a tab crossfades its class, a player's title and frame travel from the card into the dialog, the page dock magnifies under the pointer or focus, and a blurred scrim concentrates the eye on the video.",
+    "overview": "The site is a multi-page print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action, the plate numbers and the active page. Light mode is the same system printed on cool proof paper, not a second theme. Home is a short landing: hero with the name, a first-person positioning sentence, an editable availability line, two actions and three featured projects; an Explora index ordered Docencia, Proyectos, Perfil, Trayectoria, Aprendamos, Contacto; an Aprendamos teaser when classes exist; and the CV close. Inner pages (Perfil, Docencia, Trayectoria, Proyectos, Contacto, Aprendamos) carry the work under hairline rules, grayscale plates and typographic brand plates where no capture exists. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. Scroll never animates. Motion answers an action: a tab crossfades its class, a player's title and frame travel from the card into the dialog, the page dock magnifies under the pointer or focus, and a blurred scrim concentrates the eye on the video.",
     "keyCharacteristics": [
       "Multi-page: /, /perfil/, /docencia/, /trayectoria/, /proyectos/, /aprendamos/, /contacto/ (+ /blog/ when enabled), mirrored under /en/.",
       "Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.",
@@ -266,7 +266,8 @@
       "Do serve the Spanish CV (Javier_Henao_CV_Docencia.pdf) on Spanish pages and the English CV (Javier_Henao_CV_Docencia_EN.pdf) on English pages; an admin upload is used only if its file exists (storage.exists), otherwise the repository PDF is linked.",
       "Do keep page bodies thin: home is a landing with an index; each section lives on its own route and every page declares its own title, description, canonical and hreflang.",
       "Do keep Spanish at / and English under /en/, with content fields _en falling back to Spanish.",
-      "Do bump ASSET_VERSION whenever CSS or JS changes."
+      "Do bump ASSET_VERSION whenever CSS or JS changes.",
+      "Do keep the copy in first person, warm and precise: role 'Ingeniero de Software | Docente de tecnología y robótica', availability editable and hidden when blank, teacher training shown as formation (UNAL + UNAD), and the Explora index with Docencia and Proyectos first for the two audiences."
     ],
     "donts": [
       "Don't add shadows, glows, gradients, amber sections, coloured halos or rounded cards.",

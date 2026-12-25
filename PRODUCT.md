@@ -81,7 +81,12 @@ to Javier; no metrics, testimonials or client logos are invented.
   it on phones. The footer repeats every page link. Old one-page hashes
   (`/#perfil`, `/#contacto`...) redirect to their pages in JS.
 - Home is a short landing (hero, Explora page index, Aprendamos teaser when
-  available, CV close) — not a single long page.
+  available, CV close) — not a single long page. Explora puts Docencia and
+  Proyectos first for the two target audiences.
+- Voice: first person, warm and precise; no marketing adjectives. The hero,
+  Perfil sheet and Contacto show an editable availability line ("Abierto a
+  oportunidades en desarrollo de software y docencia." / EN "Open to
+  opportunities in software development and teaching.").
 - Projects: CASIN, EmoScope, Churn, Cloud Computing Labs, PTM checklist and
   industrial automation from the CV plus Personal Portfolio and Web App
   Project. Real captures exist for CASIN, Personal Portfolio and Web App
@@ -104,8 +109,10 @@ to Javier; no metrics, testimonials or client logos are invented.
 
 ## Brand Commitments
 
-- Name: Javier Henao. Rol: Ingeniero de Software | Docente Universitario
-  (EN: Software Engineer | University Lecturer).
+- Name: Javier Henao. Rol: Ingeniero de Software | Docente de tecnología y
+  robótica (EN: Software Engineer | Technology and Robotics Teacher). La docencia
+  universitaria se presenta como formación (Diplomado UNAL y curso UNAD), no
+  como cargo ejercido.
 - Visual world: Darkroom — warm print black, fibre-white ink, one amber
   safelight, grayscale photographs, zero radius, hairline rules, Sofia Sans
   Extra Condensed capitals over Barlow.

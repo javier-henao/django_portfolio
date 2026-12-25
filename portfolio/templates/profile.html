@@ -19,7 +19,7 @@
       <figcaption>{{ site.name }}</figcaption>
     </figure>
     <div class="profile-body">
-      <p class="profile-bio">{{ site|localized:"bio"|linebreaksbr }}</p>
+      <div class="profile-bio">{{ site|localized:"bio"|linebreaks }}</div>
       <dl class="sheet">
         {% with value=site|localized:"sheet_role" %}
         {% if value %}
@@ -33,6 +33,14 @@
         {% if value %}
         <div class="sheet-row">
           <dt>{% trans "Formación" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"sheet_teaching" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Formación docente" %}</dt>
           <dd>{{ value }}</dd>
         </div>
         {% endif %}
@@ -57,6 +65,14 @@
         {% if value %}
         <div class="sheet-row">
           <dt>{% trans "Enfoque" %}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% with value=site|localized:"availability" %}
+        {% if value %}
+        <div class="sheet-row">
+          <dt>{% trans "Disponibilidad" %}</dt>
           <dd>{{ value }}</dd>
         </div>
         {% endif %}

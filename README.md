@@ -82,11 +82,13 @@ app.
 
 Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
 
-- **Contenido del sitio** (fila única): nombre, cargo (ES/EN), ubicación, retrato,
-  frase de portada, bio, ficha del perfil (rol, formación, especialidad, en
-  curso, enfoque), introducción de proyectos, texto y PDF del CV (ES/EN), meta
-  descripción y configuración de Aprendamos (interruptor, introducción ES/EN y
-  canal de YouTube). Deja vacía una fila de la ficha para ocultarla.
+- **Contenido del sitio** (fila única): nombre, cargo (ES/EN), ubicación,
+  disponibilidad (ES/EN, se oculta si está vacía), retrato, frase de portada,
+  bio en dos párrafos, ficha del perfil (rol, formación, formación docente,
+  especialidad, en curso, enfoque, disponibilidad, ubicación, idiomas),
+  introducción de proyectos, texto y PDF del CV (ES/EN), meta descripción y
+  configuración de Aprendamos (interruptor, introducción ES/EN y canal de
+  YouTube). Deja vacía una fila de la ficha para ocultarla.
 - **Proyectos**: orden, título, contexto o rol (ES/EN), descripción larga
   (ES/EN), imagen opcional, enlace del proyecto, repositorio (GitHub) y
   «destacado en el inicio». Si no hay imagen, la placa se dibuja con el título y
@@ -231,11 +233,13 @@ caché del navegador.
   peticiones a Google Fonts.
 - Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
-  retrato de 200 px con borde hairline, pie en dos líneas y el índice de los
-  tres proyectos destacados. En móvil (`≤40rem`) el nombre crece a ~21vw, los
-  botones ocupan el ancho completo, el retrato baja a 112 px sobre el índice, el
+  retrato de 200 px con borde hairline, pie en dos líneas, línea editable de
+  disponibilidad y el índice de los tres proyectos destacados. En móvil
+  (`≤40rem`) el nombre crece a ~21vw, los botones ocupan el ancho completo, el
+  retrato baja a 112 px (sin pie, el rol ya está en la frase) sobre el índice, el
   hero no fuerza altura de pantalla completa y el encabezado **Explora** asoma
-  sobre el dock. Debajo, el índice **Explora** lleva a las páginas interiores.
+  sobre el dock. Debajo, el índice **Explora** (Docencia, Proyectos, Perfil,
+  Trayectoria, Aprendamos, Contacto) lleva a las páginas interiores.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current="page"` en el dock y el
   footer, foco visible, resumen de errores con foco al enviar, panel de éxito
   enfocado, objetivos táctiles de 44 px en el dock, nav y campos,

@@ -11,7 +11,12 @@
 <section class="page container" id="contacto">
   <header class="page-head">
     <h1>{% trans "Contacto" %}</h1>
-    <p class="page-note">{% trans "Cuéntame qué necesitas y te respondo." %}</p>
+    {% with availability=site|localized:"availability" %}
+    {% if availability %}
+    <p class="page-note">{{ availability }}</p>
+    {% endif %}
+    {% endwith %}
+    <p class="page-note">{% trans "¿Buscas un desarrollador para tu proyecto, un docente para tu programa o una colaboración? Cuéntame qué necesitas y te respondo." %}</p>
   </header>
   <div class="contact-grid">
     <div class="contact-form-wrap">

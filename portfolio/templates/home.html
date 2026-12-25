@@ -9,6 +9,11 @@
   <div class="container hero-inner">
     <h1>{{ site.name }}</h1>
     <p class="hero-sentence">{{ site|localized:"hero_sentence" }}</p>
+    {% with availability=site|localized:"availability" %}
+    {% if availability %}
+    <p class="hero-availability">{{ availability }}</p>
+    {% endif %}
+    {% endwith %}
     <div class="hero-actions">
       <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
       <a class="btn" href="{% url 'projects' %}">{% trans "Ver proyectos" %}</a>
@@ -47,30 +52,30 @@
     <ol class="page-index">
       <li class="page-row">
         <span class="plate-number">01</span>
-        <a class="page-row-link" href="{% url 'profile' %}">
-          <span class="page-row-title">{% trans "Perfil" %}</span>
-          <span class="page-row-desc">{% trans "Quién soy, mi formación, ubicación e idiomas, y mis competencias técnicas." %}</span>
-        </a>
-      </li>
-      <li class="page-row">
-        <span class="plate-number">02</span>
         <a class="page-row-link" href="{% url 'teaching' %}">
           <span class="page-row-title">{% trans "Docencia" %}</span>
           <span class="page-row-desc">{% trans "Áreas que enseño, docencia virtual, formación docente y experiencia con estudiantes." %}</span>
         </a>
       </li>
       <li class="page-row">
+        <span class="plate-number">02</span>
+        <a class="page-row-link" href="{% url 'projects' %}">
+          <span class="page-row-title">{% trans "Proyectos" %}</span>
+          <span class="page-row-desc">{% trans "Software, datos e inteligencia artificial, ciberseguridad, cloud y automatización." %}</span>
+        </a>
+      </li>
+      <li class="page-row">
         <span class="plate-number">03</span>
-        <a class="page-row-link" href="{% url 'career' %}">
-          <span class="page-row-title">{% trans "Trayectoria" %}</span>
-          <span class="page-row-desc">{% trans "Experiencia profesional, formación académica y certificaciones." %}</span>
+        <a class="page-row-link" href="{% url 'profile' %}">
+          <span class="page-row-title">{% trans "Perfil" %}</span>
+          <span class="page-row-desc">{% trans "Quién soy, mi formación, ubicación e idiomas, y mis competencias técnicas." %}</span>
         </a>
       </li>
       <li class="page-row">
         <span class="plate-number">04</span>
-        <a class="page-row-link" href="{% url 'projects' %}">
-          <span class="page-row-title">{% trans "Proyectos" %}</span>
-          <span class="page-row-desc">{% trans "Software, datos e inteligencia artificial, ciberseguridad, cloud y automatización." %}</span>
+        <a class="page-row-link" href="{% url 'career' %}">
+          <span class="page-row-title">{% trans "Trayectoria" %}</span>
+          <span class="page-row-desc">{% trans "Experiencia profesional, formación académica y certificaciones." %}</span>
         </a>
       </li>
       {% if training_enabled %}

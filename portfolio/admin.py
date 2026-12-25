@@ -63,6 +63,16 @@ class ProfileAdmin(admin.ModelAdmin):
             },
         ),
         (
+            "Disponibilidad",
+            {
+                "fields": ("availability", "availability_en"),
+                "description": (
+                    "Línea breve que aparece en el hero, la ficha de Perfil y "
+                    "Contacto. Déjala vacía para ocultarla."
+                ),
+            },
+        ),
+        (
             "Portada",
             {
                 "fields": ("hero_sentence", "hero_sentence_en"),
@@ -78,6 +88,8 @@ class ProfileAdmin(admin.ModelAdmin):
                     "sheet_role_en",
                     "sheet_education",
                     "sheet_education_en",
+                    "sheet_teaching",
+                    "sheet_teaching_en",
                     "sheet_specialty",
                     "sheet_specialty_en",
                     "sheet_learning",

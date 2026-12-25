@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:18-0500\n"
+"POT-Creation-Date: 2026-12-25 13:46-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -39,21 +39,21 @@ msgid "Contacto desde el portafolio"
 msgstr "Contact from the portfolio"
 
 #: portfolio/emails.py:54 portfolio/forms.py:8
-#: portfolio/templates/contact.html:46
+#: portfolio/templates/contact.html:51
 msgid "Nombre"
 msgstr "Name"
 
 #: portfolio/emails.py:55 portfolio/forms.py:13
-#: portfolio/templates/contact.html:53
+#: portfolio/templates/contact.html:58
 msgid "Correo"
 msgstr "Email"
 
-#: portfolio/forms.py:18 portfolio/templates/contact.html:61
+#: portfolio/forms.py:18 portfolio/templates/contact.html:66
 msgid "Mensaje"
 msgstr "Message"
 
 #: portfolio/templates/career.html:4 portfolio/templates/career.html:6
-#: portfolio/templates/career.html:13 portfolio/templates/home.html:65
+#: portfolio/templates/career.html:13 portfolio/templates/home.html:77
 #: portfolio/templates/layout.html:70 portfolio/templates/partials/dock.html:32
 msgid "Trayectoria"
 msgstr "Career"
@@ -84,7 +84,7 @@ msgid "Certificaciones"
 msgstr "Certifications"
 
 #: portfolio/templates/contact.html:4 portfolio/templates/contact.html:6
-#: portfolio/templates/contact.html:13 portfolio/templates/home.html:88
+#: portfolio/templates/contact.html:13 portfolio/templates/home.html:93
 #: portfolio/templates/layout.html:75 portfolio/templates/partials/dock.html:57
 msgid "Contacto"
 msgstr "Contact"
@@ -98,39 +98,43 @@ msgstr ""
 "Write to %(name)s about software projects, teaching, collaborations or "
 "classes."
 
-#: portfolio/templates/contact.html:14
-msgid "Cuéntame qué necesitas y te respondo."
-msgstr "Tell me what you need and I'll get back to you."
+#: portfolio/templates/contact.html:19
+msgid ""
+"¿Buscas un desarrollador para tu proyecto, un docente para tu programa o una "
+"colaboración? Cuéntame qué necesitas y te respondo."
+msgstr ""
+"Looking for a developer for your project, a teacher for your program or a "
+"collaboration? Tell me what you need and I'll get back to you."
 
-#: portfolio/templates/contact.html:20
+#: portfolio/templates/contact.html:25
 msgid "Mensaje enviado"
 msgstr "Message sent"
 
-#: portfolio/templates/contact.html:21
+#: portfolio/templates/contact.html:26
 msgid "Gracias por escribir. Te responderé pronto."
 msgstr "Thanks for writing. I'll reply soon."
 
-#: portfolio/templates/contact.html:22
+#: portfolio/templates/contact.html:27
 msgid "Enviar otro mensaje"
 msgstr "Send another message"
 
-#: portfolio/templates/contact.html:29
+#: portfolio/templates/contact.html:34
 msgid "Revisa los campos marcados"
 msgstr "Check the marked fields"
 
-#: portfolio/templates/contact.html:67
+#: portfolio/templates/contact.html:72
 msgid "Web"
 msgstr "Website"
 
-#: portfolio/templates/contact.html:70
+#: portfolio/templates/contact.html:75
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: portfolio/templates/contact.html:70
+#: portfolio/templates/contact.html:75
 msgid "Enviar mensaje"
 msgstr "Send message"
 
-#: portfolio/templates/contact.html:75
+#: portfolio/templates/contact.html:80
 msgid "También puedes escribirme directo:"
 msgstr "You can also reach me directly:"
 
@@ -139,50 +143,38 @@ msgstr "You can also reach me directly:"
 msgid "Portafolio"
 msgstr "Portfolio"
 
-#: portfolio/templates/home.html:13 portfolio/templates/home.html:122
+#: portfolio/templates/home.html:18 portfolio/templates/home.html:127
 #: portfolio/templates/partials/navbar.html:24
 msgid "Descargar CV"
 msgstr "Download CV"
 
-#: portfolio/templates/home.html:14
+#: portfolio/templates/home.html:19
 msgid "Ver proyectos"
 msgstr "View projects"
 
-#: portfolio/templates/home.html:21 portfolio/templates/home.html:72
+#: portfolio/templates/home.html:26 portfolio/templates/home.html:63
 #: portfolio/templates/layout.html:71 portfolio/templates/partials/dock.html:41
 #: portfolio/templates/projects.html:4 portfolio/templates/projects.html:6
 #: portfolio/templates/projects.html:13
 msgid "Proyectos"
 msgstr "Projects"
 
-#: portfolio/templates/home.html:44
+#: portfolio/templates/home.html:49
 msgid "Explora"
 msgstr "Explore"
 
-#: portfolio/templates/home.html:45
+#: portfolio/templates/home.html:50
 msgid "El portafolio está organizado en páginas: elige por dónde empezar."
 msgstr "The portfolio is organized into pages: choose where to start."
 
-#: portfolio/templates/home.html:51 portfolio/templates/layout.html:68
-#: portfolio/templates/partials/dock.html:16 portfolio/templates/profile.html:4
-#: portfolio/templates/profile.html:6 portfolio/templates/profile.html:13
-msgid "Perfil"
-msgstr "Profile"
-
-#: portfolio/templates/home.html:52
-msgid ""
-"Quién soy, mi formación, ubicación e idiomas, y mis competencias técnicas."
-msgstr ""
-"Who I am, my education, location and languages, and my technical skills."
-
-#: portfolio/templates/home.html:58 portfolio/templates/layout.html:69
+#: portfolio/templates/home.html:56 portfolio/templates/layout.html:69
 #: portfolio/templates/partials/dock.html:24
 #: portfolio/templates/teaching.html:4 portfolio/templates/teaching.html:6
 #: portfolio/templates/teaching.html:13
 msgid "Docencia"
 msgstr "Teaching"
 
-#: portfolio/templates/home.html:59
+#: portfolio/templates/home.html:57
 msgid ""
 "Áreas que enseño, docencia virtual, formación docente y experiencia con "
 "estudiantes."
@@ -190,11 +182,7 @@ msgstr ""
 "What I teach, virtual teaching, teacher training and experience with "
 "students."
 
-#: portfolio/templates/home.html:66
-msgid "Experiencia profesional, formación académica y certificaciones."
-msgstr "Professional experience, academic background and certifications."
-
-#: portfolio/templates/home.html:73
+#: portfolio/templates/home.html:64
 msgid ""
 "Software, datos e inteligencia artificial, ciberseguridad, cloud y "
 "automatización."
@@ -202,25 +190,41 @@ msgstr ""
 "Software, data and artificial intelligence, cybersecurity, cloud and "
 "automation."
 
-#: portfolio/templates/home.html:80 portfolio/templates/home.html:100
+#: portfolio/templates/home.html:70 portfolio/templates/layout.html:68
+#: portfolio/templates/partials/dock.html:16 portfolio/templates/profile.html:4
+#: portfolio/templates/profile.html:6 portfolio/templates/profile.html:13
+msgid "Perfil"
+msgstr "Profile"
+
+#: portfolio/templates/home.html:71
+msgid ""
+"Quién soy, mi formación, ubicación e idiomas, y mis competencias técnicas."
+msgstr ""
+"Who I am, my education, location and languages, and my technical skills."
+
+#: portfolio/templates/home.html:78
+msgid "Experiencia profesional, formación académica y certificaciones."
+msgstr "Professional experience, academic background and certifications."
+
+#: portfolio/templates/home.html:85 portfolio/templates/home.html:105
 #: portfolio/templates/layout.html:73 portfolio/templates/partials/dock.html:49
 #: portfolio/templates/training.html:15
 msgid "Aprendamos"
 msgstr "Let's learn"
 
-#: portfolio/templates/home.html:81
+#: portfolio/templates/home.html:86
 msgid "Clases gratuitas en video, sin registro."
 msgstr "Free video classes, no sign-up."
 
-#: portfolio/templates/home.html:89
+#: portfolio/templates/home.html:94
 msgid "Escríbeme o conecta por WhatsApp, correo o LinkedIn."
 msgstr "Write to me or connect on WhatsApp, email or LinkedIn."
 
-#: portfolio/templates/home.html:109
+#: portfolio/templates/home.html:114
 msgid "Ver todas las clases"
 msgstr "See all classes"
 
-#: portfolio/templates/home.html:111 portfolio/templates/training.html:22
+#: portfolio/templates/home.html:116 portfolio/templates/training.html:22
 msgid "Ver canal en YouTube"
 msgstr "View YouTube channel"
 
@@ -279,26 +283,34 @@ msgid "Formación"
 msgstr "Education"
 
 #: portfolio/templates/profile.html:43
+msgid "Formación docente"
+msgstr "Teacher training"
+
+#: portfolio/templates/profile.html:51
 msgid "Especialidad"
 msgstr "Specialty"
 
-#: portfolio/templates/profile.html:51
+#: portfolio/templates/profile.html:59
 msgid "En curso"
 msgstr "Currently learning"
 
-#: portfolio/templates/profile.html:59
+#: portfolio/templates/profile.html:67
 msgid "Enfoque"
 msgstr "Focus"
 
-#: portfolio/templates/profile.html:66
+#: portfolio/templates/profile.html:75
+msgid "Disponibilidad"
+msgstr "Availability"
+
+#: portfolio/templates/profile.html:82
 msgid "Ubicación"
 msgstr "Location"
 
-#: portfolio/templates/profile.html:73
+#: portfolio/templates/profile.html:89
 msgid "Idiomas"
 msgstr "Languages"
 
-#: portfolio/templates/profile.html:85
+#: portfolio/templates/profile.html:101
 msgid "Competencias técnicas"
 msgstr "Technical skills"
 
@@ -336,11 +348,15 @@ msgstr ""
 msgid ""
 "Diseño clases virtuales aplicadas, sincrónicas y asincrónicas, con "
 "laboratorios remotos y proyectos reales en programación, datos e "
-"inteligencia artificial, ciberseguridad y robótica."
+"inteligencia artificial, ciberseguridad y robótica. Mi formación en docencia "
+"incluye el Diplomado en Docencia Universitaria (UNAL) y el curso de "
+"ambientes virtuales de aprendizaje (UNAD)."
 msgstr ""
 "I design applied virtual classes, synchronous and asynchronous, with remote "
 "labs and real projects in programming, data and artificial intelligence, "
-"cybersecurity and robotics."
+"cybersecurity and robotics. My training in teaching includes the Diploma in "
+"University Teaching (UNAL) and the virtual learning environments course "
+"(UNAD)."
 
 #: portfolio/templates/teaching.html:21
 msgid "Áreas de docencia"
@@ -405,6 +421,9 @@ msgid ""
 "No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme por WhatsApp."
 msgstr ""
 "The message could not be sent. Please try again or reach me on WhatsApp."
+
+#~ msgid "Cuéntame qué necesitas y te respondo."
+#~ msgstr "Tell me what you need and I'll get back to you."
 
 #~ msgid "Habilidades"
 #~ msgstr "Skills"

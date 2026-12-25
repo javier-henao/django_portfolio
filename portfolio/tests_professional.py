@@ -37,14 +37,74 @@ class CareerContentTests(TestCase):
     def test_spanish_profile_page_shows_new_sheet_and_competencies(self):
         response = self.client.get("/perfil/")
 
-        self.assertContains(response, "Ingeniero de Software | Docente Universitario")
+        self.assertContains(
+            response, "Ingeniero de Software | Docente de tecnología y robótica"
+        )
+        self.assertContains(response, "Formación docente")
+        self.assertContains(response, "Diplomado en Docencia Universitaria (UNAL)")
+        self.assertContains(response, "Disponibilidad")
+        self.assertContains(
+            response, "Abierto a oportunidades en desarrollo de software y docencia."
+        )
         self.assertContains(response, "El Cerrito, Valle del Cauca")
         self.assertContains(response, "Español (nativo) · Inglés B1 (lectura técnica)")
         self.assertContains(response, "Competencias técnicas")
         self.assertContains(response, "Python, Django, FastAPI")
         self.assertContains(response, "Ciberseguridad")
         self.assertContains(response, 'href="https://www.linkedin.com/in/javier-henao"')
-        self.assertContains(response, "19 años de experiencia industrial")
+        self.assertContains(response, "19 años en la industria")
+        self.assertContains(response, "Desarrollo software con Python y enseño tecnología.")
+
+    def test_new_presentation_copy_on_home_teaching_and_contact(self):
+        home = self.client.get("/")
+        self.assertContains(
+            home,
+            "Soy ingeniero de software y docente de tecnología. Desarrollo con Python",
+        )
+        self.assertContains(
+            home, "Abierto a oportunidades en desarrollo de software y docencia."
+        )
+        # Explora puts the two main audiences first: Docencia and Proyectos.
+        content = home.content.decode()
+        explora = content[content.index('id="explora-title"'):]
+        explora = explora[:explora.index("</section>")]
+        self.assertLess(
+            explora.index('href="/docencia/"'),
+            explora.index('href="/perfil/"'),
+        )
+        self.assertLess(
+            explora.index('href="/proyectos/"'),
+            explora.index('href="/perfil/"'),
+        )
+
+        english = self.client.get("/en/")
+        self.assertContains(
+            english,
+            "I&#x27;m a software engineer and technology teacher. I build with Python",
+        )
+        self.assertContains(
+            english, "Open to opportunities in software development and teaching."
+        )
+
+        teaching = self.client.get("/docencia/")
+        self.assertContains(
+            teaching,
+            "Mi formación en docencia incluye el Diplomado en Docencia Universitaria (UNAL)",
+        )
+
+        contact = self.client.get("/contacto/")
+        self.assertContains(
+            contact, "Abierto a oportunidades en desarrollo de software y docencia."
+        )
+        self.assertContains(
+            contact,
+            "¿Buscas un desarrollador para tu proyecto, un docente para tu programa o una colaboración?",
+        )
+        english_contact = self.client.get("/en/contacto/")
+        self.assertContains(
+            english_contact,
+            "Looking for a developer for your project, a teacher for your program or a collaboration?",
+        )
 
     def test_spanish_teaching_page_shows_areas_virtual_and_training(self):
         response = self.client.get("/docencia/")
@@ -81,9 +141,16 @@ class CareerContentTests(TestCase):
         self.assertContains(career, "Ethical Hacker")
 
         profile = self.client.get("/en/perfil/")
+        self.assertContains(profile, "Software Engineer | Technology and Robotics Teacher")
         self.assertContains(profile, "English B1 (technical reading)")
         self.assertContains(profile, "Location")
         self.assertContains(profile, "Technical skills")
+        self.assertContains(profile, "Teacher training")
+        self.assertContains(profile, "Diploma in University Teaching (UNAL)")
+        self.assertContains(profile, "Availability")
+        self.assertContains(
+            profile, "Open to opportunities in software development and teaching."
+        )
 
     def test_cv_structures_match_the_cv(self):
         self.assertEqual(Experience.objects.filter(kind="work").count(), 3)
@@ -121,6 +188,10 @@ class CareerContentTests(TestCase):
 
         profile_add = self.client.get("/admin/portfolio/profile/add/")
         self.assertContains(profile_add, 'name="location"')
+        self.assertContains(profile_add, 'name="availability"')
+        self.assertContains(profile_add, 'name="availability_en"')
+        self.assertContains(profile_add, 'name="sheet_teaching"')
+        self.assertContains(profile_add, 'name="sheet_teaching_en"')
         self.assertContains(profile_add, 'name="show_training"')
 
 
