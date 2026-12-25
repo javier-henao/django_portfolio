@@ -315,6 +315,19 @@ class Profile(models.Model):
             "Las competencias visibles se editan en «Competencias técnicas»."
         ),
     )
+    skills_en = CharField(
+        "habilidades (JSON-LD, inglés)",
+        max_length=300,
+        blank=True,
+        default=(
+            "Python, Django, FastAPI, SQL, PostgreSQL, Power BI, Machine Learning, "
+            "Cybersecurity, Virtual teaching"
+        ),
+        help_text=(
+            "Lista en inglés para knowsAbout del JSON-LD en las páginas /en/. "
+            "Si queda vacía, se usa la lista en español."
+        ),
+    )
     languages = CharField(
         "idiomas",
         max_length=120,

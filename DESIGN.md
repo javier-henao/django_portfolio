@@ -132,7 +132,7 @@ blurred scrim concentrates the eye on the video.
 ## Colors
 
 A single amber signal on a near-neutral print palette; all colour roles have a
-dark and a light value in `portfolio/static/tokens.css`.
+dark and a light value in the token block at the top of `portfolio/static/main.css`.
 
 ### Primary
 - **Safelight Amber** (`oklch(73% 0.15 58)` dark / `oklch(60% 0.15 58)` light): the single filled primary action, the plate numbers (via the readable text token `oklch(46% 0.13 58)` in light mode), hover accents, the play glyph, the active dock station and the active topic tab.
@@ -162,9 +162,10 @@ carries labels, captions and controls' small copy.
 
 **Character:** hairline condensed capitals at poster scale over a plain,
 slightly literary grotesque. The contrast between the two is the voice. Both
-families are **self-hosted** from `portfolio/static/fonts/` through
-`fonts.css` (latin and latin-ext subsets, `font-display: swap`), with the hero
-display and body 400 preloaded; there is no Google Fonts request.
+families are **self-hosted** from `portfolio/static/fonts/` through the
+`@font-face` rules at the top of `main.css` (latin and latin-ext subsets,
+`font-display: swap`), with the hero display and body 400 preloaded; there is
+no Google Fonts request.
 
 ### Hierarchy
 - **Display** (200, `clamp(3.25rem, 11vw, 10rem)`, line-height 1): the name in the hero, set in capitals.
@@ -172,6 +173,7 @@ display and body 400 preloaded; there is no Google Fonts request.
 - **Title** (400, `clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem)`, line-height 1.05): project titles, plate numerals, sheet values, display controls.
 - **Body** (400, `1.0625rem`, line-height 1.6): reading text, labels at `0.875rem` in the body face, sentence case, untracked.
 - **Lede** (300, `clamp(1.125rem, 0.35vw + 1rem, 1.375rem)`, line-height 1.5): hero sentence and profile bio, max 44–62ch.
+- **Error code** (200, `clamp(5rem, 18vw, 12rem)`, line-height 1): the large 404/500 numeral on the error pages.
 
 ### Named Rules
 **The Hairline Caps Rule.** Sofia Sans Extra Condensed is used only in capitals,
@@ -278,7 +280,7 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every colour and font through the tokens in `portfolio/static/tokens.css` (`:root` dark, `html[data-theme="light"]` light); never literal colours or fonts in components.
+- **Do** keep every colour and font through the tokens at the top of `portfolio/static/main.css` (`:root` dark, `html[data-theme="light"]` light); never literal colours or fonts in components.
 - **Do** keep amber to the single filled primary, plate numerals, hover accents and active station markers (the Safelight Rule).
 - **Do** separate groups with 1px hairlines and tonal wells; keep `0` radius and no shadows.
 - **Do** keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.
@@ -290,7 +292,8 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Do** keep Spanish at `/` and English under `/en/`, with content fields `_en` falling back to Spanish.
 - **Do** serve the Spanish CV (`Javier_Henao_CV_Docencia.pdf`) on Spanish pages and the English CV (`Javier_Henao_CV_Docencia_EN.pdf`) on English pages; an admin upload is used only if its file exists (`storage.exists`), otherwise the repository PDF is linked.
 - **Do** keep page bodies thin: home is a landing with an index; each section lives on its own route (`/perfil/`, `/docencia/`, `/trayectoria/`, `/proyectos/`, `/contacto/`) and every page declares its own title, description, canonical and hreflang.
-- **Do** bump `ASSET_VERSION` whenever CSS or JS changes.
+- **Do** let Django's manifest storage fingerprint `main.css` and `site.js` on `collectstatic` (hashed names, immutable cache); never reintroduce `?v=` query versions.
+- **Do** keep inline scripts scoped by the Django CSP nonce and keep the fixed dock from covering keyboard focus (`scroll-padding-bottom` plus focus clearance on tab).
 
 ### Don't:
 - **Don't** add shadows, glows, gradients, amber sections, coloured halos or rounded cards.

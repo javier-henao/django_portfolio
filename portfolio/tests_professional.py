@@ -214,7 +214,10 @@ class SeoTests(TestCase):
         response = self.client.get("/en/")
 
         self.assertContains(response, '<link rel="canonical" href="http://testserver/en/">')
-        self.assertContains(response, 'property="og:image" content="http://testserver/static/portfolio/og-image.jpg"')
+        self.assertRegex(
+            response.content.decode(),
+            r'property="og:image" content="http://testserver/static/portfolio/og-image(\.[0-9a-f]{12})?\.jpg"',
+        )
         self.assertContains(response, 'property="og:locale" content="en_US"')
         self.assertContains(response, 'name="twitter:card" content="summary_large_image"')
         self.assertContains(response, "application/ld+json")
@@ -287,4 +290,7 @@ class ErrorPageTests(TestCase):
         response = server_error(RequestFactory().get("/"))
 
         self.assertEqual(response.status_code, 500)
-        self.assertIn("Something went wrong", response.content.decode())
+        body = response.content.decode()
+        self.assertIn("Error interno del servidor", body)
+        self.assertIn("Internal server error", body)
+        self.assertIn("contacto@javierhenao.com", body)

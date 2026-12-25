@@ -151,6 +151,8 @@ clases gratuitas con videos de YouTube.
 El reproductor es un `<dialog>` nativo: el iframe de YouTube (`youtube-nocookie.com`)
 solo se crea al abrir y se elimina al cerrar (corta el audio), se abre con
 `?v=<slug>` para enlazar un video concreto y respeta Esc, clic fuera y foco.
+Al abrir desde una tarjeta empuja una entrada al historial: **Atrás** cierra el
+reproductor y **Adelante** lo reabre; cerrar con el botón deshace esa entrada.
 Sin JavaScript, las tarjetas de la página enlazan directo a YouTube y todos los
 videos quedan visibles.
 
@@ -209,17 +211,21 @@ los correos se imprimen en la consola.
 ### Modo claro y oscuro
 
 El tema sigue la preferencia del sistema y el botón del nav la cambia; la
-elección se guarda en `localStorage`. Todos los colores salen de
-`portfolio/static/tokens.css` (bloque `:root` para oscuro y
+elección se guarda en `localStorage`. Todos los colores salen del bloque de
+tokens al inicio de `portfolio/static/main.css` (`:root` para oscuro y
 `html[data-theme="light"]` para claro).
 
-Al cambiar CSS o JS, sube `ASSET_VERSION` en `django_portfolio/settings.py`
-(o define la variable `ASSET_VERSION`): las URLs llevan `?v=` para romper la
-caché del navegador.
+Todo el CSS y el JS del sitio viven en dos archivos (`main.css` y `site.js`);
+`main.css` reúne fuentes, tokens, base y componentes en una sola petición.
+`collectstatic` usa `PortfolioManifestStaticFilesStorage`: Django añade un hash
+de contenido al nombre de cada estático y WhiteNoise los sirve con caché
+inmutable de un año, así que ya no hay que subir `ASSET_VERSION` ni usar `?v=`.
+El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
+`collectstatic`; en local conviene ejecutarlo tras cambiar CSS/JS.
 
 ### Diseño y accesibilidad
 
-- [`DESIGN.md`](DESIGN.md) es el sistema bloqueado: tokens de `tokens.css`,
+- [`DESIGN.md`](DESIGN.md) es el sistema bloqueado: tokens de `main.css`,
   tipografía, layout, componentes, movimiento y reglas de accesibilidad.
   [`PRODUCT.md`](PRODUCT.md) guarda el contexto de producto y
   `.impeccable/design.json` el sidecar de tokens/componentes.
@@ -228,9 +234,10 @@ caché del navegador.
   sombras, radios, degradados ni un segundo acento sin actualizar `DESIGN.md`.
   El blur solo se usa en el dock y en el scrim del reproductor (ver la
   «Focus Blur Rule» en `DESIGN.md`).
-- Fuentes autoalojadas en `portfolio/static/fonts/` (`fonts.css`, subsets latin y
-  latin-ext, `font-display: swap`, preload del display 200 y Barlow 400); sin
-  peticiones a Google Fonts.
+- Fuentes autoalojadas en `portfolio/static/fonts/` mediante las reglas
+  `@font-face` al inicio de `main.css` (subsets latin y latin-ext,
+  `font-display: swap`, preload del display 200 y Barlow 400); sin peticiones
+  a Google Fonts.
 - Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
   retrato de 200 px con borde hairline, pie en dos líneas, línea editable de
@@ -242,7 +249,9 @@ caché del navegador.
   Trayectoria, Aprendamos, Contacto) lleva a las páginas interiores.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current="page"` en el dock y el
   footer, foco visible, resumen de errores con foco al enviar, panel de éxito
-  enfocado, objetivos táctiles de 44 px en el dock, nav y campos,
+  enfocado, objetivos táctiles de 44 px en el dock, nav, wordmark y campos
+  (32 px en enlaces de texto como «Ver proyecto»), foco nunca tapado por el
+  dock (`scroll-padding-bottom` más `initFocusClearance` en `site.js`),
   `prefers-contrast`/`forced-colors`, y `prefers-reduced-motion` por componente
   (sin reglas globales de `0.01ms`).
 - Movimiento (Darkroom 2.0): dock de páginas con magnificación bajo puntero o
@@ -253,9 +262,35 @@ caché del navegador.
   dock y del scrim tiene respaldo sólido y `prefers-reduced-transparency`.
   Los enlaces antiguos `/#perfil`, `/#contacto`, etc. redirigen a su página.
 - Verificación: `python manage.py test` (incluye `tests_a11y.py`,
-  `tests_contact.py`, `tests_i18n.py`, `tests_professional.py` y
-  `tests_training.py`), el `sloplint` de Hallmark, `axe-core` en navegador y el
-  `audit_html.py` de la skill de accesibilidad.
+  `tests_audit.py`, `tests_contact.py`, `tests_i18n.py`,
+  `tests_professional.py` y `tests_training.py`), el `sloplint` de Hallmark,
+  `axe-core` en navegador y el `audit_html.py` de la skill de accesibilidad.
+
+### Seguridad y despliegue
+
+- **CSP con nonce** (`django.middleware.csp.ContentSecurityPolicyMiddleware`):
+  los scripts inline del tema y el JSON-LD llevan el nonce de Django; solo se
+  permiten recursos propios, miniaturas `i.ytimg.com` y el iframe
+  `youtube-nocookie.com`. `style-src` permite `'unsafe-inline'` únicamente por
+  el `<style>` mínimo del admin; el sitio no usa estilos inline.
+- **HSTS** de un año sin `includeSubDomains` (CASIN vive en un subdominio
+  aparte) y **Permissions-Policy** restrictiva para cámara, micrófono,
+  geolocalización, pagos y USB.
+- **Host canónico:** `CanonicalHostMiddleware` redirige con 301 el dominio
+  `*.up.railway.app`, `www.javierhenao.com` y cualquier otro host a
+  `https://javierhenao.com` conservando ruta y query; `/healthz/` queda exento.
+- **HTTPS:** `SECURE_SSL_REDIRECT` se activa por defecto fuera de tests y
+  desarrollo (`DEBUG=True` o `SECURE_SSL_REDIRECT=False` lo desactivan).
+- **`SECRET_KEY`:** debe ser larga y aleatoria en Railway (variable ya
+  configurada). `SECURE_HSTS_SECONDS` e `SECURE_HSTS_INCLUDE_SUBDOMAINS` son
+  opcionales para ajustar HSTS.
+- **robots.txt:** nuestra vista sirve el archivo limpio, pero Cloudflare puede
+  anteponer su bloque gestionado con `Content-Signal` (directiva que Lighthouse
+  marca como desconocida). Para servir solo el de la app, desactiva
+  **Bot Preference Sync** en Cloudflare → dominio → **Security → Settings**.
+- Páginas 404/500 propias; la 500 usa un handler que no consulta la base de
+  datos, explica el fallo, ofrece reintento y correo de contacto, y comparte el
+  nonce CSP.
 
 ### Diagnóstico
 

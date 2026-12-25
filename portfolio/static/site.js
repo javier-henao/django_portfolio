@@ -8,18 +8,33 @@
     return !motionQuery.matches;
   }
 
+  function syncLangLink(url) {
+    var langLink = document.querySelector(".lang-link");
+    if (!langLink) return;
+    try {
+      var langUrl = new URL(langLink.getAttribute("href"), window.location.origin);
+      langUrl.search = url.search;
+      langLink.setAttribute("href", langUrl.pathname + langUrl.search + langUrl.hash);
+    } catch (e) {}
+  }
+
   function updateUrlParam(name, value) {
     try {
       var url = new URL(window.location.href);
       if (value) url.searchParams.set(name, value);
       else url.searchParams.delete(name);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      var langLink = document.querySelector(".lang-link");
-      if (langLink) {
-        var langUrl = new URL(langLink.getAttribute("href"), window.location.origin);
-        langUrl.search = url.search;
-        langLink.setAttribute("href", langUrl.pathname + langUrl.search + langUrl.hash);
-      }
+      syncLangLink(url);
+    } catch (e) {}
+  }
+
+  function pushVideoParam(slug) {
+    try {
+      var url = new URL(window.location.href);
+      if (slug) url.searchParams.set("v", slug);
+      else url.searchParams.delete("v");
+      window.history.pushState({ video: slug }, "", url.pathname + url.search + url.hash);
+      syncLangLink(url);
     } catch (e) {}
   }
 
@@ -35,6 +50,24 @@
     true
   );
 
+  /* Mantiene el foco por encima del dock fijo al tabular o tocar controles. */
+  function initFocusClearance() {
+    var dock = document.querySelector("[data-section-dock]");
+    if (!dock) return;
+
+    document.addEventListener("focusin", function (event) {
+      var target = event.target;
+      if (!target || !target.getBoundingClientRect || dock.contains(target)) return;
+      if (typeof target.scrollIntoView !== "function") return;
+      var rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var dockRect = dock.getBoundingClientRect();
+      if (rect.bottom > dockRect.top - 12 || rect.top >= dockRect.bottom) {
+        target.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    });
+  }
+
   /* Dock de páginas: magnificación bajo puntero o foco. */
   function initDock() {
     var dock = document.querySelector("[data-section-dock]");
@@ -48,6 +81,15 @@
       if (!finePointer.matches) return;
       dock.setAttribute("data-magnify", "true");
       var maxScale = 0.15;
+      var rects = [];
+      var frame = 0;
+      var pendingX = null;
+
+      function measure() {
+        rects = links.map(function (item) {
+          return item.getBoundingClientRect();
+        });
+      }
 
       function reset() {
         links.forEach(function (item) {
@@ -56,9 +98,7 @@
       }
 
       function applyFromX(clientX) {
-        var rects = links.map(function (item) {
-          return item.getBoundingClientRect();
-        });
+        if (!rects.length) measure();
         links.forEach(function (item, index) {
           var rect = rects[index];
           var center = rect.left + rect.width / 2;
@@ -71,17 +111,44 @@
         });
       }
 
+      function schedule(clientX) {
+        pendingX = clientX;
+        if (frame) return;
+        frame = window.requestAnimationFrame(function () {
+          frame = 0;
+          if (pendingX === null) return;
+          var x = pendingX;
+          pendingX = null;
+          if (dock.getAttribute("data-tracking") === "true") applyFromX(x);
+        });
+      }
+
+      function stopTracking() {
+        if (frame) {
+          window.cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        pendingX = null;
+        dock.removeAttribute("data-tracking");
+        reset();
+      }
+
       dock.addEventListener("pointerenter", function (event) {
         if (event.pointerType !== "mouse" || !motionAllowed()) return;
+        measure();
         dock.setAttribute("data-tracking", "true");
       });
       dock.addEventListener("pointermove", function (event) {
         if (event.pointerType !== "mouse" || !motionAllowed()) return;
-        applyFromX(event.clientX);
+        if (dock.getAttribute("data-tracking") !== "true") {
+          measure();
+          dock.setAttribute("data-tracking", "true");
+        }
+        schedule(event.clientX);
       });
-      dock.addEventListener("pointerleave", function () {
-        dock.removeAttribute("data-tracking");
-        reset();
+      dock.addEventListener("pointerleave", stopTracking);
+      window.addEventListener("resize", function () {
+        if (dock.getAttribute("data-tracking") === "true") measure();
       });
       dock.addEventListener("focusin", function (event) {
         if (!motionAllowed() || !finePointer.matches) return;
@@ -89,30 +156,26 @@
         if (!item) return;
         var index = links.indexOf(item);
         if (index === -1) return;
-        var rect = item.getBoundingClientRect();
+        measure();
+        var rect = rects[index];
         dock.setAttribute("data-tracking", "true");
         applyFromX(rect.left + rect.width / 2);
       });
       dock.addEventListener("focusout", function () {
         if (dock.contains(document.activeElement)) return;
-        dock.removeAttribute("data-tracking");
-        reset();
+        stopTracking();
       });
 
       finePointer.addEventListener("change", function () {
         if (!finePointer.matches) {
+          stopTracking();
           dock.removeAttribute("data-magnify");
-          dock.removeAttribute("data-tracking");
-          reset();
         } else {
           dock.setAttribute("data-magnify", "true");
         }
       });
       motionQuery.addEventListener("change", function () {
-        if (!motionAllowed()) {
-          reset();
-          dock.removeAttribute("data-tracking");
-        }
+        if (!motionAllowed()) stopTracking();
       });
     }
 
@@ -232,6 +295,8 @@
     );
     var activeTrigger = null;
     var activeSlug = "";
+    var historyPushed = false;
+    var closedByHistory = false;
     var idPattern = /^[A-Za-z0-9_-]{11}$/;
 
     function clearNames() {
@@ -294,9 +359,20 @@
         titleTarget &&
         frameTarget;
 
+      var fromHistory = options.fromHistory === true;
+      if (!dialog.open) {
+        if (fromHistory) {
+          historyPushed = false;
+        } else if (new URLSearchParams(window.location.search).get("v") === slug) {
+          historyPushed = false;
+        } else {
+          pushVideoParam(slug);
+          historyPushed = true;
+        }
+      }
+
       activeTrigger = trigger;
       activeSlug = slug;
-      updateUrlParam("v", slug);
 
       if (animate) {
         var titleName = "vt-video-title";
@@ -345,9 +421,22 @@
     }
 
     dialog.addEventListener("close", function () {
+      var fromHistory = closedByHistory;
+      closedByHistory = false;
+      var shouldRewind = historyPushed;
+      historyPushed = false;
       clearNames();
       frameEl.textContent = "";
-      if (activeSlug) updateUrlParam("v", "");
+      if (activeSlug) {
+        if (fromHistory) {
+          /* La URL ya cambió por atrás/adelante. */
+        } else if (shouldRewind) {
+          /* Deshace la entrada que empujó openVideo; popstate no reabre. */
+          window.history.back();
+        } else {
+          updateUrlParam("v", "");
+        }
+      }
       if (
         activeTrigger &&
         document.body.contains(activeTrigger) &&
@@ -358,6 +447,28 @@
       }
       activeTrigger = null;
       activeSlug = "";
+    });
+
+    window.addEventListener("popstate", function () {
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get("v");
+      var match = slug
+        ? triggers.find(function (trigger) {
+            return trigger.getAttribute("data-video-open") === slug;
+          })
+        : null;
+      if (match) {
+        if (!dialog.open) {
+          openVideo(match, {
+            autoplay: false,
+            animate: false,
+            fromHistory: true,
+          });
+        }
+      } else if (dialog.open) {
+        closedByHistory = true;
+        dialog.close();
+      }
     });
 
     /* Cierre al pulsar fuera en navegadores sin closedby="any". */
@@ -393,7 +504,11 @@
           tabsController.select("all");
           updateUrlParam("tema", "");
         }
-        openVideo(match, { autoplay: false, animate: false });
+        openVideo(match, {
+          autoplay: false,
+          animate: false,
+          fromHistory: true,
+        });
       }
     }
   }
@@ -418,6 +533,7 @@
   }
 
   redirectLegacyHash();
+  initFocusClearance();
   initDock();
   var tabsController = initTopicTabs();
   initVideoDialog(tabsController);

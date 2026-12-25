@@ -112,14 +112,23 @@ class LocalizedContentTests(TestCase):
 
     def test_default_cv_depends_on_language(self):
         spanish = self.client.get("/")
-        self.assertContains(spanish, "/static/portfolio/Javier_Henao_CV_Docencia.pdf")
-        self.assertNotContains(spanish, "Javier_Henao_CV_Docencia_EN.pdf")
+        self.assertRegex(
+            spanish.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia(\.[0-9a-f]{12})?\.pdf",
+        )
+        self.assertNotRegex(
+            spanish.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia_EN(\.[0-9a-f]{12})?\.pdf",
+        )
 
         english = self.client.get("/en/")
-        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
-        self.assertNotContains(
-            english,
-            'href="/static/portfolio/Javier_Henao_CV_Docencia.pdf"',
+        self.assertRegex(
+            english.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia_EN(\.[0-9a-f]{12})?\.pdf",
+        )
+        self.assertNotRegex(
+            english.content.decode(),
+            r'href="/static/portfolio/Javier_Henao_CV_Docencia(\.[0-9a-f]{12})?\.pdf"',
         )
 
     @patch("django.core.files.storage.FileSystemStorage.exists", return_value=True)
@@ -140,7 +149,10 @@ class LocalizedContentTests(TestCase):
         Profile.objects.create(name="Javier Henao", cv="cv/spanish.pdf")
 
         english = self.client.get("/en/")
-        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
+        self.assertRegex(
+            english.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia_EN(\.[0-9a-f]{12})?\.pdf",
+        )
         spanish = self.client.get("/")
         self.assertContains(spanish, "/media/cv/spanish.pdf")
 
@@ -153,11 +165,17 @@ class LocalizedContentTests(TestCase):
         )
 
         spanish = self.client.get("/")
-        self.assertContains(spanish, "/static/portfolio/Javier_Henao_CV_Docencia.pdf")
+        self.assertRegex(
+            spanish.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia(\.[0-9a-f]{12})?\.pdf",
+        )
         self.assertNotContains(spanish, "/media/cv/missing.pdf")
 
         english = self.client.get("/en/")
-        self.assertContains(english, "/static/portfolio/Javier_Henao_CV_Docencia_EN.pdf")
+        self.assertRegex(
+            english.content.decode(),
+            r"/static/portfolio/Javier_Henao_CV_Docencia_EN(\.[0-9a-f]{12})?\.pdf",
+        )
         self.assertNotContains(english, "/media/cv/missing_en.pdf")
 
     def test_post_english_title_and_fallback(self):

@@ -56,8 +56,10 @@ to Javier; no metrics, testimonials or client logos are invented.
   pages serve `Javier_Henao_CV_Docencia_EN.pdf` (generated from the same CV).
   Admin uploads (CV / CV inglés) are used only while their files exist in
   storage; otherwise the repository PDFs are linked (no broken media links).
-- Deployed on Railway with PostgreSQL; assets are versioned with
-  `ASSET_VERSION` to survive the CDN/browser cache.
+- Deployed on Railway with PostgreSQL; one CSS file and `site.js` are
+  fingerprinted by the staticfiles manifest and served with immutable caching,
+  so CDN/browser caches cannot pin an old asset. CSP (nonce scripts), HSTS,
+  Permissions-Policy and canonical-host redirects protect the public domain.
 - The site is used on small phones and large desktops; both themes follow the
   system preference until the visitor uses the nav toggle.
 

@@ -6,11 +6,15 @@ Configuración preparada para desarrollo local y despliegue en Railway.
 
 from pathlib import Path
 import os
+import sys
 
 import dj_database_url
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 load_dotenv()
+
+_RUNNING_TESTS = "test" in sys.argv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,13 +42,15 @@ DEBUG = env_bool("DEBUG", False)
 
 
 # Hosts permitidos. Railway inyecta RAILWAY_PUBLIC_DOMAIN automáticamente.
+# Los hosts no canónicos (incluido el dominio de Railway) se redirigen al
+# dominio propio en CanonicalHostMiddleware antes de validar el host.
+CANONICAL_HOST = os.getenv("CANONICAL_HOST", "javierhenao.com").strip().lower()
+
 _default_hosts = [
     "localhost",
     "127.0.0.1",
     "www.javierhenao.com",
     "javierhenao.com",
-    "web-production-1ee9b.up.railway.app",
-    ".up.railway.app",  # dominios/preview de Railway
 ]
 
 _railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
@@ -57,8 +63,6 @@ ALLOWED_HOSTS = list(dict.fromkeys(_default_hosts + env_list("ALLOWED_HOSTS")))
 _default_csrf_origins = [
     "https://www.javierhenao.com",
     "https://javierhenao.com",
-    "https://web-production-1ee9b.up.railway.app",
-    "https://*.up.railway.app",
 ]
 
 CSRF_TRUSTED_ORIGINS = list(
@@ -82,7 +86,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django_portfolio.middleware.CanonicalHostMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    "django_portfolio.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -102,6 +109,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "portfolio.context_processors.site_content",
@@ -209,19 +217,18 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Cambia esta versión al modificar CSS/JS para romper la caché del navegador.
-ASSET_VERSION = os.getenv("ASSET_VERSION", "2026-12-25-20")
-
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_DIR / "media"
 
 # STORAGES reemplaza a STATICFILES_STORAGE (eliminado en Django 5.1+).
+# El manifiesto añade un hash de contenido al nombre de cada estático y
+# WhiteNoise los sirve con caché inmutable de un año: ya no hace falta ?v=.
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        "BACKEND": "django_portfolio.storage.PortfolioManifestStaticFilesStorage",
     },
 }
 
@@ -254,8 +261,33 @@ else:
 
 # Seguridad detrás del proxy de Railway
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env_bool(
+    "SECURE_SSL_REDIRECT", not DEBUG and not _RUNNING_TESTS
+)
+SECURE_HSTS_SECONDS = int(
+    os.getenv("SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000")
+)
+# No incluir subdominios: casin.javierhenao.com se sirve aparte.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
+
+# El sitio no usa estilos inline; se permite 'unsafe-inline' solo para el
+# <style> mínimo del admin de Django. Los scripts inline llevan nonce.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "img-src": [CSP.SELF, "data:", "https://i.ytimg.com"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "frame-src": ["https://www.youtube-nocookie.com"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
 
 
 # Logs a stdout para verlos en Railway

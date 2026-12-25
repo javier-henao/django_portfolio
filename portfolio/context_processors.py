@@ -1,6 +1,5 @@
 import json
 
-from django.conf import settings
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.translation import get_language
@@ -58,7 +57,10 @@ def site_content(request):
     if request is not None:
         canonical_url = request.build_absolute_uri(request.path)
         og_image_url = request.build_absolute_uri(static(OG_IMAGE))
-        skills = [s.strip() for s in (site.skills or "").split(",") if s.strip()]
+        raw_skills = site.skills
+        if is_en and site.skills_en:
+            raw_skills = site.skills_en
+        skills = [s.strip() for s in (raw_skills or "").split(",") if s.strip()]
         same_as = [u for u in (site.github_url, site.linkedin_url) if u]
         person = {
             "@context": "https://schema.org",
@@ -77,7 +79,6 @@ def site_content(request):
         "site": site,
         "cv_url": cv_url,
         "photo_url": photo_url,
-        "asset_version": settings.ASSET_VERSION,
         "canonical_url": canonical_url,
         "og_image_url": og_image_url,
         "person_jsonld": person_jsonld,

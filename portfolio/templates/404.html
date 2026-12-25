@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex">
     <title>404 · Javier Henao</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             try {
                 var saved = localStorage.getItem("theme");
@@ -18,10 +18,7 @@
     </script>
     <link rel="preload" href="{% static 'fonts/sofia-sans-extra-condensed-200-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/barlow-400-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{% static 'fonts.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'tokens.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'base.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'main.css' %}?v=2026-12-25-20">
+    <link rel="stylesheet" href="{% static 'main.css' %}">
 </head>
 <body class="error-body">
     <main class="container error-page">

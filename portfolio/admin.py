@@ -121,11 +121,11 @@ class ProfileAdmin(admin.ModelAdmin):
         (
             "Perfil y Trayectoria",
             {
-                "fields": ("skills", "languages", "languages_en"),
+                "fields": ("skills", "skills_en", "languages", "languages_en"),
                 "description": (
                     "Idiomas visibles en Perfil. «Habilidades» alimenta el JSON-LD "
-                    "Person; las competencias visibles están en «Competencias "
-                    "técnicas»."
+                    "Person en español y en inglés; las competencias visibles están "
+                    "en «Competencias técnicas»."
                 ),
             },
         ),

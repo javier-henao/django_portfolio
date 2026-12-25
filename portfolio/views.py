@@ -4,8 +4,10 @@ import time
 from django.conf import settings
 from django.db import connection
 from django.db.models import Prefetch
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseServerError, JsonResponse
+from django.middleware.csp import get_nonce
 from django.shortcuts import redirect, render
+from django.template import loader
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils.translation import gettext as _
@@ -235,6 +237,21 @@ def _sitemap_entry(request, path, alternates):
         for lang, alt_path in alternates
     )
     return f"<url><loc>{loc}</loc>{links}</url>"
+
+
+def server_error(request, template_name="500.html"):
+    """Página 500 propia, con nonce CSP sin depender de la base de datos.
+
+    Se renderiza con un Context plano (sin context processors) para que un
+    fallo de base de datos no impida mostrar la página de error.
+    """
+    template = loader.get_template(template_name)
+    nonce = get_nonce(request)
+    context = {
+        "contact_email": getattr(settings, "CONTACT_EMAIL", ""),
+        "csp_nonce": nonce if nonce is not None else "",
+    }
+    return HttpResponseServerError(template.render(context))
 
 
 @never_cache

@@ -25,11 +25,11 @@
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}es_CO{% endif %}">
     <meta property="og:locale:alternate" content="{% if LANGUAGE_CODE == 'en' %}es_CO{% else %}en_US{% endif %}">
     <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">{{ person_jsonld|safe }}</script>
+    <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ person_jsonld|safe }}</script>
     <link rel="alternate" hreflang="es" href="{{ es_abs }}">
     <link rel="alternate" hreflang="en" href="{{ en_abs }}">
     <link rel="alternate" hreflang="x-default" href="{{ es_abs }}">
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             try {
                 var saved = localStorage.getItem("theme");
@@ -40,10 +40,7 @@
     </script>
     <link rel="preload" href="{% static 'fonts/sofia-sans-extra-condensed-200-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/barlow-400-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{% static 'fonts.css' %}?v={{ asset_version }}">
-    <link rel="stylesheet" href="{% static 'tokens.css' %}?v={{ asset_version }}">
-    <link rel="stylesheet" href="{% static 'base.css' %}?v={{ asset_version }}">
-    <link rel="stylesheet" href="{% static 'main.css' %}?v={{ asset_version }}">
+    <link rel="stylesheet" href="{% static 'main.css' %}">
 </head>
 <body class="has-dock">
 
@@ -88,7 +85,7 @@
         </div>
     </footer>
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             var root = document.documentElement;
             var button = document.querySelector("[data-theme-toggle]");
@@ -131,7 +128,7 @@
             });
         })();
     </script>
-    <script src="{% static 'site.js' %}?v={{ asset_version }}" defer></script>
+    <script src="{% static 'site.js' %}" defer></script>
 
 </body>
 </html>

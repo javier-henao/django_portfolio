@@ -10,6 +10,8 @@ from django.views.static import serve
 
 from portfolio import views
 
+handler500 = "portfolio.views.server_error"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("healthz/", views.healthz, name="healthz"),

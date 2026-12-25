@@ -254,7 +254,7 @@
       }
     ],
     "dos": [
-      "Do keep every colour and font through the tokens in portfolio/static/tokens.css (:root dark, html[data-theme=\"light\"] light); never literal colours or fonts in components.",
+      "Do keep every colour and font through the tokens at the top of portfolio/static/main.css (:root dark, html[data-theme=\"light\"] light); never literal colours or fonts in components.",
       "Do keep amber to the single filled primary, plate numerals, hover accents and active page markers (the Safelight Rule).",
       "Do separate groups with 1px hairlines and tonal wells; keep 0 radius and no shadows.",
       "Do keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.",
@@ -266,7 +266,7 @@
       "Do serve the Spanish CV (Javier_Henao_CV_Docencia.pdf) on Spanish pages and the English CV (Javier_Henao_CV_Docencia_EN.pdf) on English pages; an admin upload is used only if its file exists (storage.exists), otherwise the repository PDF is linked.",
       "Do keep page bodies thin: home is a landing with an index; each section lives on its own route and every page declares its own title, description, canonical and hreflang.",
       "Do keep Spanish at / and English under /en/, with content fields _en falling back to Spanish.",
-      "Do bump ASSET_VERSION whenever CSS or JS changes.",
+      "Do let Django's manifest storage fingerprint main.css and site.js on collectstatic (hashed names, immutable cache); never reintroduce ?v= query versions.",
       "Do keep the copy in first person, warm and precise: role 'Ingeniero de Software | Docente de tecnología y robótica', availability editable and hidden when blank, teacher training shown as formation (UNAL + UNAD), and the Explora index with Docencia and Proyectos first for the two audiences."
     ],
     "donts": [

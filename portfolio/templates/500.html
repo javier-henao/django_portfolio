@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static %}{% firstof contact_email "contacto@javierhenao.com" as support_email %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex">
     <title>500 · Javier Henao</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             try {
                 var saved = localStorage.getItem("theme");
@@ -18,17 +18,14 @@
     </script>
     <link rel="preload" href="{% static 'fonts/sofia-sans-extra-condensed-200-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/barlow-400-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{% static 'fonts.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'tokens.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'base.css' %}?v=2026-12-25-20">
-    <link rel="stylesheet" href="{% static 'main.css' %}?v=2026-12-25-20">
+    <link rel="stylesheet" href="{% static 'main.css' %}">
 </head>
 <body class="error-body">
     <main class="container error-page">
         <a class="wordmark" href="/">Javier Henao</a>
         <p class="error-code">500</p>
-        <h1>Algo salió mal<br>Something went wrong</h1>
-        <p class="error-note">Estamos revisando el problema. Inténtalo de nuevo en un momento. We are looking into the problem. Please try again in a moment.</p>
+        <h1>Error interno del servidor<br>Internal server error</h1>
+        <p class="error-note">El servidor no pudo procesar esta página por un problema técnico. Inténtalo de nuevo en unos segundos o escríbeme a <a href="mailto:{{ support_email }}">{{ support_email }}</a> si persiste. The server could not process this page because of a technical problem. Try again in a few seconds or email me at <a href="mailto:{{ support_email }}">{{ support_email }}</a> if it continues.</p>
         <div class="hero-actions">
             <a class="btn btn--primary" href="/">Inicio</a>
             <a class="btn" href="/en/">English home</a>

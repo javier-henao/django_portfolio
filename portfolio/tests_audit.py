@@ -1,0 +1,171 @@
+import re
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.middleware.csp import ContentSecurityPolicyMiddleware
+from django.test import RequestFactory, TestCase, override_settings
+
+from django_portfolio import urls
+from . import views
+
+
+class SecurityHeadersTests(TestCase):
+    def test_csp_header_uses_a_nonce_shared_with_inline_scripts(self):
+        response = self.client.get("/")
+        csp = response["Content-Security-Policy"]
+        body = response.content.decode()
+
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("script-src 'self' 'nonce-", csp)
+        self.assertIn("frame-src https://www.youtube-nocookie.com", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+
+        nonce = re.search(r"'nonce-([A-Za-z0-9_-]+)'", csp).group(1)
+        self.assertGreaterEqual(body.count(f'nonce="{nonce}"'), 3)
+        self.assertIn(f'<script type="application/ld+json" nonce="{nonce}">', body)
+        self.assertIn(f'<script nonce="{nonce}">', body)
+
+    def test_hsts_permissions_policy_and_nosniff_on_https(self):
+        response = self.client.get("/", secure=True)
+
+        self.assertEqual(
+            response["Strict-Transport-Security"], "max-age=31536000"
+        )
+        self.assertEqual(
+            response["Permissions-Policy"],
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        )
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+
+    def test_404_has_csp_nonce_and_manifest_assets(self):
+        response = self.client.get("/esta-pagina-no-existe/")
+        body = response.content.decode()
+        csp = response["Content-Security-Policy"]
+        nonce = re.search(r"'nonce-([A-Za-z0-9_-]+)'", csp).group(1)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertIn(f'<script nonce="{nonce}">', body)
+        self.assertNotIn("?v=", body)
+        self.assertNotIn("fonts.css", body)
+        self.assertRegex(
+            body,
+            r'<link rel="stylesheet" href="/static/main(\.[0-9a-f]{12})?\.css">',
+        )
+
+    def test_500_view_renders_nonce_and_contact_without_database(self):
+        request = RequestFactory().get("/")
+        middleware = ContentSecurityPolicyMiddleware(views.server_error)
+        response = middleware(request)
+        body = response.content.decode()
+        nonce = re.search(r"'nonce-([A-Za-z0-9_-]+)'", response["Content-Security-Policy"]).group(1)
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(urls.handler500, "portfolio.views.server_error")
+        self.assertIn(f'<script nonce="{nonce}">', body)
+        self.assertIn("Error interno del servidor", body)
+        self.assertIn("Internal server error", body)
+        self.assertIn(
+            'href="mailto:contacto@javierhenao.com">contacto@javierhenao.com</a>',
+            body,
+        )
+        self.assertNotIn("Estamos revisando el problema", body)
+        self.assertNotIn("?v=", body)
+
+    def test_canonical_host_redirects_railway_and_www(self):
+        for host in (
+            "web-production-1ee9b.up.railway.app",
+            "www.javierhenao.com",
+            "otro-host.example",
+        ):
+            with self.subTest(host=host):
+                response = self.client.get(
+                    "/perfil/?desde=auditoria", HTTP_HOST=host
+                )
+                self.assertEqual(response.status_code, 301)
+                self.assertEqual(
+                    response["Location"],
+                    "https://javierhenao.com/perfil/?desde=auditoria",
+                )
+
+    @override_settings(
+        ALLOWED_HOSTS=[
+            "testserver",
+            "javierhenao.com",
+            "web-production-1ee9b.up.railway.app",
+        ]
+    )
+    def test_healthz_and_testserver_are_not_redirected(self):
+        health = self.client.get(
+            "/healthz/", HTTP_HOST="web-production-1ee9b.up.railway.app"
+        )
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+
+class JsonLdLocalizationTests(TestCase):
+    def test_english_jsonld_uses_english_skills(self):
+        body = self.client.get("/en/").content.decode()
+
+        self.assertIn('"Cybersecurity"', body)
+        self.assertIn('"Virtual teaching"', body)
+        self.assertNotIn('"Ciberseguridad"', body)
+        self.assertNotIn('"Docencia virtual"', body)
+
+    def test_spanish_jsonld_keeps_spanish_skills(self):
+        body = self.client.get("/").content.decode()
+
+        self.assertIn('"Ciberseguridad"', body)
+        self.assertIn('"Docencia virtual"', body)
+
+
+class StaticAssetTests(TestCase):
+    def test_single_hashed_stylesheet_without_query_version(self):
+        body = self.client.get("/").content.decode()
+
+        self.assertNotIn("?v=", body)
+        self.assertNotIn("fonts.css", body)
+        self.assertNotIn("tokens.css", body)
+        self.assertNotIn("base.css", body)
+        self.assertRegex(
+            body,
+            r'<link rel="stylesheet" href="/static/main(\.[0-9a-f]{12})?\.css">',
+        )
+        self.assertRegex(
+            body,
+            r'<script src="/static/site(\.[0-9a-f]{12})?\.js" defer></script>',
+        )
+
+    def test_css_accessibility_and_motion_guards(self):
+        css = (
+            Path(settings.BASE_DIR) / "portfolio/static/main.css"
+        ).read_text()
+        availability = re.search(r"\.hero-availability \{[^}]+\}", css).group(0)
+
+        self.assertIn("scroll-padding-bottom: calc(104px", css)
+        self.assertIn("scroll-padding-bottom: calc(88px", css)
+        self.assertIn("font-size: var(--text-sm)", availability)
+        self.assertRegex(css, r"a\.wordmark \{[^}]*min-height: 44px")
+        self.assertRegex(css, r"\.work-link \{[^}]*min-height: 32px")
+        self.assertRegex(
+            css,
+            r"\.section-dock\[data-tracking=\"true\"\] \.dock-item \{[^}]*will-change: transform",
+        )
+        self.assertNotRegex(
+            css,
+            r"\.section-dock\[data-magnify=\"true\"\] \.dock-item \{[^}]*will-change",
+        )
+
+
+class ProfileSkillsAdminTests(TestCase):
+    def test_profile_admin_exposes_english_skills(self):
+        user = User.objects.create_superuser(
+            "tester", "tester@example.com", "test-pass-123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get("/admin/portfolio/profile/add/")
+        self.assertContains(response, 'name="skills"')
+        self.assertContains(response, 'name="skills_en"')
