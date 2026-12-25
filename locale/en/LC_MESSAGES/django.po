@@ -428,6 +428,58 @@ msgstr "Write to me"
 msgid "Todavía no hay clases publicadas. Vuelve pronto."
 msgstr "No classes published yet. Check back soon."
 
+#: portfolio/templates/home.html:4 portfolio/templates/home.html:5
+msgid "Ingeniero de Software y Docente de Tecnología"
+msgstr "Software Engineer and Technology Teacher"
+
+#: portfolio/templates/profile.html:4 portfolio/templates/profile.html:6
+msgid "Perfil profesional"
+msgstr "Professional profile"
+
+#: portfolio/templates/profile.html:5 portfolio/templates/profile.html:7
+#, python-format
+msgid ""
+"Perfil de %(name)s: ingeniero de software y docente de tecnología y "
+"robótica. Formación, ubicación, idiomas y competencias técnicas."
+msgstr ""
+"Profile of %(name)s: software engineer and technology and robotics teacher. "
+"Education, location, languages and technical skills."
+
+#: portfolio/templates/teaching.html:4 portfolio/templates/teaching.html:6
+msgid "Docencia en tecnología y robótica"
+msgstr "Teaching technology and robotics"
+
+#: portfolio/templates/teaching.html:5 portfolio/templates/teaching.html:7
+#, python-format
+msgid ""
+"Docencia de %(name)s: programación, datos e IA, ciberseguridad, robótica, "
+"docencia virtual y formación docente."
+msgstr ""
+"Teaching by %(name)s: programming, data and AI, cybersecurity, robotics, "
+"virtual teaching and teacher training."
+
+#: portfolio/templates/career.html:4 portfolio/templates/career.html:6
+msgid "Trayectoria y experiencia"
+msgstr "Career and experience"
+
+#: portfolio/templates/career.html:5 portfolio/templates/career.html:7
+#, python-format
+msgid ""
+"Experiencia profesional, formación académica y certificaciones de %(name)s, "
+"ingeniero de software y docente de tecnología."
+msgstr ""
+"Professional experience, academic background and certifications of "
+"%(name)s, software engineer and technology teacher."
+
+#: portfolio/templates/projects.html:4 portfolio/templates/projects.html:6
+msgid "Proyectos de software, datos e IA"
+msgstr "Software, data and AI projects"
+
+#: portfolio/templates/training.html:4 portfolio/templates/training.html:6
+#, python-format
+msgid "Aprendamos | Clases gratuitas de %(name)s"
+msgstr "Let's learn | Free classes by %(name)s"
+
 #: portfolio/views.py:156
 msgid "Espera un momento antes de enviar otro mensaje."
 msgstr "Please wait a moment before sending another message."

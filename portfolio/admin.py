@@ -58,8 +58,18 @@ class ProfileAdmin(admin.ModelAdmin):
         (
             "Identidad",
             {
-                "fields": ("name", "role", "role_en", "location", "photo"),
-                "description": "Nombre, cargo, ubicación y retrato que encabezan el sitio.",
+                "fields": (
+                    "name",
+                    "full_name",
+                    "role",
+                    "role_en",
+                    "location",
+                    "photo",
+                ),
+                "description": (
+                    "Nombre, nombre completo para buscadores, cargo, ubicación y "
+                    "retrato que encabezan el sitio."
+                ),
             },
         ),
         (

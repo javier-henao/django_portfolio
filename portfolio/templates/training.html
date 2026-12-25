@@ -1,9 +1,9 @@
 {% extends 'layout.html' %}
 {% load i18n i18n_extras %}
 
-{% block title %}{% blocktrans with name=site.name %}Aprendamos · Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
+{% block title %}{% blocktrans with name=site.name %}Aprendamos | Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
 {% block description %}{{ site|localized:"training_intro"|truncatechars:155 }}{% endblock %}
-{% block og_title %}{% blocktrans with name=site.name %}Aprendamos · Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
+{% block og_title %}{% blocktrans with name=site.name %}Aprendamos | Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
 {% block og_description %}{{ site|localized:"training_intro"|truncatechars:155 }}{% endblock %}
 
 {% block content %}

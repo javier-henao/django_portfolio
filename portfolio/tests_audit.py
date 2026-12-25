@@ -152,6 +152,110 @@ class StaticAssetTests(TestCase):
         )
 
 
+class SearchPresentationTests(TestCase):
+    def test_home_titles_and_descriptions_are_role_led(self):
+        spanish = self.client.get("/")
+        self.assertContains(
+            spanish,
+            "<title>Javier Henao | Ingeniero de Software y Docente de Tecnología</title>",
+        )
+        self.assertContains(
+            spanish,
+            'content="Javier Henao, ingeniero de software y docente de tecnología en El Cerrito, Valle del Cauca. Proyectos con Python y Django, docencia en datos e IA."',
+        )
+        self.assertContains(
+            spanish, '<meta name="application-name" content="Javier Henao">'
+        )
+        self.assertContains(spanish, '<meta name="author" content="Javier Henao">')
+
+        english = self.client.get("/en/")
+        self.assertContains(
+            english,
+            "<title>Javier Henao | Software Engineer and Technology Teacher</title>",
+        )
+        self.assertContains(
+            english,
+            'content="Javier Henao, software engineer and technology teacher in El Cerrito, Valle del Cauca, Colombia. Python and Django projects, teaching in data and AI."',
+        )
+
+    def test_jsonld_declares_website_and_person_with_alternate_name(self):
+        import json
+
+        body = self.client.get("/").content.decode()
+        raw = re.search(
+            r'<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>',
+            body,
+            re.S,
+        ).group(1)
+        data = json.loads(raw)
+        graph = {item["@type"]: item for item in data["@graph"]}
+
+        self.assertEqual(data["@context"], "https://schema.org")
+        self.assertEqual(graph["WebSite"]["name"], "Javier Henao")
+        self.assertEqual(graph["WebSite"]["alternateName"], "Javier Henao Hernández")
+        self.assertEqual(graph["Person"]["alternateName"], "Javier Henao Hernández")
+        self.assertEqual(
+            graph["Person"]["jobTitle"],
+            "Ingeniero de Software | Docente de tecnología y robótica",
+        )
+        self.assertEqual(graph["WebSite"]["author"]["@id"], graph["Person"]["@id"])
+
+    def test_inner_page_titles_and_descriptions_are_current(self):
+        cases = [
+            (
+                "/perfil/",
+                "Perfil profesional | Javier Henao",
+                "docente de tecnología y robótica",
+            ),
+            (
+                "/docencia/",
+                "Docencia en tecnología y robótica | Javier Henao",
+                "programación, datos e IA, ciberseguridad, robótica",
+            ),
+            (
+                "/trayectoria/",
+                "Trayectoria y experiencia | Javier Henao",
+                "docente de tecnología.",
+            ),
+            (
+                "/proyectos/",
+                "Proyectos de software, datos e IA | Javier Henao",
+                "software, datos e inteligencia artificial",
+            ),
+            (
+                "/contacto/",
+                "Contacto | Javier Henao",
+                "proyectos de software, docencia",
+            ),
+        ]
+        for path, title, description in cases:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                body = response.content.decode()
+                self.assertIn(f"<title>{title}</title>", body)
+                self.assertIn(f'name="description" content="', body)
+                self.assertIn(description, body)
+                self.assertNotIn("docente universitario", body)
+                self.assertNotIn("Docencia universitaria", body)
+
+        english = self.client.get("/en/docencia/")
+        self.assertContains(
+            english,
+            "<title>Teaching technology and robotics | Javier Henao</title>",
+        )
+        self.assertContains(
+            english,
+            "Teaching by Javier Henao: programming, data and AI, cybersecurity, robotics, virtual teaching and teacher training.",
+        )
+
+    def test_sitemap_includes_lastmod(self):
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertRegex(
+            sitemap.content.decode(),
+            r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>",
+        )
+
+
 class ProfileSkillsAdminTests(TestCase):
     def test_profile_admin_exposes_english_skills(self):
         user = User.objects.create_superuser(
@@ -162,3 +266,4 @@ class ProfileSkillsAdminTests(TestCase):
         response = self.client.get("/admin/portfolio/profile/add/")
         self.assertContains(response, 'name="skills"')
         self.assertContains(response, 'name="skills_en"')
+        self.assertContains(response, 'name="full_name"')

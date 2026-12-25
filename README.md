@@ -82,7 +82,7 @@ app.
 
 Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
 
-- **Contenido del sitio** (fila única): nombre, cargo (ES/EN), ubicación,
+- **Contenido del sitio** (fila única): nombre, nombre completo para buscadores, cargo (ES/EN), ubicación,
   disponibilidad (ES/EN, se oculta si está vacía), retrato, frase de portada,
   bio en dos párrafos, ficha del perfil (rol, formación, formación docente,
   especialidad, en curso, enfoque, disponibilidad, ubicación, idiomas),
@@ -239,7 +239,7 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   `@font-face` al inicio de `main.css` (subsets latin y latin-ext,
   `font-display: swap`, preload del display 200 y Barlow 400); sin peticiones
   a Google Fonts.
-- Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
+- Metadatos sociales y SEO: títulos y descripciones orientados al rol profesional (`Javier Henao | Ingeniero de Software y Docente de Tecnología` en Inicio), Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `WebSite` + `Person` con nombre alternativo (`Javier Henao Hernández`), `sitemap.xml` con alternates ES/EN y `lastmod`, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
   retrato de 200 px con borde hairline, pie en dos líneas, línea editable de
   disponibilidad y el índice de los tres proyectos destacados. En móvil

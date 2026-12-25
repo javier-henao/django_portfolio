@@ -1,10 +1,10 @@
 {% extends 'layout.html' %}
 {% load i18n i18n_extras %}
 
-{% block title %}{% trans "Perfil" %} · {{ site.name }}{% endblock %}
-{% block description %}{% blocktrans with name=site.name %}Perfil profesional de {{ name }}: ingeniero de software y docente universitario, formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
-{% block og_title %}{% trans "Perfil" %} · {{ site.name }}{% endblock %}
-{% block og_description %}{% blocktrans with name=site.name %}Perfil profesional de {{ name }}: ingeniero de software y docente universitario, formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
+{% block title %}{% trans "Perfil profesional" %} | {{ site.name }}{% endblock %}
+{% block description %}{% blocktrans with name=site.name %}Perfil de {{ name }}: ingeniero de software y docente de tecnología y robótica. Formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
+{% block og_title %}{% trans "Perfil profesional" %} | {{ site.name }}{% endblock %}
+{% block og_description %}{% blocktrans with name=site.name %}Perfil de {{ name }}: ingeniero de software y docente de tecnología y robótica. Formación, ubicación, idiomas y competencias técnicas.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 

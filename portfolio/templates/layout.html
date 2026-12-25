@@ -9,6 +9,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="text-scale" content="scale">
+    <meta name="application-name" content="{{ site.name }}">
+    <meta name="author" content="{{ site.name }}">
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <title>{% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}</title>
     <meta name="description" content="{% block description %}{{ site|localized:"meta_description" }}{% endblock %}">

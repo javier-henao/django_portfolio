@@ -9,6 +9,7 @@ from django.middleware.csp import get_nonce
 from django.shortcuts import redirect, render
 from django.template import loader
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import escape
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -227,14 +228,15 @@ def healthz(request):
     )
 
 
-def _sitemap_entry(request, path, alternates):
+def _sitemap_entry(request, path, alternates, lastmod=None):
     loc = escape(request.build_absolute_uri(path))
     links = "".join(
         f'<xhtml:link rel="alternate" hreflang="{lang}" '
         f'href="{escape(request.build_absolute_uri(alt_path))}"/>'
         for lang, alt_path in alternates
     )
-    return f"<url><loc>{loc}</loc>{links}</url>"
+    modified = f"<lastmod>{escape(lastmod)}</lastmod>" if lastmod else ""
+    return f"<url><loc>{loc}</loc>{modified}{links}</url>"
 
 
 def server_error(request, template_name="500.html"):
@@ -255,26 +257,35 @@ def server_error(request, template_name="500.html"):
 @never_cache
 def sitemap(request):
     site = Profile.load()
+    updated = getattr(site, "updated_at", None)
+    site_lastmod = (
+        timezone.localtime(updated).date().isoformat()
+        if updated
+        else timezone.localdate().isoformat()
+    )
     pairs = [
-        ("/", "/en/"),
-        ("/perfil/", "/en/perfil/"),
-        ("/docencia/", "/en/docencia/"),
-        ("/trayectoria/", "/en/trayectoria/"),
-        ("/proyectos/", "/en/proyectos/"),
-        ("/contacto/", "/en/contacto/"),
+        ("/", "/en/", site_lastmod),
+        ("/perfil/", "/en/perfil/", site_lastmod),
+        ("/docencia/", "/en/docencia/", site_lastmod),
+        ("/trayectoria/", "/en/trayectoria/", site_lastmod),
+        ("/proyectos/", "/en/proyectos/", site_lastmod),
+        ("/contacto/", "/en/contacto/", site_lastmod),
     ]
     if training_is_available(site):
-        pairs.append(("/aprendamos/", "/en/aprendamos/"))
+        pairs.append(("/aprendamos/", "/en/aprendamos/", site_lastmod))
     if site.show_blog:
-        pairs.append(("/blog/", "/en/blog/"))
-        for post in Post.objects.order_by("-date").only("pk"):
-            pairs.append((f"/blog/{post.pk}", f"/en/blog/{post.pk}"))
+        pairs.append(("/blog/", "/en/blog/", site_lastmod))
+        for post in Post.objects.order_by("-date").only("pk", "date"):
+            post_lastmod = post.date.isoformat() if post.date else site_lastmod
+            pairs.append(
+                (f"/blog/{post.pk}", f"/en/blog/{post.pk}", post_lastmod)
+            )
 
     entries = []
-    for es_path, en_path in pairs:
+    for es_path, en_path, lastmod in pairs:
         alternates = [("es", es_path), ("en", en_path), ("x-default", es_path)]
-        entries.append(_sitemap_entry(request, es_path, alternates))
-        entries.append(_sitemap_entry(request, en_path, alternates))
+        entries.append(_sitemap_entry(request, es_path, alternates, lastmod))
+        entries.append(_sitemap_entry(request, en_path, alternates, lastmod))
 
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'

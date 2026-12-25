@@ -102,6 +102,16 @@ class Profile(models.Model):
     """Contenido editable del sitio. Fila única (pk=1)."""
 
     name = CharField(max_length=80, default="Javier Henao")
+    full_name = CharField(
+        "nombre completo (SEO)",
+        max_length=120,
+        blank=True,
+        default="Javier Henao Hernández",
+        help_text=(
+            "Nombre alternativo para datos estructurados y búsquedas con "
+            "apellidos. Déjalo vacío si no quieres mostrarlo."
+        ),
+    )
     role = CharField(
         max_length=120,
         default="Ingeniero de Software | Docente de tecnología y robótica",
@@ -185,8 +195,9 @@ class Profile(models.Model):
     meta_description = CharField(
         max_length=160,
         default=(
-            "Portafolio de Javier Henao: ingeniero de software y docente de "
-            "tecnología. Proyectos, docencia, trayectoria y clases gratuitas."
+            "Javier Henao, ingeniero de software y docente de tecnología en "
+            "El Cerrito, Valle del Cauca. Proyectos con Python y Django, "
+            "docencia en datos e IA."
         ),
     )
     meta_description_en = CharField(
@@ -194,8 +205,9 @@ class Profile(models.Model):
         max_length=160,
         blank=True,
         default=(
-            "Portfolio of Javier Henao: software engineer and technology teacher. "
-            "Projects, teaching, career and free classes."
+            "Javier Henao, software engineer and technology teacher in El "
+            "Cerrito, Valle del Cauca, Colombia. Python and Django projects, "
+            "teaching in data and AI."
         ),
     )
 

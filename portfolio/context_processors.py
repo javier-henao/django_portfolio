@@ -57,18 +57,34 @@ def site_content(request):
             raw_skills = site.skills_en
         skills = [s.strip() for s in (raw_skills or "").split(",") if s.strip()]
         same_as = [u for u in (site.github_url, site.linkedin_url) if u]
+        home_url = request.build_absolute_uri(reverse("home"))
+        alternate_name = (site.full_name or "").strip()
         person = {
-            "@context": "https://schema.org",
             "@type": "Person",
+            "@id": f"{home_url}#person",
             "name": site.name,
-            "url": request.build_absolute_uri(reverse("home")),
+            "url": home_url,
             "jobTitle": localized("role"),
             "description": localized("meta_description"),
             "image": request.build_absolute_uri(photo_url),
             "sameAs": same_as,
             "knowsAbout": skills,
         }
-        person_jsonld = json.dumps(person, ensure_ascii=False).replace("</", "<\\/")
+        website = {
+            "@type": "WebSite",
+            "@id": f"{home_url}#website",
+            "name": site.name,
+            "url": home_url,
+            "inLanguage": "en" if is_en else "es",
+            "author": {"@id": f"{home_url}#person"},
+        }
+        if alternate_name and alternate_name != site.name:
+            person["alternateName"] = alternate_name
+            website["alternateName"] = alternate_name
+        person_jsonld = json.dumps(
+            {"@context": "https://schema.org", "@graph": [website, person]},
+            ensure_ascii=False,
+        ).replace("</", "<\\/")
 
     return {
         "site": site,

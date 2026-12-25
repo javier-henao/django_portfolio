@@ -354,7 +354,7 @@ class TrainingSeoTests(TestCase):
 
         spanish = self.client.get("/aprendamos/")
         self.assertContains(spanish, 'href="/en/aprendamos/"')
-        self.assertContains(spanish, "Aprendamos · Clases gratuitas de")
+        self.assertContains(spanish, "Aprendamos | Clases gratuitas de")
 
 
 class TrainingA11yTests(TestCase):
