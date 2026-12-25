@@ -1,8 +1,16 @@
 from django import template
 from django.urls import translate_url
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 
 register = template.Library()
+
+
+@register.filter
+def role_lines(value):
+    """Parte un cargo con «|» en dos líneas centradas (para el pie del retrato)."""
+    return mark_safe(escape(str(value)).replace(" | ", "<br>"))
 
 
 @register.filter

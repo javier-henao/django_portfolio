@@ -16,7 +16,7 @@
     <div class="hero-strip">
       <figure class="hero-portrait">
         <img src="{{ photo_url }}" alt="{{ site.name }}" width="288" height="288">
-        <figcaption>{{ site|localized:"role" }}</figcaption>
+        <figcaption>{{ site|localized:"role"|role_lines }}</figcaption>
       </figure>
       <ol class="hero-projects" aria-label="{% trans 'Proyectos' %}">
         {% for project in featured_projects %}

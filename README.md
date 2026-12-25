@@ -231,9 +231,11 @@ caché del navegador.
   peticiones a Google Fonts.
 - Metadatos sociales y SEO: Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `Person`, `sitemap.xml` con alternates ES/EN, `robots.txt`; páginas 404 y 500 propias.
 - El hero es un Corridor con una tira de contacto en el primer pantallazo:
-  retrato de 200 px con el rol y el índice de los tres proyectos destacados;
-  en móvil se apila un retrato de 160 px arriba y el índice abajo. Debajo, el
-  índice **Explora** lleva a las páginas interiores.
+  retrato de 200 px con borde hairline, pie en dos líneas y el índice de los
+  tres proyectos destacados. En móvil (`≤40rem`) el nombre crece a ~21vw, los
+  botones ocupan el ancho completo, el retrato baja a 112 px sobre el índice, el
+  hero no fuerza altura de pantalla completa y el encabezado **Explora** asoma
+  sobre el dock. Debajo, el índice **Explora** lleva a las páginas interiores.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current="page"` en el dock y el
   footer, foco visible, resumen de errores con foco al enviar, panel de éxito
   enfocado, objetivos táctiles de 44 px en el dock, nav y campos,
