@@ -9,7 +9,7 @@ Portafolio, perfil docente, blog y clases en video de Javier Henao, desarrollado
 - `/docencia/` Docencia: áreas de docencia, docencia virtual, formación en docencia y experiencia docente.
 - `/trayectoria/` Trayectoria: experiencia profesional, formación académica y certificaciones.
 - `/proyectos/` Proyectos: catálogo completo con contexto, descripción y placa (captura real o portada tipográfica).
-- `/aprendamos/` Aprendamos: clases gratuitas en video desde YouTube (no listado).
+- `/aprendamos/` Aprendamos: clases gratuitas en video desde YouTube (no listado) o estado **Próximamente** mientras no haya videos.
 - `/contacto/` Contacto: formulario Resend, correo, WhatsApp, LinkedIn, GitHub y ubicación.
 - `/blog/` Blog (oculto hasta activar `Mostrar Blog` en el admin).
 
@@ -142,11 +142,12 @@ clases gratuitas con videos de YouTube.
 4. La miniatura se toma de YouTube (`i.ytimg.com`); no se suben imágenes, así
    los videos no dependen del disco efímero de Railway. Si la miniatura no
    carga, queda el marco con el botón de play.
-5. La sección, el enlace del nav/dock/footer, la página y su entrada en
-   `sitemap.xml` aparecen en cuanto hay **al menos un video publicado** y el
-   interruptor `Mostrar Aprendamos` está activo (`Contenido del sitio`). El
-   bloque del home muestra los tres primeros videos; el catálogo muestra todos
-   con filtros por tema.
+5. Mientras `Mostrar Aprendamos` esté activo (`Contenido del sitio`), la
+   página, su enlace en el nav/dock/footer, la fila de Explora y su entrada en
+   `sitemap.xml` están visibles. Si aún no hay videos publicados, `/aprendamos/`
+   muestra un estado **Próximamente** con enlace a Contacto; al publicar el
+   primer video aparece el catálogo con filtros por tema y el bloque del home
+   con los tres primeros videos. Desmarca el interruptor para ocultar todo.
 
 El reproductor es un `<dialog>` nativo: el iframe de YouTube (`youtube-nocookie.com`)
 solo se crea al abrir y se elimina al cerrar (corta el audio), se abre con

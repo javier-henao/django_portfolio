@@ -361,8 +361,9 @@ class Profile(models.Model):
         "mostrar Aprendamos",
         default=True,
         help_text=(
-            "Aprendamos solo aparece cuando hay al menos un video publicado; "
-            "desmarca esta casilla para ocultarlo aunque haya videos."
+            "Aprendamos aparece en la navegación siempre que esta casilla esté "
+            "activa; sin videos publicados muestra el estado «Próximamente». "
+            "Desmárcala para ocultarlo."
         ),
     )
 

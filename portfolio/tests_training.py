@@ -196,24 +196,46 @@ class TrainingVisibilityTests(TestCase):
             duration="12:40",
         )
 
-    def test_section_and_nav_are_hidden_without_published_videos(self):
+    def test_upcoming_state_shows_without_published_videos(self):
         self.video.delete()
         home = self.client.get("/")
+        self.assertContains(home, 'href="/aprendamos/"')
+        self.assertContains(home, "Próximamente: clases gratuitas en video")
         self.assertNotContains(home, 'id="aprendamos"')
-        self.assertNotContains(home, 'href="/aprendamos/"')
         self.assertNotContains(home, "Primera clase de Python")
 
         page = self.client.get("/aprendamos/")
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Todavía no hay clases publicadas")
+        self.assertContains(page, "Próximamente")
+        self.assertContains(
+            page, "Estoy preparando las primeras clases gratuitas en video."
+        )
+        self.assertContains(page, 'href="/contacto/"')
+        self.assertNotContains(page, "Todavía no hay clases publicadas")
+        self.assertContains(
+            page,
+            'href="/aprendamos/" data-dock-link="aprendamos" aria-current="page"',
+        )
+        self.assertNotContains(page, 'aria-label="Filtrar por tema"')
 
-    def test_draft_video_does_not_enable_section(self):
+        english_home = self.client.get("/en/")
+        self.assertContains(english_home, "Coming soon: free video classes")
+        english = self.client.get("/en/aprendamos/")
+        self.assertContains(english, "Coming soon")
+        self.assertContains(english, "preparing the first free video classes")
+        self.assertContains(english, "Write to me")
+
+    def test_draft_video_does_not_enable_teaser(self):
         self.video.is_published = False
         self.video.save()
 
         home = self.client.get("/")
         self.assertNotContains(home, 'id="aprendamos"')
-        self.assertNotContains(self.client.get("/aprendamos/"), "Primera clase de Python")
+        self.assertContains(home, 'href="/aprendamos/"')
+        self.assertContains(home, "Próximamente")
+        page = self.client.get("/aprendamos/")
+        self.assertNotContains(page, "Primera clase de Python")
+        self.assertContains(page, "Próximamente")
 
     def test_published_video_shows_section_nav_and_cards(self):
         home = self.client.get("/")
@@ -259,6 +281,7 @@ class TrainingVisibilityTests(TestCase):
         page = self.client.get("/aprendamos/")
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, "Todavía no hay clases publicadas")
+        self.assertNotContains(page, "Próximamente")
 
     def test_home_preview_limits_to_three_videos_in_topic_order(self):
         other = TrainingTopic.objects.create(name="Datos e IA", order=2)
@@ -298,15 +321,7 @@ class TrainingSeoTests(TestCase):
             name="Programación", name_en="Programming"
         )
 
-    def test_sitemap_includes_training_only_when_available(self):
-        hidden = self.client.get("/sitemap.xml")
-        self.assertNotContains(hidden, "/aprendamos/")
-
-        TrainingVideo.objects.create(
-            topic=self.topic,
-            title="Clase",
-            youtube_url="https://youtu.be/dQw4w9WgXcQ",
-        )
+    def test_sitemap_includes_training_while_active(self):
         shown = self.client.get("/sitemap.xml")
         self.assertContains(shown, "<loc>http://testserver/aprendamos/</loc>")
         self.assertContains(shown, "<loc>http://testserver/en/aprendamos/</loc>")

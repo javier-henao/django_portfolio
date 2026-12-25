@@ -44,11 +44,13 @@ to Javier; no metrics, testimonials or client logos are invented.
   and teacher training), certifications, technical competencies, teaching
   contents (areas and virtual teaching), Aprendamos topics and videos, and
   contact messages.
-- Aprendamos is a teaser on the home page and a catalog page. Videos live on
-  YouTube as **unlisted** (`No listado`, not private) and are pasted by URL;
-  thumbnails come from YouTube, no image upload is needed. The section, its
-  dock station and sitemap entry appear only when `show_training` is on and at
-  least one video is published.
+- Aprendamos is a catalog page, a home teaser once videos exist, and a
+  coming-soon page while there are none. Videos live on YouTube as **unlisted**
+  (`No listado`, not private) and are pasted by URL; thumbnails come from
+  YouTube, no image upload is needed. While `show_training` is on, the page,
+  its dock station, the Explora row and sitemap entry are visible; with no
+  published videos the page shows **Próximamente / Coming soon** with a link to
+  Contact. The home teaser appears only when at least one video is published.
 - Contact form lives on `/contacto/`, stores a `ContactMessage`, and sends to
   `contacto@javierhenao.com` through Resend (HTTPS API). WhatsApp, email,
   LinkedIn, GitHub and location are shown next to the form.

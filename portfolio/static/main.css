@@ -1619,6 +1619,37 @@ html[data-theme="light"] .grained::after {
   font-weight: 300;
 }
 
+.training-upcoming {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding-block: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.training-upcoming-title {
+  max-width: none;
+  color: var(--color-ink);
+  font-size: var(--text-section);
+  font-weight: 200;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.training-upcoming-note {
+  max-width: 54ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.training-upcoming .btn {
+  margin-top: var(--space-xs);
+}
+
 .topic-tabs-wrap {
   margin-bottom: var(--space-xl);
 }
@@ -2060,6 +2091,14 @@ html[data-theme="light"] .grained::after {
 
   .has-dock .site-footer {
     padding-bottom: calc(var(--space-2xl) + 76px);
+  }
+}
+
+/* En pantallas muy estrechas los 7 destinos del dock se reparten sin desbordar. */
+@media (max-width: 22rem) {
+  .dock-item {
+    min-width: 0;
+    padding-inline: 0;
   }
 }
 

@@ -139,8 +139,8 @@ class ProfileAdmin(admin.ModelAdmin):
                     "training_intro_en",
                 ),
                 "description": (
-                    "Sección de clases gratuitas en video. Solo aparece cuando "
-                    "hay al menos un video publicado en «Videos de Aprendamos»."
+                    "Sección de clases gratuitas en video. Si está activa aparece "
+                    "en la navegación; sin videos publicados muestra «Próximamente»."
                 ),
             },
         ),

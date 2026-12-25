@@ -55,15 +55,9 @@ def training_topics_with_videos():
 
 
 def training_is_available(site=None):
-    """Aprendamos se muestra solo si está activo y hay videos publicados."""
+    """Aprendamos se muestra si está activo; sin videos enseña «Próximamente»."""
     site = site or Profile.load()
-    if not site.show_training:
-        return False
-    return (
-        TrainingVideo.objects.filter(is_published=True)
-        .exclude(youtube_id="")
-        .exists()
-    )
+    return bool(site.show_training)
 
 
 @never_cache
@@ -78,7 +72,7 @@ def home(request):
         "home.html",
         {
             "featured_projects": featured,
-            "training_enabled": bool(training_videos),
+            "training_has_videos": bool(training_videos),
             "training_preview": training_videos[:3],
             "training_total": len(training_videos),
         },
@@ -190,14 +184,18 @@ def contact(request):
 
 @never_cache
 def training(request):
-    """Página de Aprendamos: clases gratuitas en video."""
+    """Página de Aprendamos: clases gratuitas en video o estado Próximamente."""
     site = Profile.load()
     topics = training_topics_with_videos() if site.show_training else []
     videos_count = sum(len(topic.published_videos) for topic in topics)
     return render(
         request,
         "training.html",
-        {"topics": topics, "videos_count": videos_count},
+        {
+            "topics": topics,
+            "videos_count": videos_count,
+            "upcoming": bool(site.show_training and not topics),
+        },
     )
 
 

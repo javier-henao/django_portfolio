@@ -408,6 +408,22 @@ msgstr "Filter by topic"
 msgid "Todos"
 msgstr "All"
 
+#: portfolio/templates/home.html
+msgid "Próximamente: clases gratuitas en video, sin registro."
+msgstr "Coming soon: free video classes, no sign-up."
+
+#: portfolio/templates/training.html
+msgid "Próximamente"
+msgstr "Coming soon"
+
+#: portfolio/templates/training.html
+msgid "Estoy preparando las primeras clases gratuitas en video. Vuelve pronto o escríbeme si quieres que te avise."
+msgstr "I'm preparing the first free video classes. Check back soon or write to me if you'd like me to let you know."
+
+#: portfolio/templates/training.html
+msgid "Escríbeme"
+msgstr "Write to me"
+
 #: portfolio/templates/training.html:48
 msgid "Todavía no hay clases publicadas. Vuelve pronto."
 msgstr "No classes published yet. Check back soon."

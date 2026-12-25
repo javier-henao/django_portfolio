@@ -44,6 +44,12 @@
       {% endfor %}
     {% endfor %}
   </ul>
+  {% elif upcoming %}
+  <div class="training-upcoming">
+    <h2 class="training-upcoming-title">{% trans "Próximamente" %}</h2>
+    <p class="training-upcoming-note">{% trans "Estoy preparando las primeras clases gratuitas en video. Vuelve pronto o escríbeme si quieres que te avise." %}</p>
+    <a class="btn" href="{% url 'contact' %}">{% trans "Escríbeme" %}</a>
+  </div>
   {% else %}
   <p class="training-empty">{% trans "Todavía no hay clases publicadas. Vuelve pronto." %}</p>
   {% endif %}

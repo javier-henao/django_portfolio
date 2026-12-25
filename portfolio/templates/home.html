@@ -78,17 +78,21 @@
           <span class="page-row-desc">{% trans "Experiencia profesional, formación académica y certificaciones." %}</span>
         </a>
       </li>
-      {% if training_enabled %}
+      {% if training_available %}
       <li class="page-row">
         <span class="plate-number">05</span>
         <a class="page-row-link" href="{% url 'training' %}">
           <span class="page-row-title">{% trans "Aprendamos" %}</span>
+          {% if training_has_videos %}
           <span class="page-row-desc">{% trans "Clases gratuitas en video, sin registro." %}</span>
+          {% else %}
+          <span class="page-row-desc">{% trans "Próximamente: clases gratuitas en video, sin registro." %}</span>
+          {% endif %}
         </a>
       </li>
       {% endif %}
       <li class="page-row">
-        <span class="plate-number">{% if training_enabled %}06{% else %}05{% endif %}</span>
+        <span class="plate-number">{% if training_available %}06{% else %}05{% endif %}</span>
         <a class="page-row-link" href="{% url 'contact' %}">
           <span class="page-row-title">{% trans "Contacto" %}</span>
           <span class="page-row-desc">{% trans "Escríbeme o conecta por WhatsApp, correo o LinkedIn." %}</span>
@@ -98,7 +102,7 @@
   </div>
 </section>
 
-{% if training_enabled %}
+{% if training_has_videos %}
 <section class="section training-teaser" id="aprendamos">
   <div class="container">
     <div class="section-head">
