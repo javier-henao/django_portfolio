@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:59-0500\n"
+"POT-Creation-Date: 2026-12-25 12:35-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -39,16 +39,16 @@ msgid "Contacto desde el portafolio"
 msgstr "Contact from the portfolio"
 
 #: portfolio/emails.py:54 portfolio/forms.py:8
-#: portfolio/templates/home.html:239
+#: portfolio/templates/home.html:267
 msgid "Nombre"
 msgstr "Name"
 
 #: portfolio/emails.py:55 portfolio/forms.py:13
-#: portfolio/templates/home.html:246
+#: portfolio/templates/home.html:274
 msgid "Correo"
 msgstr "Email"
 
-#: portfolio/forms.py:18 portfolio/templates/home.html:254
+#: portfolio/forms.py:18 portfolio/templates/home.html:282
 msgid "Mensaje"
 msgstr "Message"
 
@@ -57,109 +57,138 @@ msgstr "Message"
 msgid "Portafolio"
 msgstr "Portfolio"
 
-#: portfolio/templates/home.html:13 portfolio/templates/home.html:198
-#: portfolio/templates/partials/navbar.html:28
+#: portfolio/templates/home.html:14 portfolio/templates/home.html:226
+#: portfolio/templates/partials/navbar.html:31
 msgid "Descargar CV"
 msgstr "Download CV"
 
-#: portfolio/templates/home.html:14
+#: portfolio/templates/home.html:15
 msgid "Ver proyectos"
 msgstr "View projects"
 
-#: portfolio/templates/home.html:21 portfolio/templates/home.html:158
+#: portfolio/templates/home.html:22 portfolio/templates/home.html:161
+#: portfolio/templates/partials/dock.html:32
 msgid "Proyectos"
 msgstr "Projects"
 
-#: portfolio/templates/home.html:47
+#: portfolio/templates/home.html:48 portfolio/templates/partials/dock.html:15
 msgid "Perfil"
 msgstr "Profile"
 
-#: portfolio/templates/home.html:60
+#: portfolio/templates/home.html:49
+msgid "Quién soy, qué hago y en qué estoy trabajando."
+msgstr "Who I am, what I do and what I'm working on."
+
+#: portfolio/templates/home.html:62
 msgid "Rol"
 msgstr "Role"
 
-#: portfolio/templates/home.html:68
+#: portfolio/templates/home.html:70
 msgid "Formación"
 msgstr "Education"
 
-#: portfolio/templates/home.html:76
+#: portfolio/templates/home.html:78
 msgid "Especialidad"
 msgstr "Specialty"
 
-#: portfolio/templates/home.html:84
+#: portfolio/templates/home.html:86
 msgid "En curso"
 msgstr "Currently learning"
 
-#: portfolio/templates/home.html:92
+#: portfolio/templates/home.html:94
 msgid "Enfoque"
 msgstr "Focus"
 
-#: portfolio/templates/home.html:106
+#: portfolio/templates/home.html:108 portfolio/templates/partials/dock.html:23
 msgid "Trayectoria"
 msgstr "Career"
 
-#: portfolio/templates/home.html:110
+#: portfolio/templates/home.html:109
+msgid "Experiencia, certificaciones, habilidades e idiomas."
+msgstr "Experience, certifications, skills and languages."
+
+#: portfolio/templates/home.html:113
 msgid "Experiencia"
 msgstr "Experience"
 
-#: portfolio/templates/home.html:128
+#: portfolio/templates/home.html:131
 msgid "Certificaciones"
 msgstr "Certifications"
 
-#: portfolio/templates/home.html:141
+#: portfolio/templates/home.html:144
 msgid "Habilidades"
 msgstr "Skills"
 
-#: portfolio/templates/home.html:146
+#: portfolio/templates/home.html:149
 msgid "Idiomas"
 msgstr "Languages"
 
-#: portfolio/templates/home.html:180
+#: portfolio/templates/home.html:183
 msgid "Ver proyecto"
 msgstr "View project"
 
-#: portfolio/templates/home.html:185
+#: portfolio/templates/home.html:188
 msgid "Placa"
 msgstr "Plate"
 
-#: portfolio/templates/home.html:206 portfolio/templates/layout.html:67
-#: portfolio/templates/partials/navbar.html:27
+#: portfolio/templates/home.html:202 portfolio/templates/training.html:15
+msgid "Clases gratuitas · YouTube"
+msgstr "Free classes · YouTube"
+
+#: portfolio/templates/home.html:203 portfolio/templates/layout.html:68
+#: portfolio/templates/partials/dock.html:40
+#: portfolio/templates/partials/navbar.html:28
+#: portfolio/templates/training.html:16
+msgid "Aprendamos"
+msgstr "Let's learn"
+
+#: portfolio/templates/home.html:213
+msgid "Ver todas las clases"
+msgstr "See all classes"
+
+#: portfolio/templates/home.html:215 portfolio/templates/training.html:23
+msgid "Ver canal en YouTube"
+msgstr "View YouTube channel"
+
+#: portfolio/templates/home.html:234 portfolio/templates/layout.html:70
+#: portfolio/templates/partials/dock.html:48
+#: portfolio/templates/partials/navbar.html:30
 msgid "Contacto"
 msgstr "Contact"
 
-#: portfolio/templates/home.html:207
+#: portfolio/templates/home.html:235
 msgid "Cuéntame qué necesitas y te respondo."
 msgstr "Tell me what you need and I'll get back to you."
 
-#: portfolio/templates/home.html:213
+#: portfolio/templates/home.html:241
 msgid "Mensaje enviado"
 msgstr "Message sent"
 
-#: portfolio/templates/home.html:214
+#: portfolio/templates/home.html:242
 msgid "Gracias por escribir. Te responderé pronto."
 msgstr "Thanks for writing. I'll reply soon."
 
-#: portfolio/templates/home.html:215
+#: portfolio/templates/home.html:243
 msgid "Enviar otro mensaje"
 msgstr "Send another message"
 
-#: portfolio/templates/home.html:222
+#: portfolio/templates/home.html:250
 msgid "Revisa los campos marcados"
 msgstr "Check the marked fields"
 
-#: portfolio/templates/home.html:260
+#: portfolio/templates/home.html:288
 msgid "Web"
 msgstr "Website"
 
-#: portfolio/templates/home.html:263
+#: portfolio/templates/home.html:291
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: portfolio/templates/home.html:263
+#: portfolio/templates/home.html:291
 msgid "Enviar mensaje"
 msgstr "Send message"
 
-#: portfolio/templates/home.html:268
+#: portfolio/templates/home.html:296
 msgid "También puedes escribirme directo:"
 msgstr "You can also reach me directly:"
 
@@ -171,9 +200,13 @@ msgstr "Skip to content"
 msgid "Pie de página"
 msgstr "Footer"
 
-#: portfolio/templates/layout.html:66
+#: portfolio/templates/layout.html:66 portfolio/templates/partials/dock.html:8
 msgid "Inicio"
 msgstr "Home"
+
+#: portfolio/templates/partials/dock.html:2
+msgid "Secciones"
+msgstr "Sections"
 
 #: portfolio/templates/partials/navbar.html:6
 msgid "Principal"
@@ -188,11 +221,53 @@ msgstr "Switch to light mode"
 msgid "Cambiar a modo oscuro"
 msgstr "Switch to dark mode"
 
-#: portfolio/views.py:37
+#: portfolio/templates/partials/video_dialog.html:5
+msgid "Cerrar"
+msgstr "Close"
+
+#: portfolio/templates/partials/video_dialog.html:11
+msgid "Ver en YouTube"
+msgstr "Watch on YouTube"
+
+#: portfolio/templates/training.html:4 portfolio/templates/training.html:6
+#, python-format
+msgid "Aprendamos · Clases gratuitas de %(name)s"
+msgstr "Let's learn · Free classes by %(name)s"
+
+#: portfolio/templates/training.html:10
+#, python-brace-format
+msgid "Mostrando {n} de {total}"
+msgstr "Showing {n} of {total}"
+
+#: portfolio/templates/training.html:11
+#, python-brace-format
+msgid "Mostrando {n} de {total} · {topic}"
+msgstr "Showing {n} of {total} · {topic}"
+
+#: portfolio/templates/training.html:20
+#, python-format
+msgid "%(counter)s clase"
+msgid_plural "%(counter)s clases"
+msgstr[0] "%(counter)s class"
+msgstr[1] "%(counter)s classes"
+
+#: portfolio/templates/training.html:30
+msgid "Filtrar por tema"
+msgstr "Filter by topic"
+
+#: portfolio/templates/training.html:32
+msgid "Todos"
+msgstr "All"
+
+#: portfolio/templates/training.html:49
+msgid "Todavía no hay clases publicadas. Vuelve pronto."
+msgstr "No classes published yet. Check back soon."
+
+#: portfolio/views.py:84
 msgid "Espera un momento antes de enviar otro mensaje."
 msgstr "Please wait a moment before sending another message."
 
-#: portfolio/views.py:62
+#: portfolio/views.py:109
 msgid ""
 "No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme por WhatsApp."
 msgstr ""

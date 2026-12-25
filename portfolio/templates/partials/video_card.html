@@ -1,0 +1,32 @@
+{% load i18n i18n_extras %}
+{% with title=video|localized:"title" summary=video|localized:"summary" topic=video.topic|localized:"name" %}
+<li class="video-card" data-topic="{{ video.topic.slug }}">
+  {% if video_mode == "page" %}
+  <a class="video-card-link" href="{{ video.youtube_watch_url }}" target="_blank" rel="noopener"
+    data-video-open="{{ video.slug }}"
+    data-video-id="{{ video.youtube_id }}"
+    data-video-title="{{ title }}"
+    data-video-summary="{{ summary }}"
+    data-video-topic="{{ topic }}"
+    data-video-watch="{{ video.youtube_watch_url }}">
+  {% else %}
+  <a class="video-card-link" href="{% url 'training' %}?v={{ video.slug }}">
+  {% endif %}
+    <figure class="video-frame">
+      <img src="{{ video.thumbnail_url }}" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-video-thumb>
+      <span class="video-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </span>
+    </figure>
+    <div class="video-copy">
+      <span class="video-topic">{{ topic }}{% if video.duration %} · {{ video.duration }}{% endif %}</span>
+      {% if video_heading == "2" %}
+      <h2 class="video-title">{{ title }}</h2>
+      {% else %}
+      <h3 class="video-title">{{ title }}</h3>
+      {% endif %}
+      {% if summary %}<p class="video-summary">{{ summary }}</p>{% endif %}
+    </div>
+  </a>
+</li>
+{% endwith %}

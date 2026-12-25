@@ -2,7 +2,15 @@ from django.conf import settings
 from django.contrib import admin
 
 from .emails import send_contact_email
-from .models import Certification, ContactMessage, Experience, Profile, Project
+from .models import (
+    Certification,
+    ContactMessage,
+    Experience,
+    Profile,
+    Project,
+    TrainingTopic,
+    TrainingVideo,
+)
 
 admin.site.site_header = "Portafolio"
 admin.site.site_title = "Portafolio"
@@ -82,9 +90,29 @@ class ProfileAdmin(admin.ModelAdmin):
             },
         ),
         (
+            "Aprendamos",
+            {
+                "fields": (
+                    "show_training",
+                    "youtube_url",
+                    "training_intro",
+                    "training_intro_en",
+                ),
+                "description": (
+                    "Sección de clases gratuitas en video. Solo aparece cuando "
+                    "hay al menos un video publicado en «Videos de Aprendamos»."
+                ),
+            },
+        ),
+        (
             "Contacto",
             {
-                "fields": ("contact_email", "whatsapp", "github_url", "linkedin_url"),
+                "fields": (
+                    "contact_email",
+                    "whatsapp",
+                    "github_url",
+                    "linkedin_url",
+                ),
                 "description": "Destino del formulario, WhatsApp y perfiles profesionales.",
             },
         ),
@@ -159,3 +187,54 @@ class CertificationAdmin(admin.ModelAdmin):
     list_editable = ("order",)
     search_fields = ("name", "issuer")
     fields = ("order", "name", "issuer", "year")
+
+
+@admin.register(TrainingTopic)
+class TrainingTopicAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "order")
+    list_editable = ("order",)
+    search_fields = ("name", "name_en", "description")
+    fieldsets = (
+        (
+            "Contenido",
+            {"fields": ("order", "name", "slug", "description")},
+        ),
+        ("English", {"fields": ("name_en", "description_en")}),
+    )
+
+
+@admin.register(TrainingVideo)
+class TrainingVideoAdmin(admin.ModelAdmin):
+    list_display = ("title", "topic", "duration", "order", "is_published")
+    list_editable = ("order", "is_published")
+    list_filter = ("is_published", "topic")
+    search_fields = ("title", "title_en", "summary", "summary_en")
+    readonly_fields = ("youtube_id",)
+    fieldsets = (
+        (
+            "Contenido",
+            {
+                "fields": (
+                    "title",
+                    "slug",
+                    "summary",
+                    "duration",
+                    "order",
+                    "is_published",
+                )
+            },
+        ),
+        (
+            "YouTube",
+            {
+                "fields": ("topic", "youtube_url", "youtube_id"),
+                "description": (
+                    "Sube el video a YouTube como «No listado» (no «Privado»): "
+                    "no aparecerá en tu canal ni en búsquedas, pero se verá "
+                    "incrustado en tu web. La miniatura se toma de YouTube; "
+                    "no hace falta subir imágenes."
+                ),
+            },
+        ),
+        ("English", {"fields": ("title_en", "summary_en")}),
+    )

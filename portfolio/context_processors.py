@@ -5,7 +5,7 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.translation import get_language
 
-from .models import Profile
+from .models import Profile, TrainingVideo
 
 DEFAULT_CV = "portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf"
 DEFAULT_PHOTO = "portfolio/foto.jpg"
@@ -33,6 +33,13 @@ def site_content(request):
         cv_url = static(DEFAULT_CV)
 
     photo_url = site.photo.url if site.photo else static(DEFAULT_PHOTO)
+
+    training_available = bool(
+        site.show_training
+        and TrainingVideo.objects.filter(is_published=True)
+        .exclude(youtube_id="")
+        .exists()
+    )
 
     canonical_url = ""
     og_image_url = ""
@@ -63,4 +70,6 @@ def site_content(request):
         "canonical_url": canonical_url,
         "og_image_url": og_image_url,
         "person_jsonld": person_jsonld,
+        "training_available": training_available,
+        "training_url": reverse("training"),
     }

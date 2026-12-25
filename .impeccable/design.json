@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T02:00:00Z",
+  "generatedAt": "2026-12-25T17:00:00Z",
   "title": "Design System: Javier Henao — Portafolio",
   "extensions": {
     "colorMeta": {
@@ -66,23 +66,78 @@
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display — Sofia Sans Extra Condensed 200", "purpose": "The name in the hero, at poster scale, capitals only." },
-      "headline": { "displayName": "Headline — Sofia Sans Extra Condensed 200", "purpose": "Section heads: Perfil, Proyectos, Contacto, blog head." },
-      "title": { "displayName": "Title — Sofia Sans Extra Condensed 400", "purpose": "Project titles, plate numerals, sheet values, display controls." },
-      "body": { "displayName": "Body — Barlow 400", "purpose": "Reading text, labels at 0.875rem, sentence case, untracked." },
-      "lede": { "displayName": "Lede — Barlow 300", "purpose": "Hero sentence and profile bio, 44–62ch." }
+      "display": {
+        "displayName": "Display — Sofia Sans Extra Condensed 200",
+        "purpose": "The name in the hero, at poster scale, capitals only."
+      },
+      "headline": {
+        "displayName": "Headline — Sofia Sans Extra Condensed 200",
+        "purpose": "Section heads: Perfil, Proyectos, Contacto, blog head."
+      },
+      "title": {
+        "displayName": "Title — Sofia Sans Extra Condensed 400",
+        "purpose": "Project titles, plate numerals, sheet values, display controls."
+      },
+      "body": {
+        "displayName": "Body — Barlow 400",
+        "purpose": "Reading text, labels at 0.875rem, sentence case, untracked."
+      },
+      "lede": {
+        "displayName": "Lede — Barlow 300",
+        "purpose": "Hero sentence and profile bio, 44–62ch."
+      }
     },
     "shadows": [],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every authored transition and the single success reveal." },
-      { "name": "dur-micro", "value": "120ms", "purpose": "Reserved for the smallest state changes." },
-      { "name": "dur-short", "value": "220ms", "purpose": "Hover and focus colour feedback on links, buttons and the theme toggle." },
-      { "name": "dur-long", "value": "420ms", "purpose": "The one authored form-success reveal, only under prefers-reduced-motion: no-preference." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every authored transition, the dock release and view transitions."
+      },
+      {
+        "name": "dur-micro",
+        "value": "120ms",
+        "purpose": "Reserved for the smallest state changes."
+      },
+      {
+        "name": "dur-short",
+        "value": "220ms",
+        "purpose": "Hover/focus colour feedback, topic-tab root crossfade and dialog entry fade."
+      },
+      {
+        "name": "dur-view",
+        "value": "320ms",
+        "purpose": "Shared-element title and frame travel from card to player."
+      },
+      {
+        "name": "dur-long",
+        "value": "420ms",
+        "purpose": "The one authored form-success reveal, only under prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "blur-bar",
+        "value": "14px",
+        "purpose": "Section dock backdrop blur; solid paper-2 fallback and reduced-transparency path."
+      },
+      {
+        "name": "blur-scrim",
+        "value": "10px",
+        "purpose": "Video dialog ::backdrop blur to focus the player; strong scrim under reduced transparency."
+      }
     ],
     "breakpoints": [
-      { "name": "phone", "value": "640px" },
-      { "name": "tablet", "value": "960px" },
-      { "name": "container", "value": "1440px" }
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "960px"
+      },
+      {
+        "name": "container",
+        "value": "1440px"
+      }
     ]
   },
   "components": [
@@ -133,33 +188,80 @@
       "description": "Square 48px field with muted 1px border, transparent ground, Barlow label above and inline error below.",
       "html": "<label class=\"ds-field\"><span>Correo</span><input type=\"email\" placeholder=\"tu@correo.com\" required></label>",
       "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-body, sans-serif); } .ds-field span { color: var(--color-muted, oklch(64% 0.012 65)); font-size: 0.875rem; } .ds-field input { min-height: 48px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--color-muted, oklch(64% 0.012 65)); border-radius: 0; background: transparent; color: var(--color-ink, oklch(92% 0.012 78)); font: inherit; } .ds-field input::placeholder { color: var(--color-muted, oklch(64% 0.012 65)); } .ds-field input:focus-visible { outline: 2px solid var(--color-focus, oklch(73% 0.15 58)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Dock",
+      "kind": "nav",
+      "refersTo": "section-dock",
+      "description": "Fixed bottom section navigator on the home page; 44px icon + label links, amber active baseline, transform-only magnification on fine pointers and a blurred translucent bar with solid fallback.",
+      "html": "<nav class=\"section-dock\" aria-label=\"Secciones\" data-section-dock data-magnify=\"true\"><a class=\"dock-item\" href=\"#proyectos\" aria-current=\"location\"><span class=\"dock-label\">Proyectos</span></a></nav>",
+      "css": ".section-dock { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 200; display: flex; width: max-content; margin-inline: auto; padding: 4px; border: 1px solid var(--color-rule); background: var(--color-bar, color-mix(in oklab, var(--color-paper) 90%, transparent)); backdrop-filter: blur(14px) saturate(0.9); } .dock-item { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--color-ink-2); font: 0.875rem var(--font-body); text-decoration: none; transform-origin: bottom center; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .dock-item[aria-current] { color: var(--color-ink); } .dock-item[aria-current]::after { position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; background: var(--color-accent); content: \"\"; } @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .section-dock[data-magnify=\"true\"] .dock-item { transform: scale(var(--dock-scale, 1)); } }"
+    },
+    {
+      "name": "Aprendamos Video Card",
+      "kind": "custom",
+      "refersTo": "video-card",
+      "description": "Grayscale 16:9 YouTube still with a square amber play glyph, topic/duration meta, display title and short summary; the link opens the native player dialog with a shared-element title and frame.",
+      "html": "<li class=\"video-card\"><a class=\"video-card-link\" href=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\" data-video-open=\"clase\"><figure class=\"video-frame\"><img alt=\"\" width=\"480\" height=\"360\" src=\"https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg\"><span class=\"video-play\" aria-hidden=\"true\">▶</span></figure><div class=\"video-copy\"><span class=\"video-topic\">Programación · 12:40</span><h2 class=\"video-title\">Tu primera app con Django</h2><p class=\"video-summary\">Creamos un proyecto desde cero.</p></div></a></li>",
+      "css": ".video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; list-style: none; margin: 0; padding: 0; } .video-frame { position: relative; aspect-ratio: 16 / 9; margin: 0; overflow: hidden; border: 1px solid var(--color-rule); background: var(--color-paper-3); } .video-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.18) brightness(0.97); } .video-play { position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--color-accent); color: var(--color-accent-ink); transform: translate(-50%, -50%); } .video-title { margin: 0; font-family: var(--font-display); font-size: var(--text-title); font-weight: 400; line-height: 1.08; text-transform: uppercase; overflow-wrap: anywhere; transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .video-card-link:hover .video-title { color: var(--color-accent-text); } .video-card-link:hover .video-play { background: var(--color-ink); color: var(--color-paper); }"
+    },
+    {
+      "name": "Video Dialog",
+      "kind": "custom",
+      "refersTo": "video-dialog",
+      "description": "Native modal dialog player: square framed panel over a blurred scrim, top bar with topic and Cerrar, display title, 16:9 YouTube nocookie iframe created on open and removed on close, summary and watch link.",
+      "html": "<dialog class=\"video-dialog\" aria-labelledby=\"video-dialog-title\" closedby=\"any\"><div class=\"video-dialog-top\"><span class=\"video-dialog-topic\">Programación</span><button class=\"video-dialog-close\" type=\"button\">Cerrar</button></div><div class=\"video-dialog-body\"><h2 class=\"video-dialog-title\" id=\"video-dialog-title\" tabindex=\"-1\" autofocus>Título</h2><div class=\"video-dialog-frame\"></div><p class=\"video-dialog-summary\"></p><a class=\"work-link\" href=\"#\">Ver en YouTube</a></div></dialog>",
+      "css": ".video-dialog { width: min(58rem, calc(100vw - 48px)); max-width: none; margin: auto; padding: 0; border: 1px solid var(--color-rule); border-radius: 0; background: var(--color-paper-2); color: var(--color-ink); } .video-dialog::backdrop { background-color: var(--color-scrim, oklch(12.5% 0.008 55 / 0.55)); backdrop-filter: blur(10px); overscroll-behavior: contain; } .video-dialog-body { display: grid; gap: 16px; padding: 24px; } .video-dialog-frame { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-rule); background: var(--color-paper); } .video-dialog-close { min-height: 44px; padding: 0 12px; border: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); }"
     }
   ],
   "narrative": {
     "northStar": "The Darkroom Print",
-    "overview": "The site is a print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action and the plate numbers. Light mode is the same system printed on cool proof paper, not a second theme. The work is the content: a large name in hairline condensed capitals, a collector's sheet for the profile, and the projects printed as grayscale plates under full-width hairlines. Amber is scarce. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. The page stays still like a print; motion answers an action (a submit, a hover) and never decorates the scroll.",
+    "overview": "The site is a print room with the lights off. A warm black ground sits a step lighter than a print's own black so photographs and type read as objects on it; the ink is fibre white; one amber safelight marks the action, the plate numbers and the active station. Light mode is the same system printed on cool proof paper, not a second theme. The work is the content: a large name in hairline condensed capitals, a collector's sheet for the profile, the projects printed as grayscale plates under full-width hairlines, and Aprendamos as the projection room where video stills wait in gray until the player opens. Amber is scarce. There are no cards, no rounded corners, no shadows and no glow; depth comes from lightness steps, rules and a fine grain on wells. The page stays still like a print: scroll never animates. Motion answers an action — a tab crossfades its class, a player's title and frame travel from the card into the dialog, the section dock magnifies under the pointer or focus, and a blurred scrim concentrates the eye on the video.",
     "keyCharacteristics": [
       "Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.",
-      "One amber safelight, used only on the single primary action and the plate numbers.",
+      "One amber safelight, used on the single primary action, plate numbers, the play glyph, the active dock station and the active topic tab.",
       "Zero radius, 1px hairlines, flat tonal surfaces, no shadows.",
-      "Grayscale photographs printed deep; the construction-sign plates are the signature.",
+      "Grayscale photographs and video stills printed deep; the construction-sign plates are the signature.",
       "Bilingual (ES/EN) and editable from the Django admin.",
-      "Still motion: colour transitions on hover plus one authored success reveal."
+      "Authored interaction motion: crossfade tabs, shared-element player, magnifying dock, blurred focus; all reduced-motion and no-JS friendly."
     ],
     "rules": [
-      { "name": "The Safelight Rule", "body": "The safelight lights a control or a number: one filled primary per view plus the plate numerals. Never an amber heading, band, glow, gradient or section field.", "section": "colors" },
-      { "name": "The Paper Flip Rule", "body": "Light mode swaps the dark ground for cool proof paper and darkens the ink and amber for contrast; it never introduces a second accent or a warm cream-and-terracotta palette.", "section": "colors" },
-      { "name": "The Hairline Caps Rule", "body": "Sofia Sans Extra Condensed is used only in capitals, 200 for display and section heads and 400 for item titles and controls. Labels, captions, nav links, form labels and meta stay in Barlow, sentence case, untracked, at 0.875rem or above.", "section": "typography" },
-      { "name": "The Reading Measure Rule", "body": "Prose sits at 58–62ch, the lede at 44ch; body text is never under 1rem and prose never below 1.3 line-height.", "section": "typography" }
+      {
+        "name": "The Safelight Rule",
+        "body": "The safelight lights a control or a number: one filled primary per view, the plate numerals, the play glyph and the active station mark (dock item, topic tab). Never an amber heading, band, glow, gradient or section field.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Flip Rule",
+        "body": "Light mode swaps the dark ground for cool proof paper and darkens the ink and amber for contrast; it never introduces a second accent or a warm cream-and-terracotta palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Caps Rule",
+        "body": "Sofia Sans Extra Condensed is used only in capitals, 200 for display and section heads and 400 for item titles and controls. Labels, captions, nav links, form labels and meta stay in Barlow, sentence case, untracked, at 0.875rem or above.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Measure Rule",
+        "body": "Prose sits at 58–62ch, the lede at 44ch; body text is never under 1rem and prose never below 1.3 line-height.",
+        "section": "typography"
+      },
+      {
+        "name": "The Focus Blur Rule",
+        "body": "backdrop-filter is allowed in exactly two functional places: the section dock and the video dialog ::backdrop scrim. Both pair a translucent surface with a solid fallback under @supports not, switch to an opaque surface under prefers-reduced-transparency: reduce, and never carry text on a blurred ground without checking contrast in both themes.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do keep every colour and font through the tokens in portfolio/static/tokens.css (:root dark, html[data-theme=\"light\"] light); never literal colours or fonts in components.",
-      "Do keep amber to the single filled primary plus plate numerals and hover accents (the Safelight Rule).",
+      "Do keep amber to the single filled primary, plate numerals, hover accents and active station markers (the Safelight Rule).",
       "Do separate groups with 1px hairlines and tonal wells; keep 0 radius and no shadows.",
       "Do keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.",
-      "Do keep the 65ch prose measure, 44ch lede, 16px+ labels and 17px reading body.",
-      "Do ship keyboard focus visible (instant 2px outline), a skip link, aria-current for the blog, error summary focus, role=\"status\" success focus, lang/hreflang, and image width/height attributes.",
-      "Do keep motion to colour transitions on hover and one authored success reveal; opt in with @media (prefers-reduced-motion: no-preference).",
+      "Do keep the 58-62ch prose measure, 44ch lede, 16px+ labels and 17px reading body.",
+      "Do ship keyboard focus visible (instant 2px outline), a skip link, aria-current for the current page/blog/dock station, error summary focus, role=\"status\" success focus, lang/hreflang, and image width/height attributes.",
+      "Do keep motion tied to an action: colour transitions, one authored success reveal, the dock magnification, the topic-tab crossfade and the shared-element player (title + frame via view-transition-name, cleaned up after finished). Guard spatial motion with @media (prefers-reduced-motion: no-preference) and skip startViewTransition under reduced motion; keep every view readable and usable without JS.",
+      "Do use the native <dialog> for the player (showModal(), aria-labelledby, closedby=\"any\", native focus return, no manual focus trap) and remove the iframe on close to stop playback.",
+      "Do keep the focus blur to the dock and dialog scrim, with a solid fallback and a reduced-transparency path.",
       "Do keep Spanish at / and English under /en/, with content fields _en falling back to Spanish.",
       "Do bump ASSET_VERSION whenever CSS or JS changes."
     ],
@@ -171,7 +273,9 @@
       "Don't replace errors with colour-only borders or remove focus outlines without a replacement.",
       "Don't invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.",
       "Don't turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.",
-      "Don't add a Figma-only or sketch illustration; use real captures, or the brand plate cover for work still in progress."
+      "Don't add a Figma-only or sketch illustration; use real captures, or the brand plate cover for work still in progress.",
+      "Don't put blur anywhere except the dock and the dialog scrim; don't load YouTube iframes on page load or autoplay from a deep link; don't leave a view-transition-name on elements after a transition finishes.",
+      "Don't let the player restyle itself as a rounded card or show controls outside the dialog; the video is the only colour on the page, inside its frame."
     ]
   }
 }

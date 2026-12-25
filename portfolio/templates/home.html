@@ -2,10 +2,11 @@
 {% load static i18n i18n_extras %}
 
 {% block title %}{{ site.name }} · {% trans "Portafolio" %}{% endblock %}
+{% block body_class %}has-dock{% endblock %}
 
 {% block content %}
 
-<section class="hero">
+<section class="hero" id="inicio">
   <div class="container hero-inner">
     <h1>{{ site.name }}</h1>
     <p class="hero-sentence">{{ site|localized:"hero_sentence" }}</p>
@@ -45,6 +46,7 @@
   <div class="container">
     <div class="section-head">
       <h2>{% trans "Perfil" %}</h2>
+      <p class="section-note">{% trans "Quién soy, qué hago y en qué estoy trabajando." %}</p>
     </div>
     <div class="profile-grid">
       <figure class="portrait">
@@ -104,6 +106,7 @@
   <div class="container">
     <div class="section-head">
       <h2>{% trans "Trayectoria" %}</h2>
+      <p class="section-note">{% trans "Experiencia, certificaciones, habilidades e idiomas." %}</p>
     </div>
     <div class="career-grid">
       <div class="career-main">
@@ -190,6 +193,28 @@
     </ol>
   </div>
 </section>
+
+{% if training_enabled %}
+<section class="section training-teaser" id="aprendamos">
+  <div class="container">
+    <div class="section-head">
+      <h2>{% trans "Aprendamos" %}</h2>
+      <p class="section-note">{{ site|localized:"training_intro" }}</p>
+    </div>
+    <ul class="video-grid">
+      {% for video in training_preview %}
+      {% include "partials/video_card.html" with video=video video_mode="home" %}
+      {% endfor %}
+    </ul>
+    <div class="training-more">
+      <a class="btn" href="{% url 'training' %}">{% trans "Ver todas las clases" %}</a>
+      {% if site.youtube_url %}
+      <a class="work-link" href="{{ site.youtube_url }}" target="_blank" rel="noopener">{% trans "Ver canal en YouTube" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <section class="close grained">
   <div class="container close-grid">
@@ -278,5 +303,7 @@
     </div>
   </div>
 </section>
+
+{% include "partials/dock.html" %}
 
 {% endblock content %}

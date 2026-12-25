@@ -3,6 +3,7 @@ import time
 
 from django.conf import settings
 from django.db import connection
+from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -14,7 +15,50 @@ from .emails import send_contact_email
 from .forms import ContactForm
 from blog.models import Post
 
-from .models import Certification, ContactMessage, Experience, Profile, Project
+from .models import (
+    Certification,
+    ContactMessage,
+    Experience,
+    Profile,
+    Project,
+    TrainingTopic,
+    TrainingVideo,
+)
+
+
+def published_training_videos():
+    """Videos publicados con un ID de YouTube válido, en orden de tema y video."""
+    return (
+        TrainingVideo.objects.filter(is_published=True)
+        .exclude(youtube_id="")
+        .select_related("topic")
+        .order_by("topic__order", "order", "id")
+    )
+
+
+def training_topics_with_videos():
+    """Temas en orden que tienen al menos un video publicado."""
+    published = (
+        TrainingVideo.objects.filter(is_published=True)
+        .exclude(youtube_id="")
+        .order_by("order", "id")
+    )
+    topics = TrainingTopic.objects.order_by("order", "id").prefetch_related(
+        Prefetch("videos", queryset=published, to_attr="published_videos")
+    )
+    return [topic for topic in topics if topic.published_videos]
+
+
+def training_is_available(site=None):
+    """Aprendamos se muestra solo si está activo y hay videos publicados."""
+    site = site or Profile.load()
+    if not site.show_training:
+        return False
+    return (
+        TrainingVideo.objects.filter(is_published=True)
+        .exclude(youtube_id="")
+        .exists()
+    )
 
 
 @never_cache
@@ -23,6 +67,9 @@ def home(request):
     site = Profile.load()
     form = ContactForm(request.POST or None)
     sent = request.GET.get("enviado") == "1"
+    training_videos = list(published_training_videos()) if site.show_training else []
+    training_enabled = bool(training_videos)
+    training_preview = training_videos[:3]
 
     if request.method == "POST" and form.is_valid():
         # Trampa antispam: si viene rellena, fingimos éxito sin enviar nada.
@@ -73,7 +120,23 @@ def home(request):
             "sent": sent,
             "experience": Experience.objects.all(),
             "certifications": Certification.objects.all(),
+            "training_enabled": training_enabled,
+            "training_preview": training_preview,
+            "training_total": len(training_videos),
         },
+    )
+
+
+@never_cache
+def training(request):
+    """Página de Aprendamos: clases gratuitas en video."""
+    site = Profile.load()
+    topics = training_topics_with_videos() if site.show_training else []
+    videos_count = sum(len(topic.published_videos) for topic in topics)
+    return render(
+        request,
+        "training.html",
+        {"topics": topics, "videos_count": videos_count},
     )
 
 
@@ -119,6 +182,8 @@ def _sitemap_entry(request, path, alternates):
 def sitemap(request):
     site = Profile.load()
     pairs = [("/", "/en/")]
+    if training_is_available(site):
+        pairs.append(("/aprendamos/", "/en/aprendamos/"))
     if site.show_blog:
         pairs.append(("/blog/", "/en/blog/"))
         for post in Post.objects.order_by("-date").only("pk"):

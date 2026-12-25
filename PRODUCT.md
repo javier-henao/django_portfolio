@@ -9,16 +9,19 @@ web
 ## Users
 
 Recruiters, potential clients and collaborators in software development and
-cybersecurity, and readers of the blog. They arrive from a CV, LinkedIn or
-GitHub, often on a phone, in Spanish or English, in light or dark conditions.
+cybersecurity, readers of the blog, and people looking for free video classes
+on programming, data, AI, cybersecurity and robotics. They arrive from a CV,
+LinkedIn, GitHub or YouTube, often on a phone, in Spanish or English, in light
+or dark conditions.
 
 ## Product Purpose
 
-Personal portfolio and blog of Javier Henao. It presents who he is (portrait,
-bio, profile sheet), the projects he has built and is building, his writing,
-and gives visitors the CV as a PDF and a direct way to get in touch. Success is
-a visitor understanding the work in the first minute and downloading the CV or
-sending a message.
+Personal portfolio, blog and free class catalog of Javier Henao. It presents
+who he is (portrait, bio, profile sheet), the projects he has built and is
+building, his writing, his classes in Aprendamos (embedded YouTube videos kept
+unlisted on YouTube), and gives visitors the CV as a PDF and a direct way to
+get in touch. Success is a visitor understanding the work in the first minute
+and downloading the CV, watching a class or sending a message.
 
 ## Positioning
 
@@ -30,9 +33,16 @@ to Javier; no metrics, testimonials or client logos are invented.
 
 ## Operating Context
 
-- Public routes: `/` and `/blog/` in Spanish; `/en/` and `/en/blog/` in English.
+- Public routes: `/`, `/aprendamos/` and `/blog/` in Spanish; `/en/`,
+  `/en/aprendamos/` and `/en/blog/` in English.
 - Content edited at `/admin/`: site content (singleton), projects, posts,
+  Aprendamos topics (`Temas de Aprendamos`) and videos (`Videos de Aprendamos`),
   contact messages, and the CV PDF (English CV optional).
+- Aprendamos is a section on the home page and a catalog page. Videos live on
+  YouTube as **unlisted** (`No listado`, not private) and are pasted by URL;
+  thumbnails come from YouTube, no image upload is needed. The section, its
+  dock station, nav links and sitemap entry appear only when `show_training` is
+  on and at least one video is published.
 - Contact form posts to the home, stores a `ContactMessage`, and sends to
   `contacto@javierhenao.com` through Resend (HTTPS API). A WhatsApp link
   (`wa.me/573104293734`) is shown next to the form.
@@ -50,7 +60,14 @@ to Javier; no metrics, testimonials or client logos are invented.
   replace the established visual world without an explicit request; no
   fabricated proof; the admin stays in Spanish.
 - Accessibility target: WCAG 2.2 AA (keyboard, focus visible, skip link, error
-  summary, sufficient contrast, reduced motion, language attributes).
+  summary, sufficient contrast, reduced motion, reduced transparency, language
+  attributes). The video player is a native modal `<dialog>`; filter tabs are
+  buttons with `aria-pressed`; all classes remain visible and linked to YouTube
+  without JavaScript.
+- Home navigation: a fixed section dock (`Inicio · Perfil · Trayectoria ·
+  Proyectos · Aprendamos · Contacto`) with scroll spy, smooth anchors, and
+  pointer/focus magnification on fine pointers; on phones it becomes an icon
+  bar with the active station's label above it.
 - Project plates: real capture of this portfolio, real CASIN capture, and a
   designed brand cover for Proyecto Web App (still in progress); replace the
   cover with a real capture when available.
@@ -67,5 +84,7 @@ to Javier; no metrics, testimonials or client logos are invented.
   safelight, grayscale photographs, zero radius, hairline rules, Sofia Sans
   Extra Condensed capitals over Barlow.
 - Voice: direct, lab-note and collector's-sheet exact; no marketing adjectives.
-- Motion: still as a print; motion answers a visitor action, never decorates
-  the scroll.
+- Motion: the page stays still while scrolling like a print; motion answers a
+  visitor action only — dock magnification, topic-tab crossfade, shared-element
+  title and frame from card to player, and a blurred scrim that focuses the
+  video. Every spatial motion has a reduced-motion path.

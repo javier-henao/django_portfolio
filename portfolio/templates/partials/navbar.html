@@ -24,6 +24,9 @@
       {% if site.show_blog %}
       <a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a>
       {% endif %}
+      {% if training_available %}
+      <a href="{% url 'training' %}"{% if request.resolver_match.url_name == "training" %} aria-current="page"{% endif %}>{% trans "Aprendamos" %}</a>
+      {% endif %}
       <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
       <a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
     </nav>

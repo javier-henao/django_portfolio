@@ -24,6 +24,9 @@ colors:
   amberInkLight: "oklch(12% 0.006 240)"
   errorDark: "oklch(72% 0.15 27)"
   errorLight: "oklch(50% 0.19 27)"
+  barGlass: "color-mix(in oklab, var(--color-paper) 90%, transparent)"
+  scrimDark: "oklch(12.5% 0.008 55 / 0.55)"
+  scrimLight: "oklch(15% 0.006 240 / 0.45)"
 typography:
   display:
     fontFamily: "Sofia Sans Extra Condensed, ui-sans-serif, sans-serif"
@@ -108,19 +111,23 @@ numbers. Light mode is the same system printed on cool proof paper, not a second
 theme.
 
 The work is the content: a large name in hairline condensed capitals, a
-collector's sheet for the profile, and the projects printed as grayscale
-plates under full-width hairlines. Amber is scarce. There are no cards, no
-rounded corners, no shadows and no glow; depth comes from lightness steps,
-rules and a fine grain on wells. The page stays still like a print; motion
-answers an action (a submit, a hover) and never decorates the scroll.
+collector's sheet for the profile, the projects printed as grayscale
+plates under full-width hairlines, and Aprendamos as the projection room
+where video stills wait in gray until the player opens. Amber is scarce.
+There are no cards, no rounded corners, no shadows and no glow; depth comes
+from lightness steps, rules and a fine grain on wells. The page stays still
+like a print: scroll never animates. Motion answers an action — a tab
+crossfades its class, a player's title and frame travel from the card into
+the dialog, the section dock magnifies under the pointer or focus, and a
+blurred scrim concentrates the eye on the video.
 
 **Key Characteristics:**
 - Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.
-- One amber safelight, used only on the single primary action and the plate numbers.
+- One amber safelight, used on the single primary action, plate numbers, the play glyph, the active dock station and the active topic tab.
 - Zero radius, 1px hairlines, flat tonal surfaces, no shadows.
-- Grayscale photographs printed deep; the construction-sign plates are the signature.
+- Grayscale photographs and video stills printed deep; the construction-sign plates are the signature.
 - Bilingual (ES/EN) and editable from the Django admin.
-- Still motion: colour transitions on hover plus one authored success reveal.
+- Authored interaction motion: crossfade tabs, shared-element player, magnifying dock, blurred focus; all reduced-motion and no-JS friendly.
 
 ## Colors
 
@@ -128,7 +135,7 @@ A single amber signal on a near-neutral print palette; all colour roles have a
 dark and a light value in `portfolio/static/tokens.css`.
 
 ### Primary
-- **Safelight Amber** (`oklch(73% 0.15 58)` dark / `oklch(60% 0.15 58)` light): the single filled primary action, the plate numbers (via the readable text token `oklch(46% 0.13 58)` in light mode) and hover accents.
+- **Safelight Amber** (`oklch(73% 0.15 58)` dark / `oklch(60% 0.15 58)` light): the single filled primary action, the plate numbers (via the readable text token `oklch(46% 0.13 58)` in light mode), hover accents, the play glyph, the active dock station and the active topic tab.
 - **Amber Deep** (`oklch(50% 0.11 52)` dark / `oklch(45% 0.12 55)` light): the quieter amber fill; never a head colour.
 
 ### Neutral
@@ -138,8 +145,9 @@ dark and a light value in `portfolio/static/tokens.css`.
 - **Error** (`oklch(72% 0.15 27)` dark / `oklch(50% 0.19 27)` light): field and summary errors only.
 
 **The Safelight Rule.** The safelight lights a control or a number: one filled
-primary per view plus the plate numerals. Never an amber heading, band, glow,
-gradient or section field.
+primary per view, the plate numerals, the play glyph and the active station
+mark (dock item, topic tab). Never an amber heading, band, glow, gradient or
+section field.
 
 **The Paper Flip Rule.** Light mode swaps the dark ground for cool proof paper
 and darkens the ink and amber for contrast; it never introduces a second accent
@@ -178,9 +186,10 @@ text is never under `1rem` and prose never below 1.3 line-height.
 
 - **Container:** `1440px` max, centred, gutters `64px` / `24px` (`≤60rem`) / `16px` (`≤40rem`); 12-column grid `repeat(12, minmax(0, 1fr))` with `32px` column gap (`16px` on phones).
 - **Vertical rhythm:** section gaps `176px` / `144px` / `120px` on the dark ground; the hero is a full-height Corridor (`calc(100dvh - 77px)`) with the name at poster scale, one sentence, two actions, and a **contact-sheet strip** inside the first screen: a 200px square grayscale portrait with the role caption beside the three-project index (hairline rows, amber numerals, 17px titles). At `≤40rem` the strip stacks a 160px portrait above the index; the close band is a grained well.
-- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Trayectoria → Proyectos → CV close → Contacto; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
-- **Nav:** one line, `76px` high, wordmark left; right side: theme toggle, language link, Blog, Contacto, CV. At `≤40rem` the nav wraps and the CV button is hidden from the bar (it remains in the hero and the close band).
-- **Footer:** three columns — wordmark + role, real links (Inicio, Contacto, Blog, CV), copyright.
+- **Page map:** `/` = Hero (name, sentence, actions + portrait/project strip) → Perfil → Trayectoria → Proyectos → Aprendamos (only when there are published videos) → CV close → Contacto; `/aprendamos/` and `/en/aprendamos/` = training head, topic tabs, video grid and native dialog player; `/blog/` = featured entry + rows; `/blog/<id>` = title/date/plate hero + 58ch prose; `/en/...` mirrors the same routes.
+- **Nav:** one line, `76px` high, wordmark left; right side: theme toggle, language link, Blog (when enabled), Aprendamos (when available), Contacto, CV. At `≤40rem` the nav wraps and the CV button is hidden from the bar (it remains in the hero and the close band).
+- **Section dock (home only):** a fixed bar at the bottom center of the viewport with the six section stations (`Inicio · Perfil · Trayectoria · Proyectos · Aprendamos · Contacto`), 44px targets, icon + Barlow label. The active station is tracked while scrolling with `aria-current="location"` and marked by an amber baseline. On `≤60rem` the bar spans the viewport width with icons only; the active station's label floats above it as a small framed tag. The footer reserves bottom space (`has-dock`) so the bar never hides its links.
+- **Footer:** three columns — wordmark + role, real links (Inicio, Aprendamos, Contacto, Blog, CV, GitHub, LinkedIn), copyright.
 - **Spacing tokens:** `2, 4, 8, 12, 16, 24, 40, 64, 96, 144px` (`--space-3xs` … `--space-4xl`).
 
 ## Elevation & Depth
@@ -189,6 +198,13 @@ No shadows. Depth is tonal: ground (`paper`), well (`paper-2`) and surface
 (`paper-3`), separated by 1px `--color-rule` hairlines. The close band carries a
 fine grain (`--grain: 0.07` dark, `0.05` inverted in light mode) and no other
 surface is textured. Elevation is never faked with blur, glow or a drop shadow.
+
+**The Focus Blur Rule.** `backdrop-filter` is allowed in exactly two functional
+places: the section dock (so the page passing beneath stays legible) and the
+video dialog's `::backdrop` scrim (so the eye goes to the player). Both pair a
+translucent surface with a solid fallback under `@supports not`, switch to an
+opaque surface under `prefers-reduced-transparency: reduce`, and never carry
+text on a blurred ground without checking contrast in both themes.
 
 ## Shapes
 
@@ -211,6 +227,12 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **States:** current page (Blog inside the blog) gets `aria-current="page"` plus an underline, never colour alone; hover moves ink to full brightness.
 - **Theme toggle:** `44 × 44px` square with a 20px sun/moon SVG (decorative, `aria-hidden`); `aria-label` is set from data attributes in the page language; the choice is stored in `localStorage`, defaults to the system preference, and the inline head script prevents a flash of the wrong theme.
 - **Language link:** one text link showing the other language (`English` / `Español`) with `hreflang` and `lang`; keeps the current path.
+
+### Section dock
+- **Shape:** fixed bottom-center bar (`z-sticky`), 1px rule, square corners, `--color-bar` translucent paper with `backdrop-filter: blur(14px) saturate(0.9)`; solid `--color-paper-2` fallback without support or with `prefers-reduced-transparency`. Items are 44px-min icon + Barlow label links; the active station carries `aria-current="location"`, ink colour and a 2px amber baseline.
+- **Magnification:** pointer-fine devices with motion allowed get a macOS-style scale on `transform` only (`--dock-scale`, focus or nearest pointer wins, neighbours 1.06, hovered 1.15, `transform-origin: bottom center`); tracking transitions at 60ms, release at 220ms ease-out. Keyboard focus drives the same function; touch and reduced-motion users keep colour and underline only.
+- **Scroll spy:** a rAF-throttled scroll listener marks the section crossing 35% of the viewport; `Inicio` scrolls to the top, other stations scroll to their section with `scroll-margin-top`. Without JS the bar remains as plain anchor links.
+- **Mobile (`≤60rem`):** full-width bar inset by the gutter and `env(safe-area-inset-bottom)`, icons evenly distributed; the active label becomes a small framed tag above its station so the bar never shifts width.
 
 ### Hero contact strip
 - **Shape:** two-up row under the hero actions, centred; left: 200px square grayscale portrait (`figure` with role caption in Barlow `0.875rem` muted); right: an ordered list of up to three projects, 22rem wide, 1px rules top and bottom of each row, amber tabular numerals (`01`), display 400 capitals at `1.0625rem`, 44px minimum row height.
@@ -235,6 +257,13 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Success:** a `role="status"` panel replaces the form, receives focus, and reveals once with a 420ms translate/fade only when `prefers-reduced-motion: no-preference`; otherwise it is static and visible.
 - **Submit:** the button is disabled after a valid submit and swaps its label to `Enviando…` / `Sending…` to prevent double-posts; the server also throttles one message per 60s per session and keeps a honeypot field.
 
+### Aprendamos
+- **Home teaser:** between Proyectos and the CV close, only when `show_training` is on and at least one video is published. `Aprendamos` headline, editable intro note beside it (it states that the classes are free), up to three video cards and the button `Ver todas las clases`.
+- **Video cards:** 3 columns (`2` at `≤60rem`, `1` at `≤40rem`); 16:9 grayscale YouTube still with a 48px square amber play glyph; topic + optional duration in muted Barlow `0.875rem`; title in display 400 capitals (`--text-title`, `h3` on the home teaser, `h2` on the catalog page); optional summary at 46ch. Hover turns the title amber-text and the glyph ink; no zoom, no lift.
+- **Catalog page (`/aprendamos/`, `/en/aprendamos/`):** H1 `Aprendamos` (`Let's learn`), free-class lede, class count and optional channel link; no eyebrow label before the heading. Topic filter buttons (`aria-pressed`, `role="group"`) above a single grid; a topic-lede line appears only when a topic is active. Without JS the filter bar stays hidden and every card remains visible, linking directly to YouTube.
+- **Player:** a native modal `<dialog>` (`aria-labelledby`, `closedby="any"`, no ARIA role overrides, no manual focus trap). Cards open it via JS, deep-linkable with `?v=<slug>`; the YouTube iframe is created only while open, uses `youtube-nocookie.com`, and is removed on close to stop playback. `Cerrar`, topic, title, summary and `Ver en YouTube` are inside. Esc, backdrop click and the close button all dismiss; focus lands on the dialog title and returns to the card.
+- **Admin:** `Temas de Aprendamos` (order, name/description ES+EN, auto slug) and `Videos de Aprendamos` (title, slug, summary ES+EN, topic, YouTube URL parsed to an 11-character ID for watch, youtu.be, shorts, embed and live links, duration, order, published). Thumbnails come from YouTube (`i.ytimg.com`, with a framed play fallback if they fail); no image uploads, so nothing depends on ephemeral media storage. Videos must be published on YouTube as **unlisted** (`No listado`), never private.
+
 ### Skip link
 - Visually hidden above the viewport, fixed top-left, amber fill with dark ink; appears instantly on focus and targets `<main id="contenido" tabindex="-1">`.
 
@@ -245,12 +274,14 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 
 ### Do:
 - **Do** keep every colour and font through the tokens in `portfolio/static/tokens.css` (`:root` dark, `html[data-theme="light"]` light); never literal colours or fonts in components.
-- **Do** keep amber to the single filled primary plus plate numerals and hover accents (the Safelight Rule).
+- **Do** keep amber to the single filled primary, plate numerals, hover accents and active station markers (the Safelight Rule).
 - **Do** separate groups with 1px hairlines and tonal wells; keep `0` radius and no shadows.
 - **Do** keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.
 - **Do** keep the 58–62ch prose measure, 44ch lede, `16px+` labels and `17px` reading body.
-- **Do** ship keyboard focus visible (instant `2px` outline), a skip link, `aria-current` for the blog, error summary focus, `role="status"` success focus, `lang`/`hreflang`, and image width/height attributes.
-- **Do** keep motion to colour transitions on hover and one authored success reveal; opt in with `@media (prefers-reduced-motion: no-preference)`.
+- **Do** ship keyboard focus visible (instant `2px` outline), a skip link, `aria-current` for the current page/blog/dock station, error summary focus, `role="status"` success focus, `lang`/`hreflang`, and image width/height attributes.
+- **Do** keep motion tied to an action: colour transitions, one authored success reveal, the dock magnification, the topic-tab crossfade and the shared-element player (title + frame via `view-transition-name`, cleaned up after `finished`). Guard spatial motion with `@media (prefers-reduced-motion: no-preference)` and skip `startViewTransition` under reduced motion; keep every view readable and usable without JS.
+- **Do** use the native `<dialog>` for the player (`showModal()`, `aria-labelledby`, `closedby="any"`, native focus return, no manual focus trap) and remove the iframe on close to stop playback.
+- **Do** keep the focus blur to the dock and dialog scrim, with a solid fallback and a reduced-transparency path.
 - **Do** keep Spanish at `/` and English under `/en/`, with content fields `_en` falling back to Spanish.
 - **Do** bump `ASSET_VERSION` whenever CSS or JS changes.
 
@@ -259,6 +290,8 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Don't** use amber for headings or large fields; don't introduce a second accent or a green WhatsApp button.
 - **Don't** use the condensed display face for small labels, captions, nav links or form labels; never tracked-out uppercase labels.
 - **Don't** animate layout properties, scroll-reveal every section, add parallax, bouncing hovers or image zoom; never apply a global `animation-duration: 0.01ms` reduced-motion hack.
+- **Don't** put blur anywhere except the dock and the dialog scrim; don't load YouTube iframes on page load or autoplay from a deep link; don't leave a `view-transition-name` on elements after a transition finishes.
+- **Don't** let the player restyle itself as a rounded card or show controls outside the dialog; the video is the only colour on the page, inside its frame.
 - **Don't** replace errors with colour-only borders or remove focus outlines without a replacement.
 - **Don't** invent numbers, testimonials, logos or client names; don't rewrite Javier's bio or project facts without approval.
 - **Don't** turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.

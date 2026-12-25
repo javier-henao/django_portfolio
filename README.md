@@ -74,12 +74,43 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
   Deja vacía una fila de la ficha para ocultarla.
 - **Proyectos**: título, descripción, imagen y enlace (con título y descripción en inglés).
 - **Experiencias** y **Certificaciones**: la sección Trayectoria de la home; se editan como listas.
+- **Temas de Aprendamos** y **Videos de Aprendamos**: la sección Aprendamos (clases gratuitas en video). Ver más abajo.
 - **Blog**: entradas con fecha, imagen y contenido (con título y descripción en inglés). El enlace Blog del nav está oculto por defecto (`Contenido del sitio → Mostrar Blog en la navegación`); actívalo cuando haya entradas reales.
 - **Mensajes de contacto**: copia de cada mensaje recibido, estado del envío y acción para reenviar.
-- **Contenido del sitio**: incluye habilidades, idiomas y perfiles GitHub/LinkedIn, que alimentan Trayectoria, Contacto y el JSON-LD `Person`.
+- **Contenido del sitio**: incluye habilidades, idiomas, perfiles GitHub/LinkedIn y la configuración de Aprendamos (interruptor, introducción ES/EN y canal de YouTube), que alimentan Trayectoria, Contacto, Aprendamos y el JSON-LD `Person`.
 
 Los botones «Descargar CV» usan el PDF subido; si no hay ninguno, sirven el
 del repositorio (`portfolio/static/portfolio/Javier_Henao_Software_Cybersecurity_CV.pdf`).
+
+### Aprendamos (clases en video)
+
+Sección y página propia (`/aprendamos/`, `/en/aprendamos/`) para publicar
+clases gratuitas con videos de YouTube.
+
+1. En YouTube, sube cada video como **«No listado»** (no «Privado»): no aparece
+   en tu canal ni en búsquedas, pero se reproduce incrustado en tu web. Deja
+   permitida la opción de insertar el video.
+2. En `/admin/` crea el **Tema de Aprendamos** (nombre y descripción ES/EN;
+   el slug se genera solo) o usa los temas iniciales de la migración
+   (`Programación`, `Datos e IA`, `Ciberseguridad y cloud`, `Robótica
+   educativa`, `Docencia y aprendizaje`).
+3. Crea el **Video de Aprendamos**: título y resumen ES/EN, tema, enlace de
+   YouTube (watch, youtu.be, shorts, embed o live; el ID se extrae y valida
+   solo), duración opcional, orden y «publicado».
+4. La miniatura se toma de YouTube (`i.ytimg.com`); no se suben imágenes, así
+   los videos no dependen del disco efímero de Railway. Si la miniatura no
+   carga, queda el marco con el botón de play.
+5. La sección, el enlace del nav/dock/footer, la página y su entrada en
+   `sitemap.xml` aparecen en cuanto hay **al menos un video publicado** y el
+   interruptor `Mostrar Aprendamos` está activo (`Contenido del sitio`). El
+   bloque del home muestra los tres primeros videos; el catálogo muestra todos
+   con filtros por tema.
+
+El reproductor es un `<dialog>` nativo: el iframe de YouTube (`youtube-nocookie.com`)
+solo se crea al abrir y se elimina al cerrar (corta el audio), se abre con
+`?v=<slug>` para enlazar un video concreto y respeta Esc, clic fuera y foco.
+Sin JavaScript, las tarjetas de la página enlazan directo a YouTube y todos los
+videos quedan visibles.
 
 ### Contacto
 
@@ -111,8 +142,9 @@ los correos se imprimen en la consola.
 
 ### Idiomas (ES / EN)
 
-- Español en `/` y `/blog/`; inglés en `/en/` y `/en/blog/`. El cambio de
-  idioma está en el nav y conserva la página actual.
+- Español en `/`, `/aprendamos/` y `/blog/`; inglés en `/en/`,
+  `/en/aprendamos/` y `/en/blog/`. El cambio de idioma está en el nav y conserva
+  la página actual.
 - Textos de la interfaz en `locale/en/LC_MESSAGES/django.po` (y `.mo`
   compilado, que es el que se commitea). Tras cambiarlos:
 
@@ -123,9 +155,9 @@ los correos se imprimen en la consola.
   ```
 
 - El contenido dinámico tiene campos `_en` en **Contenido del sitio**,
-  **Proyectos** y **Blog**. Si un campo en inglés está vacío, se muestra el
-  texto en español. Los proyectos y el post inicial ya traen traducción; los
-  nuevos se traducen desde el admin.
+  **Proyectos**, **Temas/Videos de Aprendamos** y **Blog**. Si un campo en
+  inglés está vacío, se muestra el texto en español. Los proyectos y el post
+  inicial ya traen traducción; los nuevos se traducen desde el admin.
 - El CV en inglés es opcional (`CV en inglés` en el admin); si está vacío se
   sirve el PDF en español.
 - `hreflang` y `<html lang>` se generan en `layout.html`.
@@ -150,6 +182,8 @@ caché del navegador.
 - El mundo visual es **Darkroom** (sello de Hallmark en `main.css`): negro de
   imprenta, ámbar de cuarto oscuro, placas en gris y papel claro. No añadir
   sombras, radios, degradados ni un segundo acento sin actualizar `DESIGN.md`.
+  El blur solo se usa en el dock y en el scrim del reproductor (ver la
+  «Focus Blur Rule» en `DESIGN.md`).
 - Fuentes autoalojadas en `portfolio/static/fonts/` (`fonts.css`, subsets latin y
   latin-ext, `font-display: swap`, preload del display 200 y Barlow 400); sin
   peticiones a Google Fonts.
@@ -161,10 +195,14 @@ caché del navegador.
   resumen de errores con foco al enviar, panel de éxito enfocado, objetivos
   táctiles de 44 px en el nav, `prefers-contrast`/`forced-colors`, y
   `prefers-reduced-motion` por componente (sin reglas globales de `0.01ms`).
-- Movimiento: solo transiciones de color en hover y una revelación de éxito de
-  420 ms bajo `prefers-reduced-motion: no-preference`.
-- Verificación: `python manage.py test` (incluye `tests_a11y.py`), el
-  `sloplint` de Hallmark, `axe-core` en navegador y el
+- Movimiento (Darkroom 2.0): dock de secciones con magnificación y scroll spy
+  en el home (`site.js`), pestañas de tema con crossfade (View Transitions),
+  título y marco que viajan de la tarjeta al reproductor (elemento compartido) y
+  scrim con blur de foco. Todo el movimiento espacial está bajo
+  `prefers-reduced-motion: no-preference` y se desactiva por JS; el blur del
+  dock y del scrim tiene respaldo sólido y `prefers-reduced-transparency`.
+- Verificación: `python manage.py test` (incluye `tests_a11y.py` y
+  `tests_training.py`), el `sloplint` de Hallmark, `axe-core` en navegador y el
   `audit_html.py` de la skill de accesibilidad.
 
 ### Diagnóstico

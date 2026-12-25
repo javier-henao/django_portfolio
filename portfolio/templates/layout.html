@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="{% static 'base.css' %}?v={{ asset_version }}">
     <link rel="stylesheet" href="{% static 'main.css' %}?v={{ asset_version }}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
     <a class="skip-link" href="#contenido">{% trans "Saltar al contenido" %}</a>
 
@@ -64,6 +64,9 @@
             </div>
             <nav class="footer-links" aria-label="{% trans 'Pie de página' %}">
                 <a href="{% url 'home' %}">{% trans "Inicio" %}</a>
+                {% if training_available %}
+                <a href="{% url 'training' %}">{% trans "Aprendamos" %}</a>
+                {% endif %}
                 <a href="{% url 'home' %}#contacto">{% trans "Contacto" %}</a>
                 {% if site.show_blog %}
                 <a href="{% url 'blog:posts' %}">Blog</a>
@@ -123,6 +126,7 @@
             });
         })();
     </script>
+    <script src="{% static 'site.js' %}?v={{ asset_version }}" defer></script>
 
 </body>
 </html>

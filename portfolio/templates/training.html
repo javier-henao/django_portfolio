@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+{% load i18n i18n_extras %}
+
+{% block title %}{% blocktrans with name=site.name %}Aprendamos · Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
+{% block description %}{{ site|localized:"training_intro"|truncatechars:155 }}{% endblock %}
+{% block og_title %}{% blocktrans with name=site.name %}Aprendamos · Clases gratuitas de {{ name }}{% endblocktrans %}{% endblock %}
+{% block og_description %}{{ site|localized:"training_intro"|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+{% trans "Mostrando {n} de {total}" as status_all %}
+{% trans "Mostrando {n} de {total} · {topic}" as status_topic %}
+
+<section class="training-index container">
+  <header class="training-head">
+    <h1>{% trans "Aprendamos" %}</h1>
+    <p class="training-lede">{{ site|localized:"training_intro" }}</p>
+    <div class="training-meta">
+      {% if videos_count %}
+      <span class="training-count">{% blocktrans count counter=videos_count %}{{ counter }} clase{% plural %}{{ counter }} clases{% endblocktrans %}</span>
+      {% endif %}
+      {% if site.youtube_url %}
+      <a class="work-link" href="{{ site.youtube_url }}" target="_blank" rel="noopener">{% trans "Ver canal en YouTube" %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if topics %}
+  <div class="topic-tabs-wrap" data-topic-tabs-wrap>
+    <div class="topic-tabs" role="group" aria-label="{% trans 'Filtrar por tema' %}" data-topic-tabs
+      data-status-all="{{ status_all }}" data-status-topic="{{ status_topic }}">
+      <button type="button" class="topic-tab" data-topic-filter="all" data-topic-name="{% trans 'Todos' %}" data-topic-description="{{ site|localized:'training_intro' }}" aria-pressed="true">{% trans "Todos" %} <span class="topic-count" aria-hidden="true">{{ videos_count }}</span></button>
+      {% for topic in topics %}
+      <button type="button" class="topic-tab" data-topic-filter="{{ topic.slug }}" data-topic-name="{{ topic|localized:'name' }}" data-topic-description="{{ topic|localized:'description' }}" aria-pressed="false">{{ topic|localized:"name" }} <span class="topic-count" aria-hidden="true">{{ topic.published_videos|length }}</span></button>
+      {% endfor %}
+    </div>
+    <p class="topic-lede" data-topic-lede></p>
+    <p class="visually-hidden" role="status" data-topic-status></p>
+  </div>
+
+  <ul class="video-grid video-grid--catalog" data-video-grid>
+    {% for topic in topics %}
+      {% for video in topic.published_videos %}
+      {% include "partials/video_card.html" with video=video video_mode="page" video_heading="2" %}
+      {% endfor %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="training-empty">{% trans "Todavía no hay clases publicadas. Vuelve pronto." %}</p>
+  {% endif %}
+</section>
+
+{% if topics %}
+{% include "partials/video_dialog.html" %}
+{% endif %}
+{% endblock content %}

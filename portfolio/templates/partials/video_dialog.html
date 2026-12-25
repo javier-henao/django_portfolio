@@ -1,0 +1,13 @@
+{% load i18n %}
+<dialog class="video-dialog" id="video-dialog" aria-labelledby="video-dialog-title" closedby="any">
+  <div class="video-dialog-top">
+    <span class="video-dialog-topic" data-video-dialog-topic></span>
+    <button type="button" class="video-dialog-close" data-video-dialog-close>{% trans "Cerrar" %}</button>
+  </div>
+  <div class="video-dialog-body">
+    <h2 class="video-dialog-title" id="video-dialog-title" data-video-dialog-title tabindex="-1" autofocus></h2>
+    <div class="video-dialog-frame" data-video-dialog-frame></div>
+    <p class="video-dialog-summary" data-video-dialog-summary></p>
+    <a class="work-link video-dialog-watch" data-video-dialog-watch href="#" target="_blank" rel="noopener">{% trans "Ver en YouTube" %}</a>
+  </div>
+</dialog>
