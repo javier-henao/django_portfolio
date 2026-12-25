@@ -68,6 +68,129 @@
     });
   }
 
+  /* Botón de tema: compresión breve al pulsar (Toggle Squash). */
+  function initToggleSquash() {
+    var buttons = document.querySelectorAll("[data-theme-toggle]");
+    if (!buttons.length) return;
+
+    Array.prototype.forEach.call(buttons, function (button) {
+      var timer = 0;
+      button.addEventListener("click", function () {
+        if (!motionAllowed()) return;
+        window.clearTimeout(timer);
+        button.classList.remove("is-squashing");
+        void button.offsetWidth;
+        button.classList.add("is-squashing");
+        timer = window.setTimeout(function () {
+          button.classList.remove("is-squashing");
+        }, 260);
+      });
+    });
+  }
+
+  /* Botones CTA: atracción magnética muy leve, solo con puntero fino. */
+  function initMagneticButtons() {
+    var buttons = Array.prototype.slice.call(
+      document.querySelectorAll("[data-magnetic]")
+    );
+    if (!buttons.length) return;
+
+    var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var maxX = 5;
+    var maxY = 3;
+    var items = buttons.map(function (button) {
+      return { button: button, rect: null, frame: 0, x: 0, y: 0 };
+    });
+
+    function reset(item) {
+      if (item.frame) {
+        window.cancelAnimationFrame(item.frame);
+        item.frame = 0;
+      }
+      item.rect = null;
+      item.x = 0;
+      item.y = 0;
+      item.button.style.removeProperty("--magnetic-x");
+      item.button.style.removeProperty("--magnetic-y");
+    }
+
+    function resetAll() {
+      items.forEach(reset);
+    }
+
+    items.forEach(function (item) {
+      var button = item.button;
+
+      function apply() {
+        item.frame = 0;
+        button.style.setProperty("--magnetic-x", item.x.toFixed(2) + "px");
+        button.style.setProperty("--magnetic-y", item.y.toFixed(2) + "px");
+      }
+
+      button.addEventListener("pointerenter", function (event) {
+        if (
+          event.pointerType !== "mouse" ||
+          !motionAllowed() ||
+          !finePointer.matches
+        ) {
+          return;
+        }
+        item.rect = button.getBoundingClientRect();
+      });
+      button.addEventListener("pointermove", function (event) {
+        if (
+          event.pointerType !== "mouse" ||
+          !motionAllowed() ||
+          !finePointer.matches
+        ) {
+          return;
+        }
+        if (!item.rect) item.rect = button.getBoundingClientRect();
+        var rect = item.rect;
+        var relX =
+          (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        var relY =
+          (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        item.x = Math.max(-1, Math.min(1, relX)) * maxX;
+        item.y = Math.max(-1, Math.min(1, relY)) * maxY;
+        if (!item.frame) item.frame = window.requestAnimationFrame(apply);
+      });
+      button.addEventListener("pointerleave", function () {
+        reset(item);
+      });
+      button.addEventListener("pointercancel", function () {
+        reset(item);
+      });
+      button.addEventListener("blur", function () {
+        reset(item);
+      });
+    });
+
+    finePointer.addEventListener("change", resetAll);
+    motionQuery.addEventListener("change", function () {
+      if (!motionAllowed()) resetAll();
+    });
+  }
+
+  /* Imágenes lazy: fondo tonal y aparición suave al terminar la carga. */
+  function initImageHandoff() {
+    var images = document.querySelectorAll("img[data-image-handoff]");
+    Array.prototype.forEach.call(images, function (image) {
+      if (image.complete) {
+        image.classList.add("is-loaded");
+        return;
+      }
+      image.classList.add("is-loading");
+      var finish = function () {
+        image.classList.remove("is-loading");
+        image.classList.add("is-loaded");
+      };
+      image.addEventListener("load", finish, { once: true });
+      image.addEventListener("error", finish, { once: true });
+      if (image.complete) finish();
+    });
+  }
+
   /* Dock de páginas: magnificación bajo puntero o foco. */
   function initDock() {
     var dock = document.querySelector("[data-section-dock]");
@@ -197,7 +320,29 @@
     );
     var lede = wrap ? wrap.querySelector("[data-topic-lede]") : null;
     var status = wrap ? wrap.querySelector("[data-topic-status]") : null;
+    var indicator = tabs.querySelector(".topic-tab-indicator");
     var total = cards.length;
+
+    function moveIndicator(animate) {
+      if (!indicator) return;
+      var selected =
+        buttons.find(function (button) {
+          return button.getAttribute("aria-pressed") === "true";
+        }) || buttons[0];
+      if (!selected || !tabs.offsetParent) return;
+      if (!animate) indicator.classList.add("is-instant");
+      indicator.style.setProperty("--tab-x", selected.offsetLeft + "px");
+      indicator.style.setProperty(
+        "--tab-y",
+        selected.offsetTop + selected.offsetHeight - 1 + "px"
+      );
+      indicator.style.setProperty("--tab-w", selected.offsetWidth + "px");
+      indicator.classList.add("is-positioned");
+      if (!animate) {
+        void indicator.offsetWidth;
+        indicator.classList.remove("is-instant");
+      }
+    }
 
     function apply(filter, announce) {
       var selected =
@@ -236,6 +381,7 @@
             .replace("{topic}", selected.getAttribute("data-topic-name") || "");
         }
       }
+      moveIndicator(announce);
     }
 
     function setFilter(filter, announce) {
@@ -270,6 +416,22 @@
       })
     ) {
       apply(initial, false);
+    }
+
+    moveIndicator(false);
+
+    var resizeFrame = 0;
+    window.addEventListener("resize", function () {
+      if (resizeFrame) return;
+      resizeFrame = window.requestAnimationFrame(function () {
+        resizeFrame = 0;
+        moveIndicator(false);
+      });
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        moveIndicator(false);
+      });
     }
 
     return {
@@ -534,6 +696,9 @@
 
   redirectLegacyHash();
   initFocusClearance();
+  initToggleSquash();
+  initMagneticButtons();
+  initImageHandoff();
   initDock();
   var tabsController = initTopicTabs();
   initVideoDialog(tabsController);

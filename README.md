@@ -256,9 +256,12 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   `prefers-contrast`/`forced-colors`, y `prefers-reduced-motion` por componente
   (sin reglas globales de `0.01ms`).
 - Movimiento (Darkroom 2.0): dock de páginas con magnificación bajo puntero o
-  foco (`site.js`), pestañas de tema con crossfade (View Transitions), título y
-  marco que viajan de la tarjeta al reproductor (elemento compartido) y scrim
-  con blur de foco. Todo el movimiento espacial está bajo
+  foco (`site.js`), pestañas de tema con crossfade (View Transitions) e
+  indicador deslizante, título y marco que viajan de la tarjeta al reproductor
+  (elemento compartido), scrim con blur de foco, squash del botón de tema,
+  atracción magnética leve de los CTA del hero solo con puntero fino, barra de
+  progreso en el botón de envío de Contacto y handoff tonal de las imágenes
+  lazy de Proyectos. Todo el movimiento espacial está bajo
   `prefers-reduced-motion: no-preference` y se desactiva por JS; el blur del
   dock y del scrim tiene respaldo sólido y `prefers-reduced-transparency`.
   Los enlaces antiguos `/#perfil`, `/#contacto`, etc. redirigen a su página.

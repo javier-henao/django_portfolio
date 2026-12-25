@@ -50,7 +50,9 @@
       </div>
       <figure class="plate">
         {% if project.image %}
-        <img src="{{ project.image.url }}" alt="{{ title }}" width="1024" height="768" loading="lazy" decoding="async">
+        <div class="plate-media">
+          <img src="{{ project.image.url }}" alt="{{ title }}" width="1024" height="768" loading="lazy" decoding="async" data-image-handoff>
+        </div>
         {% else %}
         <div class="plate-fallback" role="img" aria-label="{{ title }}">
           <span class="plate-fallback-num">{{ forloop.counter|stringformat:"02d" }}</span>

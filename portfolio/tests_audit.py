@@ -256,6 +256,50 @@ class SearchPresentationTests(TestCase):
         )
 
 
+class InteractionEnhancementTests(TestCase):
+    def test_home_hero_ctas_request_magnetic_enhancement(self):
+        body = self.client.get("/").content.decode()
+        self.assertEqual(body.count("data-magnetic"), 2)
+
+    def test_contact_submit_has_progress_markup(self):
+        body = self.client.get("/contacto/").content.decode()
+        self.assertIn('data-sending-label="Enviando…"', body)
+        self.assertIn('class="btn-progress-label"', body)
+        self.assertIn('class="btn-progress-bar"', body)
+        self.assertIn('aria-hidden="true"', body)
+
+    def test_projects_images_use_handoff_wrapper(self):
+        body = self.client.get("/proyectos/").content.decode()
+        self.assertIn('class="plate-media"', body)
+        self.assertIn("data-image-handoff", body)
+        self.assertIn('width="1024" height="768"', body)
+
+    def test_training_tabs_include_sliding_indicator(self):
+        from .models import TrainingTopic, TrainingVideo
+
+        topic = TrainingTopic.objects.create(name="Programación")
+        TrainingVideo.objects.create(
+            topic=topic,
+            title="Clase",
+            youtube_url="https://youtu.be/dQw4w9WgXcQ",
+        )
+        body = self.client.get("/aprendamos/").content.decode()
+        self.assertIn('class="topic-tab-indicator"', body)
+        self.assertIn('aria-hidden="true"', body)
+
+    def test_css_motion_patterns_are_guarded(self):
+        css = (
+            Path(settings.BASE_DIR) / "portfolio/static/main.css"
+        ).read_text()
+        self.assertIn("@keyframes toggle-squash", css)
+        self.assertIn("@keyframes btn-progress", css)
+        self.assertIn(".btn[data-magnetic]", css)
+        self.assertIn(".topic-tab-indicator", css)
+        self.assertNotIn('.topic-tab[aria-pressed="true"]::after', css)
+        self.assertIn(".plate-media img.is-loading", css)
+        self.assertIn(".btn-progress-bar", css)
+
+
 class ProfileSkillsAdminTests(TestCase):
     def test_profile_admin_exposes_english_skills(self):
         user = User.objects.create_superuser(

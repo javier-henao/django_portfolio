@@ -118,8 +118,11 @@ There are no cards, no rounded corners, no shadows and no glow; depth comes
 from lightness steps, rules and a fine grain on wells. The page stays still
 like a print: scroll never animates. Motion answers an action — a tab
 crossfades its class, a player's title and frame travel from the card into
-the dialog, the section dock magnifies under the pointer or focus, and a
-blurred scrim concentrates the eye on the video.
+the dialog, the section dock magnifies under the pointer or focus, the theme
+toggle squashes on press, the hero CTAs lean a few pixels toward a fine
+pointer, the active Aprendamos topic underline slides, the submit button shows
+a progress bar while sending, lazy project plates hand off from a tonal ground
+to the image, and a blurred scrim concentrates the eye on the video.
 
 **Key Characteristics:**
 - Warm print-black and fibre-white in dark mode; cool proof paper and near-black ink in light mode.
@@ -262,12 +265,12 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Fields:** `48px` min-height inputs/textarea, 1px `--color-muted` border, transparent ground, labels in Barlow `0.875rem` muted; grid is two columns for name/email, one for message. Lives on `/contacto/` with direct email, WhatsApp, LinkedIn, GitHub and location beside it.
 - **States:** invalid fields take `--color-error` border; inline error text sits under the field and is linked with `aria-describedby`; a failed submit renders an error summary (`role="alert"`, `tabindex="-1"`) at the top with links to each invalid field, and focus moves to it.
 - **Success:** a `role="status"` panel replaces the form, receives focus, and reveals once with a 420ms translate/fade only when `prefers-reduced-motion: no-preference`; otherwise it is static and visible.
-- **Submit:** the button is disabled after a valid submit and swaps its label to `Enviando…` / `Sending…` to prevent double-posts; the server also throttles one message per 60s per session and keeps a honeypot field.
+- **Submit:** the button is disabled after a valid submit and swaps its label to `Enviando…` / `Sending…` with an indeterminate 2px progress bar along its bottom edge (static centred bar under reduced motion) to prevent double-posts; the server also throttles one message per 60s per session and keeps a honeypot field.
 
 ### Aprendamos
 - **Home teaser:** on the home page after the Explora index, only when `show_training` is on and at least one video is published. `Aprendamos` headline, editable intro note beside it (it states that the classes are free), up to three video cards (first featured wide, two smaller) and the button `Ver todas las clases`.
 - **Video cards:** 3 columns (`2` at `≤60rem`, `1` at `≤40rem`); 16:9 grayscale YouTube still with a 48px square amber play glyph; topic + optional duration in muted Barlow `0.875rem`; title in display 400 capitals (`--text-title`, `h3` on the home teaser, `h2` on the catalog page); optional summary at 46ch. Hover turns the title amber-text and the glyph ink; no zoom, no lift.
-- **Catalog page (`/aprendamos/`, `/en/aprendamos/`):** H1 `Aprendamos` (`Let's learn`), free-class lede, class count and optional channel link; no eyebrow label before the heading. Topic filter buttons (`aria-pressed`, `role="group"`) above a single grid; a topic-lede line appears only when a topic is active. Without JS the filter bar stays hidden and every card remains visible, linking directly to YouTube.
+- **Catalog page (`/aprendamos/`, `/en/aprendamos/`):** H1 `Aprendamos` (`Let's learn`), free-class lede, class count and optional channel link; no eyebrow label before the heading. Topic filter buttons (`aria-pressed`, `role="group"`) above a single grid with one square amber underline that slides between the active tabs (transform/width, 220ms `ease-out`; snaps under reduced motion and reprojects on resize/font load); a topic-lede line appears only when a topic is active. Without JS the filter bar stays hidden and every card remains visible, linking directly to YouTube.
 - **Coming-soon state:** while `show_training` is on and there are no published videos, the page keeps its header and shows `Próximamente` (`Coming soon`) as an H2 in display capitals, a short note saying the first free classes are being prepared, and an outline button to Contact. The dock, footer and Explora link already point here; the home teaser and video dialog stay hidden until a video exists.
 - **Player:** a native modal `<dialog>` (`aria-labelledby`, `closedby="any"`, no ARIA role overrides, no manual focus trap). Cards open it via JS, deep-linkable with `?v=<slug>`; the YouTube iframe is created only while open, uses `youtube-nocookie.com`, and is removed on close to stop playback. `Cerrar`, topic, title, summary and `Ver en YouTube` are inside. Esc, backdrop click and the close button all dismiss; focus lands on the dialog title and returns to the card.
 - **Admin:** `Temas de Aprendamos` (order, name/description ES+EN, auto slug) and `Videos de Aprendamos` (title, slug, summary ES+EN, topic, YouTube URL parsed to an 11-character ID for watch, youtu.be, shorts, embed and live links, duration, order, published). Thumbnails come from YouTube (`i.ytimg.com`, with a framed play fallback if they fail); no image uploads, so nothing depends on ephemeral media storage. Videos must be published on YouTube as **unlisted** (`No listado`), never private.
@@ -287,7 +290,7 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Do** keep the display face in capitals at 200/400 only and all labels, nav links and meta in Barlow sentence case.
 - **Do** keep the 58–62ch prose measure, 44ch lede, `16px+` labels and `17px` reading body.
 - **Do** ship keyboard focus visible (instant `2px` outline), a skip link, `aria-current` for the current page/blog/dock station, error summary focus, `role="status"` success focus, `lang`/`hreflang`, and image width/height attributes.
-- **Do** keep motion tied to an action: colour transitions, one authored success reveal, the dock magnification, the topic-tab crossfade and the shared-element player (title + frame via `view-transition-name`, cleaned up after `finished`). Guard spatial motion with `@media (prefers-reduced-motion: no-preference)` and skip `startViewTransition` under reduced motion; keep every view readable and usable without JS.
+- **Do** keep motion tied to an action: colour transitions, one authored success reveal, the dock magnification, the topic-tab crossfade and sliding underline, the toggle squash, the subtle fine-pointer magnetic hero CTAs (≤5px), the submit progress bar, the lazy plate handoff, and the shared-element player (title + frame via `view-transition-name`, cleaned up after `finished`). Guard spatial motion with `@media (prefers-reduced-motion: no-preference)` and skip pointer/magnetic effects and `startViewTransition` under reduced motion; keep every view readable and usable without JS.
 - **Do** use the native `<dialog>` for the player (`showModal()`, `aria-labelledby`, `closedby="any"`, native focus return, no manual focus trap) and remove the iframe on close to stop playback.
 - **Do** keep the focus blur to the dock and dialog scrim, with a solid fallback and a reduced-transparency path.
 - **Do** keep Spanish at `/` and English under `/en/`, with content fields `_en` falling back to Spanish.

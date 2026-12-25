@@ -334,6 +334,83 @@ a.wordmark {
   transform: none;
 }
 
+.btn--progress {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn--progress[data-sending="true"] .btn-progress-bar {
+  opacity: 1;
+}
+
+.btn--progress[aria-busy="true"]:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.btn--progress[data-sending="true"]:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn--progress[data-sending="true"] .btn-progress-bar {
+    animation: btn-progress 1.2s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes btn-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  50% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--progress[data-sending="true"] .btn-progress-bar {
+    left: 25%;
+    right: 25%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn[data-magnetic] {
+    transform: translate3d(var(--magnetic-x, 0px), var(--magnetic-y, 0px), 0);
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      border-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  .btn[data-magnetic]:active {
+    transform: translate3d(
+      var(--magnetic-x, 0px),
+      calc(var(--magnetic-y, 0px) + 1px),
+      0
+    );
+  }
+}
+
 /* Hero: Corridor */
 
 .hero {
@@ -673,10 +750,24 @@ a.wordmark {
   margin: 0;
 }
 
+.plate-media {
+  background: var(--color-paper-3);
+}
+
 .plate img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.plate-media img.is-loading {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plate-media img {
+    transition: opacity var(--dur-long) var(--ease-out);
+  }
 }
 
 /* Close */
@@ -802,6 +893,30 @@ a.wordmark {
 .theme-toggle:active {
   background: var(--color-paper-3);
   transform: translateY(1px);
+}
+
+@keyframes toggle-squash {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(0.9, 0.82);
+  }
+
+  70% {
+    transform: scale(1.04, 1.06);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle.is-squashing {
+    animation: toggle-squash var(--dur-short) var(--ease-out);
+  }
 }
 
 .theme-toggle .icon-moon {
@@ -1659,6 +1774,7 @@ html[data-theme="light"] .grained::after {
 }
 
 .topic-tabs[data-ready="true"] {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-sm);
@@ -1691,14 +1807,33 @@ html[data-theme="light"] .grained::after {
   color: var(--color-ink);
 }
 
-.topic-tab[aria-pressed="true"]::after {
+.topic-tab-indicator {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: calc(var(--rule-hair) * -1);
+  top: 0;
+  width: var(--tab-w, 0px);
   height: 2px;
   background: var(--color-accent);
-  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0);
+}
+
+.topic-tab-indicator.is-positioned {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topic-tab-indicator {
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      width var(--dur-short) var(--ease-out),
+      opacity var(--dur-micro) linear;
+  }
+}
+
+.topic-tab-indicator.is-instant {
+  transition: none;
 }
 
 .topic-count {
@@ -2533,7 +2668,7 @@ html[data-theme="light"] .grained::after {
   }
 
   .dock-item[aria-current]::after,
-  .topic-tab[aria-pressed="true"]::after {
+  .topic-tab-indicator {
     background: Highlight;
   }
 

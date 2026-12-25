@@ -16,8 +16,8 @@
     {% endif %}
     {% endwith %}
     <div class="hero-actions">
-      <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener">{% trans "Descargar CV" %}</a>
-      <a class="btn" href="{% url 'projects' %}">{% trans "Ver proyectos" %}</a>
+      <a class="btn btn--primary" href="{{ cv_url }}" target="_blank" rel="noopener" data-magnetic>{% trans "Descargar CV" %}</a>
+      <a class="btn" href="{% url 'projects' %}" data-magnetic>{% trans "Ver proyectos" %}</a>
     </div>
     <div class="hero-strip">
       <figure class="hero-portrait">

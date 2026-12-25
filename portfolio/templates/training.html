@@ -32,6 +32,7 @@
       {% for topic in topics %}
       <button type="button" class="topic-tab" data-topic-filter="{{ topic.slug }}" data-topic-name="{{ topic|localized:'name' }}" data-topic-description="{{ topic|localized:'description' }}" aria-pressed="false">{{ topic|localized:"name" }} <span class="topic-count" aria-hidden="true">{{ topic.published_videos|length }}</span></button>
       {% endfor %}
+      <span class="topic-tab-indicator" aria-hidden="true"></span>
     </div>
     <p class="topic-lede" data-topic-lede></p>
     <p class="visually-hidden" role="status" data-topic-status></p>

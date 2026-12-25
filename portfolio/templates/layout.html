@@ -115,9 +115,14 @@
                     var submit = form.querySelector('button[type="submit"]');
                     if (!submit || submit.disabled) return;
                     var sending = submit.getAttribute("data-sending-label");
+                    var label = submit.querySelector(".btn-progress-label");
                     submit.disabled = true;
                     submit.setAttribute("aria-busy", "true");
-                    if (sending) submit.textContent = sending;
+                    submit.setAttribute("data-sending", "true");
+                    if (sending) {
+                        if (label) label.textContent = sending;
+                        else submit.textContent = sending;
+                    }
                 });
             }
 

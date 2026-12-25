@@ -72,7 +72,10 @@
           <label for="{{ form.website.id_for_label }}">{% trans "Web" %}</label>
           <input type="text" name="{{ form.website.html_name }}" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off">
         </div>
-        <button class="btn btn--primary" type="submit" data-sending-label="{% trans 'Enviando…' %}">{% trans "Enviar mensaje" %}</button>
+        <button class="btn btn--primary btn--progress" type="submit" data-sending-label="{% trans 'Enviando…' %}">
+          <span class="btn-progress-label">{% trans "Enviar mensaje" %}</span>
+          <span class="btn-progress-bar" aria-hidden="true"></span>
+        </button>
       </form>
       {% endif %}
     </div>
