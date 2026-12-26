@@ -108,7 +108,10 @@ class LocalizedContentTests(TestCase):
             with self.subTest(name=name):
                 path = Path(settings.BASE_DIR) / "portfolio/static/portfolio" / name
                 self.assertTrue(path.exists(), name)
-                self.assertEqual(path.read_bytes()[:5], b"%PDF-")
+                data = path.read_bytes()
+                self.assertEqual(data[:5], b"%PDF-")
+                self.assertEqual(data.count(b"/MediaBox [0 0 612 792]"), 2)
+                self.assertNotIn(b"/MediaBox [0 0 595", data)
 
     def test_default_cv_depends_on_language(self):
         spanish = self.client.get("/")
