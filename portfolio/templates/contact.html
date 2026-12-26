@@ -59,7 +59,7 @@
             <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
               value="{{ form.email.value|default_if_none:'' }}" maxlength="120" autocomplete="email"
               inputmode="email" autocapitalize="none" spellcheck="false"
-              pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
+              data-email-message="{% trans 'Introduce un correo válido, por ejemplo nombre@dominio.com.' %}"
               title="{% trans 'Ejemplo: nombre@dominio.com' %}"
               placeholder="{% trans 'nombre@dominio.com' %}" required
               {% if form.email.errors %}aria-invalid="true" aria-describedby="{{ form.email.id_for_label }}-error"{% endif %}>

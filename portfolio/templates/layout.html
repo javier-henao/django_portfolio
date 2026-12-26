@@ -111,6 +111,22 @@
 
             var form = document.querySelector(".contact-form");
             if (form) {
+                var email = form.querySelector('input[type="email"]');
+                if (email) {
+                    var emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+                    var checkEmail = function () {
+                        var value = email.value.trim();
+                        if (value && !emailPattern.test(value)) {
+                            email.setCustomValidity(email.getAttribute("data-email-message") || "Correo no válido");
+                        } else {
+                            email.setCustomValidity("");
+                        }
+                    };
+                    email.addEventListener("input", checkEmail);
+                    email.addEventListener("blur", checkEmail);
+                    form.addEventListener("submit", checkEmail);
+                }
+
                 form.addEventListener("submit", function () {
                     var submit = form.querySelector('button[type="submit"]');
                     if (!submit || submit.disabled) return;

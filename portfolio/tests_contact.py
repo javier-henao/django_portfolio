@@ -197,16 +197,14 @@ class ContactViewTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
         send_mock.assert_not_called()
 
-    def test_email_input_is_type_email_with_strict_pattern(self):
+    def test_email_input_is_type_email_with_strict_validation(self):
         response = self.client.get("/contacto/")
         body = response.content.decode()
         self.assertIn('type="email"', body)
         self.assertIn('inputmode="email"', body)
-        self.assertIn(
-            'pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}"',
-            body,
-        )
+        self.assertIn('data-email-message="Introduce un correo válido', body)
         self.assertIn('placeholder="nombre@dominio.com"', body)
+        self.assertNotIn('pattern="[A-Za-z0-9._%+-]+@', body)
 
     def test_home_does_not_render_the_contact_form(self):
         home = self.client.get("/")
