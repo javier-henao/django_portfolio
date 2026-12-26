@@ -13,10 +13,16 @@ class AccessibilityMarkupTests(TestCase):
         english = self.client.get("/en/")
         self.assertContains(english, "Skip to content")
 
-    def test_dock_marks_the_current_page_and_blog_uses_footer(self):
+    def test_dock_marks_the_current_page_and_blog_when_enabled(self):
+        home_without_blog = self.client.get("/")
+        self.assertNotContains(home_without_blog, 'data-dock-link="blog"')
+
         Profile.objects.update_or_create(pk=1, defaults={"show_blog": True})
 
         blog = self.client.get("/blog/")
+        self.assertContains(
+            blog, 'href="/blog/" data-dock-link="blog" aria-current="page"'
+        )
         self.assertContains(blog, 'href="/blog/" aria-current="page"')
 
         home = self.client.get("/")
@@ -24,7 +30,18 @@ class AccessibilityMarkupTests(TestCase):
             home,
             'href="/" data-dock-link="inicio" aria-current="page"',
         )
-        self.assertNotContains(home, 'href="/blog/" aria-current="page"')
+        self.assertContains(home, 'href="/blog/" data-dock-link="blog"')
+        self.assertNotContains(home, 'data-dock-link="blog" aria-current="page"')
+
+    def test_blog_dock_item_marks_english_blog_and_post_as_current(self):
+        Profile.objects.update_or_create(pk=1, defaults={"show_blog": True})
+        for url in ("/en/blog/", "/en/blog/1", "/blog/1"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(
+                    response,
+                    'data-dock-link="blog" aria-current="page"',
+                )
 
     def test_dock_marks_each_section_page_as_current(self):
         for url, dock_link in (

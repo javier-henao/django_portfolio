@@ -87,7 +87,7 @@ to Javier; no metrics, testimonials or client logos are invented.
   without JavaScript.
 - Navigation: a minimal top bar (wordmark, theme, language, CV) plus a fixed
   page dock (`Inicio · Perfil · Docencia · Trayectoria · Proyectos · Aprendamos ·
-  Contacto`) on every page with `aria-current="page"`, pointer/focus
+  Blog` when enabled `· Contacto`) on every page with `aria-current="page"`, pointer/focus
   magnification on fine pointers, and an icon bar with the active label above
   it on phones. The footer repeats every page link. Old one-page hashes
   (`/#perfil`, `/#contacto`...) redirect to their pages in JS.

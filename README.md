@@ -14,7 +14,7 @@ Portafolio, perfil docente, blog y clases en video de Javier Henao, desarrollado
 - `/blog/` Blog (oculto hasta activar `Mostrar Blog` en el admin).
 
 Cada ruta existe también bajo `/en/` con el mismo slug (`/en/perfil/`, `/en/docencia/`…).
-La navegación principal es el dock inferior de páginas; la cabecera superior es mínima (marca, tema, idioma y CV) y el footer repite todos los enlaces.
+La navegación principal es el dock inferior de páginas; la cabecera superior es mínima (marca, tema, idioma y CV) y el footer repite todos los enlaces. El Blog aparece en el dock y en el footer cuando activas **Mostrar Blog** en `Contenido del sitio`; sin esa opción, `/blog/` sigue respondiendo pero queda fuera de la navegación y del sitemap.
 
 ## Stack
 

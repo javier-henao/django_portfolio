@@ -2630,8 +2630,8 @@ html[data-theme="light"] .grained::after {
   }
 }
 
-/* En pantallas muy estrechas los 7 destinos del dock se reparten sin desbordar. */
-@media (max-width: 22rem) {
+/* En pantallas estrechas los destinos del dock (hasta 8 con Blog) se reparten sin desbordar. */
+@media (max-width: 24.375rem) {
   .dock-item {
     min-width: 0;
     padding-inline: 0;
