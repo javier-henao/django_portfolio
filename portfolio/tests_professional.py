@@ -204,6 +204,33 @@ class BlogVisibilityTests(TestCase):
         with_blog = self.client.get("/")
         self.assertContains(with_blog, 'href="/blog/"')
 
+    def test_explora_lists_blog_when_enabled_with_sequential_numbers(self):
+        home = self.client.get("/")
+        explora = home.content.decode()
+        explora = explora[explora.index('id="explora-title"'):]
+        explora = explora[:explora.index("</section>")]
+        self.assertNotIn('href="/blog/"', explora)
+        self.assertIn('<span class="plate-number">05</span>', explora)
+        self.assertIn('<span class="plate-number">06</span>', explora)
+
+        Profile.objects.update_or_create(pk=1, defaults={"show_blog": True})
+        with_blog = self.client.get("/")
+        content = with_blog.content.decode()
+        explora = content[content.index('id="explora-title"'):]
+        explora = explora[:explora.index("</section>")]
+        self.assertIn('href="/blog/"', explora)
+        self.assertIn("Notas sobre desarrollo de software", explora)
+        self.assertIn('<span class="plate-number">06</span>', explora)
+        self.assertIn('<span class="plate-number">07</span>', explora)
+        self.assertLess(explora.index('href="/aprendamos/"'), explora.index('href="/blog/"'))
+        self.assertLess(explora.index('href="/blog/"'), explora.index('href="/contacto/"'))
+
+        english = self.client.get("/en/")
+        self.assertContains(
+            english,
+            "Notes on software development, cybersecurity and artificial intelligence.",
+        )
+
     def test_blog_routes_still_answer_when_hidden(self):
         self.assertEqual(self.client.get("/blog/").status_code, 200)
         self.assertEqual(self.client.get("/en/blog/").status_code, 200)

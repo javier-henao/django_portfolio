@@ -185,6 +185,10 @@ msgstr "View projects"
 msgid "Proyectos"
 msgstr "Projects"
 
+#: portfolio/templates/home.html
+msgid "Notas sobre desarrollo de software, ciberseguridad e inteligencia artificial."
+msgstr "Notes on software development, cybersecurity and artificial intelligence."
+
 #: portfolio/templates/home.html:50
 msgid "Explora"
 msgstr "Explore"
