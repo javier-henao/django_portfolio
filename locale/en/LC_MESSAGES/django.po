@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 19:59-0500\n"
+"POT-Creation-Date: 2026-12-25 21:19-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -38,19 +38,23 @@ msgstr "More posts"
 msgid "Contacto desde el portafolio"
 msgstr "Contact from the portfolio"
 
-#: portfolio/emails.py:54 portfolio/forms.py:8
+#: portfolio/emails.py:54 portfolio/forms.py:14
 #: portfolio/templates/contact.html:51
 msgid "Nombre"
 msgstr "Name"
 
-#: portfolio/emails.py:55 portfolio/forms.py:13
+#: portfolio/emails.py:55 portfolio/forms.py:19
 #: portfolio/templates/contact.html:58
 msgid "Correo"
 msgstr "Email"
 
-#: portfolio/forms.py:18 portfolio/templates/contact.html:66
+#: portfolio/forms.py:24 portfolio/templates/contact.html:70
 msgid "Mensaje"
 msgstr "Message"
+
+#: portfolio/forms.py:36
+msgid "Introduce un correo válido, por ejemplo nombre@dominio.com."
+msgstr "Enter a valid email address, for example name@domain.com."
 
 #: portfolio/templates/career.html:4 portfolio/templates/career.html:6
 msgid "Trayectoria y experiencia"
@@ -88,7 +92,7 @@ msgstr "Certifications"
 
 #: portfolio/templates/contact.html:4 portfolio/templates/contact.html:6
 #: portfolio/templates/contact.html:13 portfolio/templates/home.html:98
-#: portfolio/templates/layout.html:74 portfolio/templates/partials/dock.html:57
+#: portfolio/templates/layout.html:74 portfolio/templates/partials/dock.html:67
 msgid "Contacto"
 msgstr "Contact"
 
@@ -125,19 +129,27 @@ msgstr "Send another message"
 msgid "Revisa los campos marcados"
 msgstr "Check the marked fields"
 
-#: portfolio/templates/contact.html:72
+#: portfolio/templates/contact.html:63
+msgid "Ejemplo: nombre@dominio.com"
+msgstr "Example: name@domain.com"
+
+#: portfolio/templates/contact.html:64
+msgid "nombre@dominio.com"
+msgstr "name@domain.com"
+
+#: portfolio/templates/contact.html:76
 msgid "Web"
 msgstr "Website"
 
-#: portfolio/templates/contact.html:75
+#: portfolio/templates/contact.html:79
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: portfolio/templates/contact.html:76
+#: portfolio/templates/contact.html:80
 msgid "Enviar mensaje"
 msgstr "Send message"
 
-#: portfolio/templates/contact.html:83
+#: portfolio/templates/contact.html:87
 msgid "También puedes escribirme directo:"
 msgstr "You can also reach me directly:"
 
@@ -254,6 +266,7 @@ msgid "Todas las clases"
 msgstr "All classes"
 
 #: portfolio/templates/lesson.html:20
+#, python-format
 msgid "%(counter)s minuto"
 msgid_plural "%(counter)s minutos"
 msgstr[0] "%(counter)s minute"
@@ -272,6 +285,7 @@ msgid "Principiante"
 msgstr "Beginner"
 
 #: portfolio/templates/lesson.html:35
+#, python-format
 msgid "Ver video: %(title)s"
 msgstr "Watch video: %(title)s"
 
@@ -340,8 +354,8 @@ msgid ""
 "Escribe tu código aquí. Se guarda en este navegador y puedes descargarlo "
 "como archivo."
 msgstr ""
-"Write your code here. It is saved in this browser and you can download it "
-"as a file."
+"Write your code here. It is saved in this browser and you can download it as "
+"a file."
 
 #: portfolio/templates/lesson.html:111
 msgid "Código de la práctica"
@@ -364,8 +378,8 @@ msgid ""
 "El botón Ejecutar usa Python en tu navegador; la primera vez puede tardar "
 "unos segundos en cargar."
 msgstr ""
-"The Run button uses Python in your browser; the first time it may take a "
-"few seconds to load."
+"The Run button uses Python in your browser; the first time it may take a few "
+"seconds to load."
 
 #: portfolio/templates/lesson.html:124
 msgid "Salida"

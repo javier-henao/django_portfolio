@@ -168,6 +168,46 @@ class ContactViewTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
         send_mock.assert_not_called()
 
+    @patch("portfolio.views.send_contact_email", return_value=(True, ""))
+    def test_email_field_rejects_non_email_formats(self, send_mock):
+        for value in (
+            "hola",
+            "hola@",
+            "@dominio.com",
+            "hola@dominio",
+            "hola@dominio.c",
+            "a@localhost",
+            "hola@dominio..com",
+            "con espacio@dominio.com",
+        ):
+            with self.subTest(email=value):
+                response = self.client.post(
+                    "/contacto/",
+                    {
+                        "name": "Ana",
+                        "email": value,
+                        "message": "Hola",
+                        "website": "",
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response, "Introduce un correo válido"
+                )
+        self.assertEqual(ContactMessage.objects.count(), 0)
+        send_mock.assert_not_called()
+
+    def test_email_input_is_type_email_with_strict_pattern(self):
+        response = self.client.get("/contacto/")
+        body = response.content.decode()
+        self.assertIn('type="email"', body)
+        self.assertIn('inputmode="email"', body)
+        self.assertIn(
+            'pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}"',
+            body,
+        )
+        self.assertIn('placeholder="nombre@dominio.com"', body)
+
     def test_home_does_not_render_the_contact_form(self):
         home = self.client.get("/")
         self.assertNotContains(home, 'class="contact-form"')

@@ -1021,6 +1021,12 @@ html[data-theme="light"] .grained::after {
   resize: vertical;
 }
 
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+
 .field--error input,
 .field--error textarea {
   border-color: var(--color-error);
