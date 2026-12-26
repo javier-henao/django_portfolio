@@ -7,10 +7,12 @@ from .models import (
     ContactMessage,
     Education,
     Experience,
+    LessonStep,
     Profile,
     Project,
     SkillGroup,
     TeachingArea,
+    TrainingResource,
     TrainingTopic,
     TrainingVideo,
 )
@@ -298,13 +300,49 @@ class TrainingTopicAdmin(admin.ModelAdmin):
     )
 
 
+class LessonStepInline(admin.StackedInline):
+    model = LessonStep
+    extra = 0
+    fields = (
+        "order",
+        "title",
+        "title_en",
+        "instruction",
+        "instruction_en",
+        "code",
+        "hint",
+        "hint_en",
+    )
+    ordering = ("order", "id")
+    verbose_name = "paso de práctica"
+    verbose_name_plural = "pasos de práctica"
+
+
+class TrainingResourceInline(admin.StackedInline):
+    model = TrainingResource
+    extra = 0
+    fields = (
+        "order",
+        "kind",
+        "title",
+        "title_en",
+        "description",
+        "description_en",
+        "file",
+    )
+    ordering = ("order", "id")
+    verbose_name = "archivo de la clase"
+    verbose_name_plural = "archivos de la clase"
+
+
 @admin.register(TrainingVideo)
 class TrainingVideoAdmin(admin.ModelAdmin):
-    list_display = ("title", "topic", "duration", "order", "is_published")
+    list_display = ("title", "topic", "level", "duration", "order", "is_published")
     list_editable = ("order", "is_published")
-    list_filter = ("is_published", "topic")
+    list_filter = ("is_published", "level", "topic")
     search_fields = ("title", "title_en", "summary", "summary_en")
     readonly_fields = ("youtube_id",)
+    inlines = [LessonStepInline, TrainingResourceInline]
     fieldsets = (
         (
             "Contenido",
@@ -328,6 +366,29 @@ class TrainingVideoAdmin(admin.ModelAdmin):
                     "no aparecerá en tu canal ni en búsquedas, pero se verá "
                     "incrustado en tu web. La miniatura se toma de YouTube; "
                     "no hace falta subir imágenes."
+                ),
+            },
+        ),
+        (
+            "Práctica",
+            {
+                "fields": (
+                    "level",
+                    "estimated_minutes",
+                    "prerequisites",
+                    "prerequisites_en",
+                    "practice_intro",
+                    "practice_intro_en",
+                    "success_criteria",
+                    "success_criteria_en",
+                    "starter_language",
+                    "starter_filename",
+                    "starter_code",
+                ),
+                "description": (
+                    "La práctica se muestra en la página propia de la clase. "
+                    "Agrega los pasos y los archivos descargables en los "
+                    "bloques de abajo."
                 ),
             },
         ),

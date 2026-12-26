@@ -26,6 +26,12 @@ urlpatterns += i18n_patterns(
     path("docencia/", views.teaching, name="teaching"),
     path("trayectoria/", views.career, name="career"),
     path("proyectos/", views.projects, name="projects"),
+    path(
+        "aprendamos/<slug:slug>/archivos/<int:resource_id>/",
+        views.training_resource_download,
+        name="training_resource",
+    ),
+    path("aprendamos/<slug:slug>/", views.lesson, name="lesson"),
     path("aprendamos/", views.training, name="training"),
     path("contacto/", views.contact, name="contact"),
     path("blog/", include("blog.urls")),

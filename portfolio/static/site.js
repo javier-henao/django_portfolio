@@ -451,6 +451,7 @@
     var frameEl = dialog.querySelector("[data-video-dialog-frame]");
     var summaryEl = dialog.querySelector("[data-video-dialog-summary]");
     var watchEl = dialog.querySelector("[data-video-dialog-watch]");
+    var lessonEl = dialog.querySelector("[data-video-dialog-lesson]");
     var closeButton = dialog.querySelector("[data-video-dialog-close]");
     var triggers = Array.prototype.slice.call(
       document.querySelectorAll("[data-video-open]")
@@ -479,11 +480,20 @@
       var summary = trigger.getAttribute("data-video-summary") || "";
       var topic = trigger.getAttribute("data-video-topic") || "";
       var watch = trigger.getAttribute("data-video-watch") || "";
+      var lesson = trigger.getAttribute("data-video-lesson") || "";
       topicEl.textContent = topic;
       titleEl.textContent = title;
       summaryEl.textContent = summary;
       if (watch) watchEl.setAttribute("href", watch);
       else watchEl.removeAttribute("href");
+      if (lessonEl) {
+        if (lesson) {
+          lessonEl.setAttribute("href", lesson);
+          lessonEl.hidden = false;
+        } else {
+          lessonEl.hidden = true;
+        }
+      }
       frameEl.textContent = "";
       if (!idPattern.test(id)) return;
       var iframe = document.createElement("iframe");
@@ -675,6 +685,249 @@
     }
   }
 
+  /* Aprendamos: video de la clase cargado solo al pulsar play. */
+  function initLessonVideo() {
+    var wrap = document.querySelector("[data-lesson-video]");
+    if (!wrap) return;
+    var link = wrap.querySelector("[data-lesson-play]");
+    var id = wrap.getAttribute("data-video-id") || "";
+    if (!link || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+
+    link.addEventListener("click", function (event) {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+      event.preventDefault();
+      var iframe = document.createElement("iframe");
+      iframe.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        id +
+        "?playsinline=1&rel=0&autoplay=1";
+      iframe.title = wrap.getAttribute("data-video-title") || "Video";
+      iframe.setAttribute(
+        "allow",
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      );
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      wrap.textContent = "";
+      wrap.appendChild(iframe);
+      iframe.focus();
+    });
+  }
+
+  /* Aprendamos: editor de práctica, guardado local, descarga y Python (Pyodide). */
+  var PYODIDE_VERSION = "v314.0.8";
+  var PYODIDE_BASE =
+    "https://cdn.jsdelivr.net/pyodide/" + PYODIDE_VERSION + "/full/";
+  var pyodidePromise = null;
+  var pyodideOutput = null;
+
+  function ensurePyodide() {
+    if (pyodidePromise) return pyodidePromise;
+    pyodidePromise = new Promise(function (resolve, reject) {
+      function boot() {
+        if (typeof window.loadPyodide !== "function") {
+          reject(new Error("loadPyodide unavailable"));
+          return;
+        }
+        window
+          .loadPyodide({ indexURL: PYODIDE_BASE })
+          .then(function (pyodide) {
+            pyodide.setStdout({
+              batched: function (line) {
+                if (pyodideOutput) pyodideOutput(line);
+              },
+            });
+            pyodide.setStderr({
+              batched: function (line) {
+                if (pyodideOutput) pyodideOutput(line);
+              },
+            });
+            resolve(pyodide);
+          })
+          .catch(reject);
+      }
+
+      if (typeof window.loadPyodide === "function") {
+        boot();
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = PYODIDE_BASE + "pyodide.js";
+      script.async = true;
+      script.onload = boot;
+      script.onerror = function () {
+        reject(new Error("Pyodide script failed"));
+      };
+      document.head.appendChild(script);
+    }).catch(function (error) {
+      pyodidePromise = null;
+      throw error;
+    });
+    return pyodidePromise;
+  }
+
+  function initPracticeEditor() {
+    var root = document.querySelector("[data-practice]");
+    if (!root) return;
+    var textarea = root.querySelector("[data-practice-code]");
+    if (!textarea) return;
+
+    var actions = root.querySelector("[data-practice-actions]");
+    var runButton = root.querySelector("[data-practice-run]");
+    var copyButton = root.querySelector("[data-practice-copy]");
+    var downloadButton = root.querySelector("[data-practice-download]");
+    var resetButton = root.querySelector("[data-practice-reset]");
+    var output = root.querySelector("[data-practice-output]");
+    var result = root.querySelector("[data-practice-result]");
+    var status = root.querySelector("[data-practice-status]");
+    var starter = textarea.defaultValue;
+    var filename = root.getAttribute("data-filename") || "main.py";
+    var slug = root.getAttribute("data-lesson-slug") || "clase";
+    var storageKey = "aprendamos:practice:" + slug;
+
+    if (actions) actions.hidden = false;
+
+    function message(key, fallback) {
+      return root.getAttribute("data-msg-" + key) || fallback;
+    }
+
+    function setStatus(text) {
+      if (status) status.textContent = text;
+    }
+
+    function persist() {
+      try {
+        window.localStorage.setItem(storageKey, textarea.value);
+      } catch (e) {}
+    }
+
+    try {
+      var saved = window.localStorage.getItem(storageKey);
+      if (saved !== null) textarea.value = saved;
+    } catch (e) {}
+
+    textarea.addEventListener("input", persist);
+
+    if (copyButton) {
+      copyButton.addEventListener("click", function () {
+        var done = function () {
+          setStatus(message("copied", "Código copiado."));
+        };
+        var fallback = function () {
+          textarea.select();
+          try {
+            document.execCommand("copy");
+            done();
+          } catch (e) {}
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textarea.value).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+
+    if (downloadButton) {
+      downloadButton.addEventListener("click", function () {
+        var blob = new Blob([textarea.value], {
+          type: "text/plain;charset=utf-8",
+        });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        setStatus(message("downloaded", "Archivo descargado."));
+      });
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        textarea.value = starter;
+        persist();
+        if (output) output.hidden = true;
+        if (result) result.textContent = "";
+        setStatus(message("reset", "Código restablecido."));
+        textarea.focus();
+      });
+    }
+
+    if (runButton && output && result) {
+      var running = false;
+      var runLabel = root.getAttribute("data-label-run") || "Ejecutar";
+      runButton.addEventListener("click", function () {
+        if (running) return;
+        running = true;
+        runButton.disabled = true;
+        var lines = [];
+        var loaded = false;
+        var append = function (text) {
+          lines.push(String(text));
+          result.textContent = lines.join("\n").slice(0, 12000);
+        };
+
+        output.hidden = false;
+        result.textContent = "";
+        runButton.textContent =
+          root.getAttribute("data-label-loading") || "Cargando Python…";
+        setStatus(runButton.textContent);
+        pyodideOutput = append;
+
+        ensurePyodide()
+          .then(function (pyodide) {
+            loaded = true;
+            runButton.textContent =
+              root.getAttribute("data-label-running") || "Ejecutando…";
+            setStatus(runButton.textContent);
+            return pyodide.runPythonAsync(textarea.value);
+          })
+          .then(function () {
+            if (!lines.length) {
+              result.textContent = message(
+                "empty",
+                "El programa no imprimió nada."
+              );
+            }
+            setStatus("");
+          })
+          .catch(function (error) {
+            if (!loaded) {
+              result.textContent = message(
+                "load-error",
+                "No se pudo cargar Python. Revisa tu conexión e inténtalo de nuevo."
+              );
+            } else {
+              var detail = error && error.message ? error.message : String(error);
+              result.textContent = lines.length
+                ? lines.join("\n") + "\n" + detail
+                : detail;
+            }
+            setStatus("");
+          })
+          .then(function () {
+            pyodideOutput = null;
+            running = false;
+            runButton.disabled = false;
+            runButton.textContent = runLabel;
+          });
+      });
+    }
+  }
+
   /* Enlaces antiguos de una sola página (/#perfil, /#contacto...) a su página. */
   function redirectLegacyHash() {
     var map = {
@@ -702,4 +955,6 @@
   initDock();
   var tabsController = initTopicTabs();
   initVideoDialog(tabsController);
+  initLessonVideo();
+  initPracticeEditor();
 })();

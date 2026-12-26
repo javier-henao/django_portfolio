@@ -4,9 +4,15 @@ import time
 from django.conf import settings
 from django.db import connection
 from django.db.models import Prefetch
-from django.http import HttpResponse, HttpResponseServerError, JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponse,
+    HttpResponseServerError,
+    JsonResponse,
+)
 from django.middleware.csp import get_nonce
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.urls import reverse
 from django.utils import timezone
@@ -27,6 +33,7 @@ from .models import (
     Project,
     SkillGroup,
     TeachingArea,
+    TrainingResource,
     TrainingTopic,
     TrainingVideo,
 )
@@ -38,6 +45,7 @@ def published_training_videos():
         TrainingVideo.objects.filter(is_published=True)
         .exclude(youtube_id="")
         .select_related("topic")
+        .prefetch_related("steps", "resources")
         .order_by("topic__order", "order", "id")
     )
 
@@ -47,6 +55,7 @@ def training_topics_with_videos():
     published = (
         TrainingVideo.objects.filter(is_published=True)
         .exclude(youtube_id="")
+        .prefetch_related("steps", "resources")
         .order_by("order", "id")
     )
     topics = TrainingTopic.objects.order_by("order", "id").prefetch_related(
@@ -239,6 +248,59 @@ def _sitemap_entry(request, path, alternates, lastmod=None):
     return f"<url><loc>{loc}</loc>{modified}{links}</url>"
 
 
+@never_cache
+def lesson(request, slug):
+    """Página de una clase: video, práctica guiada, editor y archivos."""
+    site = Profile.load()
+    if not site.show_training:
+        raise Http404("Aprendamos no está disponible.")
+    video = get_object_or_404(
+        TrainingVideo.objects.filter(is_published=True)
+        .exclude(youtube_id="")
+        .select_related("topic")
+        .prefetch_related("steps", "resources"),
+        slug=slug,
+    )
+    return render(
+        request,
+        "lesson.html",
+        {
+            "video": video,
+            "steps": list(video.steps.all()),
+            "resources": list(video.resources.all()),
+        },
+    )
+
+
+@never_cache
+def training_resource_download(request, slug, resource_id):
+    """Descarga un archivo de una clase publicada desde la propia app."""
+    site = Profile.load()
+    if not site.show_training:
+        raise Http404("Aprendamos no está disponible.")
+    resource = get_object_or_404(
+        TrainingResource.objects.select_related("video").filter(
+            video__slug=slug,
+            video__is_published=True,
+        )
+        .exclude(video__youtube_id=""),
+        pk=resource_id,
+    )
+    if not resource.file:
+        raise Http404("Archivo no encontrado.")
+    try:
+        file_handle = resource.file.open("rb")
+    except Exception:  # noqa: BLE001 - archivo ausente o storage no disponible
+        raise Http404("Archivo no encontrado.")
+    response = FileResponse(
+        file_handle,
+        as_attachment=True,
+        filename=resource.filename or "archivo",
+    )
+    response["Cache-Control"] = "private, max-age=0, no-store"
+    return response
+
+
 def server_error(request, template_name="500.html"):
     """Página 500 propia, con nonce CSP sin depender de la base de datos.
 
@@ -273,6 +335,23 @@ def sitemap(request):
     ]
     if training_is_available(site):
         pairs.append(("/aprendamos/", "/en/aprendamos/", site_lastmod))
+        for video in (
+            TrainingVideo.objects.filter(is_published=True)
+            .exclude(youtube_id="")
+            .only("slug", "created_at")
+        ):
+            video_lastmod = (
+                timezone.localtime(video.created_at).date().isoformat()
+                if video.created_at
+                else site_lastmod
+            )
+            pairs.append(
+                (
+                    f"/aprendamos/{video.slug}/",
+                    f"/en/aprendamos/{video.slug}/",
+                    video_lastmod,
+                )
+            )
     if site.show_blog:
         pairs.append(("/blog/", "/en/blog/", site_lastmod))
         for post in Post.objects.order_by("-date").only("pk", "date"):

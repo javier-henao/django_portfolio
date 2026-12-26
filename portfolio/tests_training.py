@@ -174,6 +174,17 @@ class TrainingAdminTests(TestCase):
                 "youtube_url": "https://youtu.be/aqz-KE-bpKQ",
                 "order": 0,
                 "is_published": "on",
+                "level": "beginner",
+                "starter_language": "python",
+                "starter_filename": "main.py",
+                "steps-TOTAL_FORMS": "0",
+                "steps-INITIAL_FORMS": "0",
+                "steps-MIN_NUM_FORMS": "0",
+                "steps-MAX_NUM_FORMS": "1000",
+                "resources-TOTAL_FORMS": "0",
+                "resources-INITIAL_FORMS": "0",
+                "resources-MIN_NUM_FORMS": "0",
+                "resources-MAX_NUM_FORMS": "1000",
             },
         )
         self.assertEqual(response.status_code, 302)
@@ -246,7 +257,7 @@ class TrainingVisibilityTests(TestCase):
         self.assertContains(home, "Primera clase de Python")
         self.assertContains(home, "12:40")
         self.assertContains(home, "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg")
-        self.assertContains(home, "/aprendamos/?v=primera-clase-de-python")
+        self.assertContains(home, "/aprendamos/primera-clase-de-python/")
 
         page = self.client.get("/aprendamos/")
         self.assertContains(page, "Primera clase de Python")

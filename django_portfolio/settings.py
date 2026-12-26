@@ -278,13 +278,20 @@ SESSION_COOKIE_SECURE = not DEBUG
 
 # El sitio no usa estilos inline; se permite 'unsafe-inline' solo para el
 # <style> mínimo del admin de Django. Los scripts inline llevan nonce.
+# jsdelivr solo se usa para cargar Pyodide bajo demanda en la práctica de una
+# clase de Aprendamos; el resto del sitio no depende de terceros.
 SECURE_CSP = {
     "default-src": [CSP.SELF],
-    "script-src": [CSP.SELF, CSP.NONCE],
+    "script-src": [
+        CSP.SELF,
+        CSP.NONCE,
+        CSP.WASM_UNSAFE_EVAL,
+        "https://cdn.jsdelivr.net",
+    ],
     "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
     "img-src": [CSP.SELF, "data:", "https://i.ytimg.com"],
     "font-src": [CSP.SELF],
-    "connect-src": [CSP.SELF],
+    "connect-src": [CSP.SELF, "https://cdn.jsdelivr.net"],
     "frame-src": ["https://www.youtube-nocookie.com"],
     "object-src": [CSP.NONE],
     "base-uri": [CSP.SELF],

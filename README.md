@@ -139,23 +139,39 @@ clases gratuitas con videos de YouTube.
 3. Crea el **Video de Aprendamos**: título y resumen ES/EN, tema, enlace de
    YouTube (watch, youtu.be, shorts, embed o live; el ID se extrae y valida
    solo), duración opcional, orden y «publicado».
-4. La miniatura se toma de YouTube (`i.ytimg.com`); no se suben imágenes, así
-   los videos no dependen del disco efímero de Railway. Si la miniatura no
-   carga, queda el marco con el botón de play.
-5. Mientras `Mostrar Aprendamos` esté activo (`Contenido del sitio`), la
+4. En el mismo formulario completa **Práctica**: nivel, duración estimada,
+   prerrequisitos ES/EN, consigna, criterios de éxito ES/EN, lenguaje, nombre
+   de archivo y código inicial. Añade los **pasos de práctica** y los
+   **archivos de la clase** (starter, dataset, notebook, hoja, solución) en
+   sus bloques inline. Los archivos permitidos (hasta 25 MB) se suben desde
+   el admin y se descargan desde la propia app.
+5. Cada video publicado tiene su página `/aprendamos/<slug>/` (y
+   `/en/aprendamos/<slug>/`) con el video bajo demanda, la práctica paso a
+   paso, la zona de escritura de código, los criterios de éxito y las
+   descargas. La zona de práctica guarda el código en `localStorage` y permite
+   copiarlo, descargarlo o restablecerlo; en clases de Python, **Ejecutar**
+   carga Pyodide (Python en el navegador, desde jsDelivr) bajo demanda.
+6. La miniatura se toma de YouTube (`i.ytimg.com`); si no carga, queda el
+   marco con el botón de play. Los archivos de la clase sí necesitan
+   persistencia: en Railway debe existir un volumen montado en `/data` (o
+   almacenamiento S3/R2), porque el disco sin volumen es efímero.
+7. Mientras `Mostrar Aprendamos` esté activo (`Contenido del sitio`), la
    página, su enlace en el nav/dock/footer, la fila de Explora y su entrada en
    `sitemap.xml` están visibles. Si aún no hay videos publicados, `/aprendamos/`
    muestra un estado **Próximamente** con enlace a Contacto; al publicar el
-   primer video aparece el catálogo con filtros por tema y el bloque del home
-   con los tres primeros videos. Desmarca el interruptor para ocultar todo.
+   primer video aparece el catálogo con filtros por tema, las tarjetas con la
+   insignia «Práctica incluida» y el bloque del home con los tres primeros
+   videos. Desmarca el interruptor para ocultar todo.
 
-El reproductor es un `<dialog>` nativo: el iframe de YouTube (`youtube-nocookie.com`)
-solo se crea al abrir y se elimina al cerrar (corta el audio), se abre con
-`?v=<slug>` para enlazar un video concreto y respeta Esc, clic fuera y foco.
-Al abrir desde una tarjeta empuja una entrada al historial: **Atrás** cierra el
-reproductor y **Adelante** lo reabre; cerrar con el botón deshace esa entrada.
-Sin JavaScript, las tarjetas de la página enlazan directo a YouTube y todos los
-videos quedan visibles.
+El reproductor del catálogo es un `<dialog>` nativo: el iframe de YouTube
+(`youtube-nocookie.com`) solo se crea al abrir y se elimina al cerrar (corta el
+audio), se abre con `?v=<slug>` para enlazar un video concreto y respeta Esc,
+clic fuera y foco. Al abrir desde una tarjeta empuja una entrada al historial:
+**Atrás** cierra el reproductor y **Adelante** lo reabre; cerrar con el botón
+deshace esa entrada. El diálogo incluye un acceso a **Práctica y archivos**.
+En la página de la clase el video también se carga solo al pulsar play. Sin
+JavaScript, las tarjetas del catálogo enlazan a la página de la clase, donde el
+video enlaza a YouTube y las descargas siguen disponibles.
 
 ### Contacto
 
@@ -266,7 +282,7 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   dock y del scrim tiene respaldo sólido y `prefers-reduced-transparency`.
   Los enlaces antiguos `/#perfil`, `/#contacto`, etc. redirigen a su página.
 - Verificación: `python manage.py test` (incluye `tests_a11y.py`,
-  `tests_audit.py`, `tests_contact.py`, `tests_i18n.py`,
+  `tests_audit.py`, `tests_contact.py`, `tests_i18n.py`, `tests_lessons.py`,
   `tests_professional.py` y `tests_training.py`), el `sloplint` de Hallmark,
   `axe-core` en navegador y el `audit_html.py` de la skill de accesibilidad.
 
@@ -274,9 +290,11 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
 
 - **CSP con nonce** (`django.middleware.csp.ContentSecurityPolicyMiddleware`):
   los scripts inline del tema y el JSON-LD llevan el nonce de Django; solo se
-  permiten recursos propios, miniaturas `i.ytimg.com` y el iframe
-  `youtube-nocookie.com`. `style-src` permite `'unsafe-inline'` únicamente por
-  el `<style>` mínimo del admin; el sitio no usa estilos inline.
+  permiten recursos propios, miniaturas `i.ytimg.com`, el iframe
+  `youtube-nocookie.com` y `cdn.jsdelivr.net` para cargar Pyodide bajo demanda
+  en la práctica Python (`wasm-unsafe-eval`). `style-src` permite
+  `'unsafe-inline'` únicamente por el `<style>` mínimo del admin; el sitio no
+  usa estilos inline.
 - **HSTS** de un año sin `includeSubDomains` (CASIN vive en un subdominio
   aparte) y **Permissions-Policy** restrictiva para cámara, micrófono,
   geolocalización, pagos y USB.

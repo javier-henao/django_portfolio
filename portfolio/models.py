@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from django.core.exceptions import ValidationError
@@ -7,6 +8,36 @@ from django.db import models
 from django.db.models.fields import CharField, URLField
 from django.db.models.fields.files import ImageField
 from django.utils.text import slugify
+
+TRAINING_RESOURCE_MAX_MB = 25
+TRAINING_RESOURCE_EXTENSIONS = [
+    "zip",
+    "py",
+    "ipynb",
+    "pdf",
+    "csv",
+    "json",
+    "txt",
+    "md",
+    "html",
+    "js",
+    "css",
+    "sql",
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "xlsx",
+    "docx",
+]
+
+
+def validate_training_file_size(value):
+    """Limita el tamaño de los archivos de una clase de Aprendamos."""
+    if value.size > TRAINING_RESOURCE_MAX_MB * 1024 * 1024:
+        raise ValidationError(
+            f"El archivo no puede superar {TRAINING_RESOURCE_MAX_MB} MB."
+        )
 
 
 def extract_youtube_id(url: str) -> str:
@@ -612,6 +643,28 @@ class TrainingTopic(models.Model):
 class TrainingVideo(models.Model):
     """Video de YouTube de la sección Aprendamos (editable en el admin)."""
 
+    LEVEL_BEGINNER = "beginner"
+    LEVEL_INTERMEDIATE = "intermediate"
+    LEVEL_ADVANCED = "advanced"
+    LEVEL_CHOICES = [
+        (LEVEL_BEGINNER, "Principiante"),
+        (LEVEL_INTERMEDIATE, "Intermedio"),
+        (LEVEL_ADVANCED, "Avanzado"),
+    ]
+
+    LANGUAGE_PYTHON = "python"
+    LANGUAGE_JAVASCRIPT = "javascript"
+    LANGUAGE_HTML = "html"
+    LANGUAGE_BASH = "bash"
+    LANGUAGE_TEXT = "text"
+    LANGUAGE_CHOICES = [
+        (LANGUAGE_PYTHON, "Python"),
+        (LANGUAGE_JAVASCRIPT, "JavaScript"),
+        (LANGUAGE_HTML, "HTML"),
+        (LANGUAGE_BASH, "Bash"),
+        (LANGUAGE_TEXT, "Texto"),
+    ]
+
     order = models.PositiveSmallIntegerField("orden", default=0)
     title = CharField("título", max_length=140)
     title_en = CharField("título (inglés)", max_length=140, blank=True, default="")
@@ -653,6 +706,60 @@ class TrainingVideo(models.Model):
     )
     is_published = models.BooleanField("publicado", default=True)
     created_at = models.DateTimeField("creado", auto_now_add=True)
+
+    # Práctica y materiales de la clase
+    level = CharField(
+        "nivel",
+        max_length=16,
+        choices=LEVEL_CHOICES,
+        default=LEVEL_BEGINNER,
+    )
+    estimated_minutes = models.PositiveSmallIntegerField(
+        "duración estimada (min)", null=True, blank=True
+    )
+    prerequisites = models.TextField("prerrequisitos", blank=True, default="")
+    prerequisites_en = models.TextField(
+        "prerrequisitos (inglés)", blank=True, default=""
+    )
+    practice_intro = models.TextField(
+        "consigna de práctica",
+        blank=True,
+        default="",
+        help_text="Qué debe lograr el estudiante antes de ver la solución.",
+    )
+    practice_intro_en = models.TextField(
+        "consigna de práctica (inglés)", blank=True, default=""
+    )
+    success_criteria = models.TextField(
+        "criterios de éxito",
+        blank=True,
+        default="",
+        help_text="Uno por línea; se muestran como lista de verificación.",
+    )
+    success_criteria_en = models.TextField(
+        "criterios de éxito (inglés)", blank=True, default=""
+    )
+    starter_code = models.TextField(
+        "código inicial de la práctica",
+        blank=True,
+        default="",
+        help_text=(
+            "Código que aparece en la zona de práctica del navegador. El "
+            "estudiante lo completa y puede guardarlo o descargarlo."
+        ),
+    )
+    starter_language = CharField(
+        "lenguaje de la práctica",
+        max_length=20,
+        choices=LANGUAGE_CHOICES,
+        default=LANGUAGE_PYTHON,
+    )
+    starter_filename = CharField(
+        "nombre de archivo de la práctica",
+        max_length=80,
+        default="main.py",
+        help_text="Nombre con el que se descarga el código, por ejemplo main.py.",
+    )
 
     class Meta:
         ordering = ["order", "id"]
@@ -708,3 +815,107 @@ class TrainingVideo(models.Model):
         if not self.youtube_id:
             return ""
         return f"https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg"
+
+    @property
+    def has_practice(self):
+        if (
+            self.practice_intro
+            or self.starter_code
+            or self.success_criteria
+            or self.steps.all()
+        ):
+            return True
+        return False
+
+
+class LessonStep(models.Model):
+    """Paso de la práctica guiada de una clase de Aprendamos."""
+
+    video = models.ForeignKey(
+        TrainingVideo,
+        on_delete=models.CASCADE,
+        related_name="steps",
+        verbose_name="video",
+    )
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    title = CharField("título", max_length=140)
+    title_en = CharField("título (inglés)", max_length=140, blank=True, default="")
+    instruction = models.TextField("instrucción")
+    instruction_en = models.TextField(
+        "instrucción (inglés)", blank=True, default=""
+    )
+    code = models.TextField(
+        "código de ejemplo",
+        blank=True,
+        default="",
+        help_text="Opcional. Bloque de código que acompaña al paso.",
+    )
+    hint = models.TextField("pista", blank=True, default="")
+    hint_en = models.TextField("pista (inglés)", blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "paso de práctica"
+        verbose_name_plural = "pasos de práctica"
+
+    def __str__(self):
+        return f"{self.order:02d} · {self.title}"
+
+
+class TrainingResource(models.Model):
+    """Archivo descargable de una clase (starter, dataset, solución…)."""
+
+    KIND_STARTER = "starter"
+    KIND_DATASET = "dataset"
+    KIND_NOTEBOOK = "notebook"
+    KIND_SHEET = "sheet"
+    KIND_SOLUTION = "solution"
+    KIND_OTHER = "other"
+    KIND_CHOICES = [
+        (KIND_STARTER, "Archivo inicial"),
+        (KIND_DATASET, "Dataset"),
+        (KIND_NOTEBOOK, "Notebook"),
+        (KIND_SHEET, "Hoja de referencia"),
+        (KIND_SOLUTION, "Solución"),
+        (KIND_OTHER, "Otro"),
+    ]
+
+    video = models.ForeignKey(
+        TrainingVideo,
+        on_delete=models.CASCADE,
+        related_name="resources",
+        verbose_name="video",
+    )
+    order = models.PositiveSmallIntegerField("orden", default=0)
+    kind = CharField(
+        "tipo", max_length=16, choices=KIND_CHOICES, default=KIND_OTHER
+    )
+    title = CharField("título", max_length=140)
+    title_en = CharField("título (inglés)", max_length=140, blank=True, default="")
+    description = CharField(
+        "descripción", max_length=240, blank=True, default=""
+    )
+    description_en = CharField(
+        "descripción (inglés)", max_length=240, blank=True, default=""
+    )
+    file = models.FileField(
+        "archivo",
+        upload_to="training/files/",
+        validators=[
+            FileExtensionValidator(TRAINING_RESOURCE_EXTENSIONS),
+            validate_training_file_size,
+        ],
+    )
+    created_at = models.DateTimeField("creado", auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "archivo de la clase"
+        verbose_name_plural = "archivos de la clase"
+
+    def __str__(self):
+        return f"{self.title} · {self.video.title}"
+
+    @property
+    def filename(self):
+        return Path(self.file.name).name if self.file else ""

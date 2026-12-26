@@ -47,10 +47,17 @@ to Javier; no metrics, testimonials or client logos are invented.
 - Aprendamos is a catalog page, a home teaser once videos exist, and a
   coming-soon page while there are none. Videos live on YouTube as **unlisted**
   (`No listado`, not private) and are pasted by URL; thumbnails come from
-  YouTube, no image upload is needed. While `show_training` is on, the page,
-  its dock station, the Explora row and sitemap entry are visible; with no
-  published videos the page shows **Próximamente / Coming soon** with a link to
-  Contact. The home teaser appears only when at least one video is published.
+  YouTube. While `show_training` is on, the page, its dock station, the Explora
+  row and sitemap entry are visible; with no published videos the page shows
+  **Próximamente / Coming soon** with a link to Contact. The home teaser
+  appears only when at least one video is published.
+- Each published video has an in-app lesson page (`/aprendamos/<slug>/`, ES/EN)
+  with the video loaded on play, prerequisites, practice steps with hints,
+  success criteria, downloadable starter/dataset/notebook/solution files served
+  by the app, and an in-browser code editor that saves to `localStorage`,
+  copies, downloads and resets code. Python lessons can run code in the browser
+  with Pyodide on demand; no student code runs on the server. Uploaded lesson
+  files require persistent media storage (Railway volume `/data` or S3/R2).
 - Contact form lives on `/contacto/`, stores a `ContactMessage`, and sends to
   `contacto@javierhenao.com` through Resend (HTTPS API). WhatsApp, email,
   LinkedIn, GitHub and location are shown next to the form.
