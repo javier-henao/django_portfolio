@@ -50,7 +50,8 @@
           <div class="field{% if form.name.errors %} field--error{% endif %}">
             <label for="{{ form.name.id_for_label }}">{% trans "Nombre" %}</label>
             <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
-              value="{{ form.name.value|default_if_none:'' }}" maxlength="80" autocomplete="name" required
+              value="{{ form.name.value|default_if_none:'' }}" maxlength="80" autocomplete="name"
+              data-required-message="{% trans 'Escribe tu nombre.' %}" required
               {% if form.name.errors %}aria-invalid="true" aria-describedby="{{ form.name.id_for_label }}-error"{% endif %}>
             {% for error in form.name.errors %}<p class="field-error" id="{{ form.name.id_for_label }}-error">{{ error }}</p>{% endfor %}
           </div>
@@ -59,6 +60,7 @@
             <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
               value="{{ form.email.value|default_if_none:'' }}" maxlength="120" autocomplete="email"
               inputmode="email" autocapitalize="none" spellcheck="false"
+              data-required-message="{% trans 'Escribe tu correo.' %}"
               data-email-message="{% trans 'Introduce un correo válido, por ejemplo nombre@dominio.com.' %}"
               title="{% trans 'Ejemplo: nombre@dominio.com' %}"
               placeholder="{% trans 'nombre@dominio.com' %}" required
@@ -68,7 +70,8 @@
         </div>
         <div class="field{% if form.message.errors %} field--error{% endif %}">
           <label for="{{ form.message.id_for_label }}">{% trans "Mensaje" %}</label>
-          <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}" rows="6" maxlength="2000" required
+          <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}" rows="6" maxlength="2000"
+            data-required-message="{% trans 'Escribe tu mensaje.' %}" required
             {% if form.message.errors %}aria-invalid="true" aria-describedby="{{ form.message.id_for_label }}-error"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
           {% for error in form.message.errors %}<p class="field-error" id="{{ form.message.id_for_label }}-error">{{ error }}</p>{% endfor %}
         </div>

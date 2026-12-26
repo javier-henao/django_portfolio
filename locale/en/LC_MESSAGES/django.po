@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 21:19-0500\n"
+"POT-Creation-Date: 2026-12-25 21:35-0500\n"
 "PO-Revision-Date: 2026-12-22 20:20-0500\n"
 "Last-Translator: Javier Henao <contacto@javierhenao.com>\n"
 "Language-Team: English\n"
@@ -44,17 +44,18 @@ msgid "Nombre"
 msgstr "Name"
 
 #: portfolio/emails.py:55 portfolio/forms.py:19
-#: portfolio/templates/contact.html:58
+#: portfolio/templates/contact.html:59
 msgid "Correo"
 msgstr "Email"
 
-#: portfolio/forms.py:24 portfolio/templates/contact.html:70
-msgid "Mensaje"
-msgstr "Message"
-
-#: portfolio/forms.py:36
+#: portfolio/forms.py:23 portfolio/forms.py:41
+#: portfolio/templates/contact.html:64
 msgid "Introduce un correo válido, por ejemplo nombre@dominio.com."
 msgstr "Enter a valid email address, for example name@domain.com."
+
+#: portfolio/forms.py:29 portfolio/templates/contact.html:72
+msgid "Mensaje"
+msgstr "Message"
 
 #: portfolio/templates/career.html:4 portfolio/templates/career.html:6
 msgid "Trayectoria y experiencia"
@@ -129,27 +130,39 @@ msgstr "Send another message"
 msgid "Revisa los campos marcados"
 msgstr "Check the marked fields"
 
+#: portfolio/templates/contact.html:54
+msgid "Escribe tu nombre."
+msgstr "Enter your name."
+
 #: portfolio/templates/contact.html:63
+msgid "Escribe tu correo."
+msgstr "Enter your email."
+
+#: portfolio/templates/contact.html:65
 msgid "Ejemplo: nombre@dominio.com"
 msgstr "Example: name@domain.com"
 
-#: portfolio/templates/contact.html:64
+#: portfolio/templates/contact.html:66
 msgid "nombre@dominio.com"
 msgstr "name@domain.com"
 
-#: portfolio/templates/contact.html:76
+#: portfolio/templates/contact.html:74
+msgid "Escribe tu mensaje."
+msgstr "Enter your message."
+
+#: portfolio/templates/contact.html:79
 msgid "Web"
 msgstr "Website"
 
-#: portfolio/templates/contact.html:79
+#: portfolio/templates/contact.html:82
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: portfolio/templates/contact.html:80
+#: portfolio/templates/contact.html:83
 msgid "Enviar mensaje"
 msgstr "Send message"
 
-#: portfolio/templates/contact.html:87
+#: portfolio/templates/contact.html:90
 msgid "También puedes escribirme directo:"
 msgstr "You can also reach me directly:"
 

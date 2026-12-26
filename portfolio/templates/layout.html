@@ -111,21 +111,45 @@
 
             var form = document.querySelector(".contact-form");
             if (form) {
-                var email = form.querySelector('input[type="email"]');
-                if (email) {
-                    var emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
-                    var checkEmail = function () {
-                        var value = email.value.trim();
-                        if (value && !emailPattern.test(value)) {
-                            email.setCustomValidity(email.getAttribute("data-email-message") || "Correo no válido");
-                        } else {
-                            email.setCustomValidity("");
+                var emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+                var fields = Array.prototype.slice.call(
+                    form.querySelectorAll("input[type='text'], input[type='email'], textarea")
+                );
+                var validateField = function (field) {
+                    var value = field.value.trim();
+                    var message = "";
+                    if (!value) {
+                        message = field.getAttribute("data-required-message") || "";
+                    } else if (field.type === "email" && !emailPattern.test(value)) {
+                        message = field.getAttribute("data-email-message") || "";
+                    }
+                    field.setCustomValidity(message);
+                    return !message;
+                };
+
+                fields.forEach(function (field) {
+                    field.addEventListener("input", function () {
+                        field.setCustomValidity("");
+                    });
+                    field.addEventListener("blur", function () {
+                        validateField(field);
+                    });
+                });
+
+                form.noValidate = true;
+                form.addEventListener("submit", function (event) {
+                    var firstInvalid = null;
+                    fields.forEach(function (field) {
+                        if (!validateField(field) && !firstInvalid) {
+                            firstInvalid = field;
                         }
-                    };
-                    email.addEventListener("input", checkEmail);
-                    email.addEventListener("blur", checkEmail);
-                    form.addEventListener("submit", checkEmail);
-                }
+                    });
+                    if (firstInvalid) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        firstInvalid.reportValidity();
+                    }
+                });
 
                 form.addEventListener("submit", function () {
                     var submit = form.querySelector('button[type="submit"]');

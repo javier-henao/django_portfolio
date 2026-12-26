@@ -197,6 +197,37 @@ class ContactViewTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
         send_mock.assert_not_called()
 
+    def test_contact_validation_help_messages_follow_page_language(self):
+        english = self.client.get("/en/contacto/")
+        self.assertContains(english, 'data-required-message="Enter your name."')
+        self.assertContains(english, 'data-required-message="Enter your email."')
+        self.assertContains(english, 'data-required-message="Enter your message."')
+        self.assertContains(
+            english,
+            'data-email-message="Enter a valid email address, for example name@domain.com."',
+        )
+        spanish = self.client.get("/contacto/")
+        self.assertContains(spanish, 'data-required-message="Escribe tu nombre."')
+        self.assertContains(spanish, 'data-required-message="Escribe tu correo."')
+        self.assertContains(spanish, 'data-required-message="Escribe tu mensaje."')
+
+    @patch("portfolio.views.send_contact_email", return_value=(True, ""))
+    def test_invalid_email_message_in_english(self, send_mock):
+        response = self.client.post(
+            "/en/contacto/",
+            {
+                "name": "Ana",
+                "email": "hola@dominio",
+                "message": "Hello",
+                "website": "",
+            },
+        )
+        self.assertContains(
+            response,
+            "Enter a valid email address, for example name@domain.com.",
+        )
+        send_mock.assert_not_called()
+
     def test_email_input_is_type_email_with_strict_validation(self):
         response = self.client.get("/contacto/")
         body = response.content.decode()
