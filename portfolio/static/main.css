@@ -3159,3 +3159,42 @@ html[data-theme="light"] .grained::after {
     outline-color: Highlight;
   }
 }
+
+/* Hero compacto en móviles estrechos: deja Explora libre sobre el dock. */
+@media (max-width: 24.375rem) {
+  .hero-portrait {
+    width: 80px;
+  }
+
+  .hero-strip {
+    gap: var(--space-xs);
+  }
+
+  .hero-sentence {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .hero-project-title {
+    font-size: 1.125rem;
+  }
+
+  .hero + .section--tight {
+    padding-top: var(--space-lg);
+  }
+}
+
+@media (max-width: 22rem) {
+  .hero-portrait {
+    width: 72px;
+  }
+
+  .hero-sentence {
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+
+  .hero-project-title {
+    font-size: 1.0625rem;
+  }
+}
