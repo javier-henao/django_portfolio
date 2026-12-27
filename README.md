@@ -78,6 +78,12 @@ o las variables `PGHOST`/`PGUSER`/…). En caso contrario cae en SQLite dentro
 de `RAILWAY_VOLUME_MOUNT_PATH` o, si no hay volumen, en el directorio de la
 app.
 
+Las imágenes y archivos subidos se sirven desde `/media/` con
+`django.views.static.serve` y caché corta. Para más tráfico conviene servir
+esos medios con WhiteNoise o un storage de objetos (S3/R2) y caché larga; si
+se cambia, usar nombres de archivo versionados para no servir versiones
+antiguas.
+
 ## Contenido editable
 
 Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
@@ -318,11 +324,31 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
 
 ### Diagnóstico
 
-`GET /healthz/` devuelve `{"status": "ok", "database": "sqlite3"}` (o `503`
-si la base no responde).
+`GET /healthz/` devuelve `{"status": "ok"}` (o `503` con `{"status": "error"}`
+si la base no responde). No expone motor de base de datos ni detalles de
+almacenamiento.
 
 ## Comprobaciones
 
 ```bash
+python manage.py check
 python manage.py check --deploy
+python manage.py test
+uvx pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
+uv run --with playwright python scripts/smoke_test.py http://127.0.0.1:8000
 ```
+
+`pip-audit` ignora solo `CVE-2026-137940` (Pillow 13.0.0): todavía no existe
+una versión corregida publicada y afecta a `ImageMath`, que la app no usa.
+Revisa el aviso cuando Pillow publique un parche. `manage.py check --deploy`
+solo debe mostrar `W005` y `W021` (HSTS sin `includeSubDomains`/`preload`,
+intencional por el subdominio CASIN).
+
+El smoke test Playwright recorre las 14 rutas públicas ES/EN en escritorio y
+móvil (sin overflow, sin errores de consola, footer y dock despejados), el
+tema persistente, la validación del correo de contacto y `/healthz/`; no envía
+correos ni modifica datos.
+
+El repositorio incluye CI en [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+ejecuta `manage.py check`, las pruebas, `pip-audit` y el smoke test Playwright
+en cada push a `main` y en cada pull request.

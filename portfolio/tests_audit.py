@@ -97,6 +97,12 @@ class SecurityHeadersTests(TestCase):
         self.assertEqual(health.status_code, 200)
         self.assertEqual(self.client.get("/").status_code, 200)
 
+    def test_healthz_only_reports_status(self):
+        response = self.client.get("/healthz/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        self.assertEqual(response["Cache-Control"], "max-age=0, no-cache, no-store, must-revalidate, private")
+
 
 class JsonLdLocalizationTests(TestCase):
     def test_english_jsonld_uses_english_skills(self):

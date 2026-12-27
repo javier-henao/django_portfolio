@@ -354,7 +354,7 @@ a.wordmark {
   opacity: 1;
 }
 
-.btn--progress[aria-busy="true"]:disabled {
+.btn--progress[aria-busy="true"] {
   cursor: progress;
   opacity: 1;
 }
@@ -550,7 +550,7 @@ a.wordmark {
 .hero-project-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-3xs);
   min-width: 0;
 }
 
@@ -1748,7 +1748,7 @@ html[data-theme="light"] .theme-toggle .icon-moon {
 .video-badge {
   display: inline-flex;
   width: fit-content;
-  padding: 2px var(--space-xs);
+  padding: var(--space-3xs) var(--space-xs);
   border: var(--rule-hair) solid var(--color-accent);
   color: var(--color-accent-text);
   font-size: var(--text-xs);
@@ -2306,15 +2306,20 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--tab-w, 0px);
+  width: 1px;
   height: 2px;
   background: var(--color-accent);
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
-  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0);
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0) scaleX(var(--tab-w, 0));
+  transform-origin: 0 0;
 }
 
-.topic-tab-indicator.is-positioned {
+.js .topic-tab-indicator {
+  opacity: 0;
+}
+
+.js .topic-tab-indicator.is-positioned {
   opacity: 1;
 }
 
@@ -2322,7 +2327,6 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   .topic-tab-indicator {
     transition:
       transform var(--dur-short) var(--ease-out),
-      width var(--dur-short) var(--ease-out),
       opacity var(--dur-micro) linear;
   }
 }
@@ -3222,7 +3226,7 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   }
 
   .hero-sentence {
-    font-size: 1rem;
+    font-size: var(--text-md);
     line-height: 1.38;
   }
 

@@ -33,6 +33,7 @@
     <link rel="alternate" hreflang="x-default" href="{{ es_abs }}">
     <script nonce="{{ csp_nonce }}">
         (function () {
+            document.documentElement.classList.add("js");
             try {
                 var saved = localStorage.getItem("theme");
                 var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");

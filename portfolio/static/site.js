@@ -336,7 +336,7 @@
         "--tab-y",
         selected.offsetTop + selected.offsetHeight - 1 + "px"
       );
-      indicator.style.setProperty("--tab-w", selected.offsetWidth + "px");
+      indicator.style.setProperty("--tab-w", String(selected.offsetWidth));
       indicator.classList.add("is-positioned");
       if (!animate) {
         void indicator.offsetWidth;

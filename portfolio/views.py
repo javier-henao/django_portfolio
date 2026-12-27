@@ -1,4 +1,3 @@
-import os
 import time
 
 from django.conf import settings
@@ -211,30 +210,18 @@ def training(request):
 
 @never_cache
 def healthz(request):
-    """Comprobación de salud usada por Railway/monitorización."""
-    engine = settings.DATABASES.get("default", {}).get("ENGINE", "")
+    """Comprobación de salud usada por Railway/monitorización.
 
+    Responde solo con el estado; no expone motor de base de datos ni detalles
+    de almacenamiento en el endpoint público.
+    """
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
     except Exception:  # noqa: BLE001
-        return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
+        return JsonResponse({"status": "error"}, status=503)
 
-    if "postgresql" in engine:
-        storage = "postgresql"
-    elif os.getenv("RAILWAY_VOLUME_MOUNT_PATH"):
-        storage = "volume"
-    else:
-        storage = "ephemeral"
-
-    return JsonResponse(
-        {
-            "status": "ok",
-            "database": engine.rsplit(".", 1)[-1] if engine else "unknown",
-            "storage": storage,
-            "persistent": storage != "ephemeral",
-        }
-    )
+    return JsonResponse({"status": "ok"})
 
 
 def _sitemap_entry(request, path, alternates, lastmod=None):
