@@ -22,24 +22,30 @@
     <div class="hero-strip">
       <figure class="hero-portrait">
         <img src="{{ photo_url }}" alt="{{ site.name }}" width="288" height="288">
-        <figcaption>{{ site|localized:"role"|role_lines }}</figcaption>
       </figure>
-      <ol class="hero-projects" aria-label="{% trans 'Proyectos' %}">
-        {% for project in featured_projects %}
-        {% with title=project|localized:"title" %}
-        <li>
-          {% if project.url %}
-          <a href="{{ project.url }}" target="_blank" rel="noopener">
-          {% else %}
-          <a href="{% url 'projects' %}#proyecto-{{ project.pk }}">
-          {% endif %}
-            <span class="hero-project-num">{{ forloop.counter|stringformat:"02d" }}</span>
-            <span class="hero-project-title">{{ title }}</span>
-          </a>
-        </li>
-        {% endwith %}
-        {% endfor %}
-      </ol>
+      <div class="hero-featured">
+        <p class="hero-featured-label">{% trans "Trabajo destacado" %}</p>
+        <ol class="hero-projects" aria-label="{% trans 'Proyectos' %}">
+          {% for project in featured_projects %}
+          {% with title=project|localized:"title" project_context=project|localized:"context" %}
+          <li>
+            {% if project.url %}
+            <a href="{{ project.url }}" target="_blank" rel="noopener">
+            {% else %}
+            <a href="{% url 'projects' %}#proyecto-{{ project.pk }}">
+            {% endif %}
+              <span class="hero-project-num">{{ forloop.counter|stringformat:"02d" }}</span>
+              <span class="hero-project-copy">
+                <span class="hero-project-title">{{ title }}</span>
+                {% if project_context %}<span class="hero-project-context">{{ project_context }}</span>{% endif %}
+              </span>
+              <span class="hero-project-arrow" aria-hidden="true">{% if project.url %}↗{% else %}→{% endif %}</span>
+            </a>
+          </li>
+          {% endwith %}
+          {% endfor %}
+        </ol>
+      </div>
     </div>
   </div>
 </section>

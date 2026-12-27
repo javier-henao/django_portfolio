@@ -106,6 +106,23 @@ class CareerContentTests(TestCase):
             "Looking for a developer for your project, a teacher for your program or a collaboration?",
         )
 
+    def test_home_hero_featured_work_shows_projects_with_context(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'class="hero-featured-label">Trabajo destacado</p>')
+        self.assertContains(
+            response, "Desarrollo full-stack · Django + PostgreSQL · 2026"
+        )
+        self.assertContains(response, "Proyecto académico · UAO · Product Owner / Tech Lead")
+        self.assertContains(response, "Django · PostgreSQL · Railway")
+        body = response.content.decode()
+        strip = body[body.index('class="hero-strip"'):body.index("</section>", body.index('class="hero-strip"'))]
+        self.assertEqual(strip.count('class="hero-project-context"'), 3)
+        self.assertEqual(strip.count('class="hero-project-arrow"'), 3)
+        self.assertNotIn("<figcaption>", strip)
+
+        english = self.client.get("/en/")
+        self.assertContains(english, "Featured work")
+
     def test_spanish_teaching_page_shows_areas_virtual_and_training(self):
         response = self.client.get("/docencia/")
 

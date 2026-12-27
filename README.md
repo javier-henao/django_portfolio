@@ -256,14 +256,16 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   `font-display: swap`, preload del display 200 y Barlow 400); sin peticiones
   a Google Fonts.
 - Metadatos sociales y SEO: títulos y descripciones orientados al rol profesional (`Javier Henao | Ingeniero de Software y Docente de Tecnología` en Inicio), Open Graph con imagen 1200×630 (`static/portfolio/og-image.jpg`), `canonical`, `hreflang`, JSON-LD `WebSite` + `Person` con nombre alternativo (`Javier Henao Hernández`), `sitemap.xml` con alternates ES/EN y `lastmod`, `robots.txt`; páginas 404 y 500 propias.
-- El hero es un Corridor con una tira de contacto en el primer pantallazo:
-  retrato de 200 px con borde hairline, pie en dos líneas, línea editable de
-  disponibilidad y el índice de los tres proyectos destacados. En móvil
-  (`≤40rem`) el nombre crece a ~21vw, los botones ocupan el ancho completo, el
-  retrato baja a 112 px (sin pie, el rol ya está en la frase) sobre el índice, el
-  hero no fuerza altura de pantalla completa y el encabezado **Explora** asoma
-  sobre el dock. Debajo, el índice **Explora** (Docencia, Proyectos, Perfil,
-  Trayectoria, Aprendamos, Contacto) lleva a las páginas interiores.
+- El hero es un Corridor compacto con una tira de contacto en el primer
+  pantallazo: nombre contenido, frase a 54ch, disponibilidad editable con marca
+  ámbar, dos acciones y el bloque **Trabajo destacado** con los tres proyectos
+  visibles, cada uno con su contexto editable y flecha. El retrato va con borde
+  hairline a la izquierda del bloque. En móvil (`≤40rem`) el nombre crece a
+  ~21vw, los botones ocupan el ancho completo, el retrato baja a 96 px sobre el
+  índice, el hero no fuerza altura de pantalla completa y el encabezado
+  **Explora** queda libre por encima del dock. Debajo, el índice **Explora**
+  (Docencia, Proyectos, Perfil, Trayectoria, Aprendamos, Blog cuando está
+  activo, Contacto) lleva a las páginas interiores.
 - Accesibilidad WCAG 2.2 AA: skip link, `aria-current="page"` en el dock y el
   footer, foco visible, resumen de errores con foco al enviar, panel de éxito
   enfocado, objetivos táctiles de 44 px en el dock, nav, wordmark y campos
