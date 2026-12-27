@@ -89,11 +89,13 @@ to Javier; no metrics, testimonials or client logos are invented.
   page dock (`Inicio · Perfil · Docencia · Trayectoria · Proyectos · Aprendamos ·
   Blog` when enabled `· Contacto`) on every page with `aria-current="page"`, pointer/focus
   magnification on fine pointers, and an icon bar with the active label above
-  it on phones. The footer repeats every page link. Old one-page hashes
-  (`/#perfil`, `/#contacto`...) redirect to their pages in JS.
-- Home is a short landing (hero, Explora page index, Aprendamos teaser when
-  available, CV close) — not a single long page. Explora puts Docencia and
-  Proyectos first for the two target audiences.
+  it on phones. The footer groups every page link in a two-column block plus a
+  short links block (CV, GitHub, LinkedIn) and a copyright bar. Old one-page
+  hashes (`/#perfil`, `/#contacto`...) redirect to their pages in JS.
+- Home is a short landing (compact hero with Trabajo destacado, Explora page
+  index, Aprendamos teaser when available) — not a single long page, and no
+  repeated CV close band. Explora puts Docencia and Proyectos first for the two
+  target audiences.
 - Voice: first person, warm and precise; no marketing adjectives. The hero,
   Perfil sheet and Contacto show an editable availability line ("Abierto a
   oportunidades en desarrollo de software y docencia." / EN "Open to

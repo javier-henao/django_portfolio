@@ -113,7 +113,7 @@
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-outlier: var(--font-body);
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.005em; --display-weight: 200; --grain: 0.07;
+  --tracking-display: -0.005em; --display-weight: 200;
 }
 
 
@@ -135,7 +135,6 @@ html[data-theme="light"] {
   --color-focus: oklch(46% 0.13 58);
   --color-error: oklch(50% 0.19 27);
   --color-scrim: oklch(15% 0.006 240 / 0.45); --color-scrim-strong: oklch(15% 0.006 240 / 0.72);
-  --grain: 0.05;
 }
 
 /* Base (antes base.css) */
@@ -827,46 +826,6 @@ a.wordmark {
   }
 }
 
-/* Close */
-
-.close {
-  padding-block: var(--section-gap-l);
-  background: var(--color-paper-2);
-}
-
-.close-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-lg) var(--gap-columns);
-  align-items: center;
-}
-
-.close h2 {
-  grid-column: 1 / span 7;
-  max-width: 18ch;
-  font-size: var(--text-section);
-}
-
-.close-action {
-  grid-column: 9 / span 4;
-  justify-self: end;
-}
-
-.grained {
-  position: relative;
-  isolation: isolate;
-}
-
-.grained::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px 200px;
-  content: "";
-  opacity: var(--grain);
-  pointer-events: none;
-}
-
 /* Footer */
 
 .site-footer {
@@ -876,13 +835,13 @@ a.wordmark {
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-lg) var(--gap-columns);
-  padding-block: var(--space-2xl);
+  gap: var(--space-xl) var(--gap-columns);
+  padding-block: var(--space-2xl) var(--space-lg);
   align-items: start;
 }
 
 .footer-brand {
-  grid-column: 1 / span 5;
+  grid-column: 1 / span 4;
 }
 
 .footer-brand .wordmark {
@@ -893,18 +852,56 @@ a.wordmark {
   margin-top: var(--space-xs);
   color: var(--color-muted);
   font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.footer-location {
+  margin-top: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.footer-pages {
+  grid-column: 5 / span 5;
 }
 
 .footer-links {
-  grid-column: 8 / span 3;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  grid-column: 10 / span 3;
 }
 
+.footer-heading {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.footer-pages-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3xs) var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-pages a,
 .footer-links a {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-3xs);
   min-height: 32px;
   color: var(--color-ink-2);
   font-size: var(--text-md);
@@ -912,15 +909,48 @@ a.wordmark {
   transition: color var(--dur-short) var(--ease-out);
 }
 
-.footer-links a:hover {
+.footer-pages a:hover,
+.footer-links a:hover,
+.footer-pages a:focus-visible,
+.footer-links a:focus-visible {
   color: var(--color-accent-text);
 }
 
+.footer-pages a[aria-current="page"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.footer-arrow {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+  transition:
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.footer-links a:hover .footer-arrow,
+.footer-links a:focus-visible .footer-arrow {
+  color: var(--color-accent-text);
+  transform: translate(1px, -1px);
+}
+
+.footer-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-lg) 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
 .footer-note {
-  grid-column: 11 / span 2;
   color: var(--color-muted);
   font-size: var(--text-xs);
-  text-align: right;
+  line-height: 1.4;
 }
 
 /* Theme toggle */
@@ -986,12 +1016,6 @@ html[data-theme="light"] .theme-toggle .icon-sun {
 
 html[data-theme="light"] .theme-toggle .icon-moon {
   display: block;
-}
-
-/* Light mode: the grain is dark ink on paper */
-
-html[data-theme="light"] .grained::after {
-  filter: invert(1);
 }
 
 /* Contacto */
@@ -1354,16 +1378,11 @@ html[data-theme="light"] .grained::after {
     grid-column: 3 / span 10;
   }
 
-  .close h2 {
-    grid-column: 1 / -1;
-  }
-
-  .close-action {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
   .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-pages {
     grid-column: 1 / span 7;
   }
 
@@ -1371,9 +1390,10 @@ html[data-theme="light"] .grained::after {
     grid-column: 8 / span 5;
   }
 
-  .footer-note {
-    grid-column: 1 / -1;
-    text-align: left;
+  .footer-links-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
   }
 
   .post-body {
@@ -1445,9 +1465,21 @@ html[data-theme="light"] .grained::after {
     grid-column: 1 / -1;
   }
 
-  .footer-brand,
+  .footer-pages,
   .footer-links {
     grid-column: 1 / -1;
+  }
+
+  .footer-grid {
+    gap: var(--space-xl) var(--space-md);
+  }
+
+  .footer-pages-list {
+    gap: var(--space-3xs) var(--space-md);
+  }
+
+  .footer-base {
+    padding-top: var(--space-md);
   }
 
   .field-row {
@@ -2325,7 +2357,7 @@ html[data-theme="light"] .grained::after {
 /* Dock de secciones */
 
 .has-dock .site-footer {
-  padding-bottom: calc(var(--space-2xl) + 88px);
+  padding-bottom: 104px;
 }
 
 .section-dock {
@@ -2688,7 +2720,7 @@ html[data-theme="light"] .grained::after {
   }
 
   .has-dock .site-footer {
-    padding-bottom: calc(var(--space-2xl) + 76px);
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -300,6 +300,37 @@ class InteractionEnhancementTests(TestCase):
         self.assertIn(".btn-progress-bar", css)
 
 
+class FooterAndCloseBandTests(TestCase):
+    def test_home_has_no_redundant_cv_close_band(self):
+        body = self.client.get("/").content.decode()
+        self.assertNotIn('class="close', body)
+        self.assertNotIn("El CV completo, en PDF", body)
+        self.assertNotIn("grained", body)
+
+    def test_footer_groups_pages_and_external_links(self):
+        spanish = self.client.get("/")
+        self.assertContains(spanish, 'class="footer-pages"')
+        self.assertContains(spanish, 'aria-label="Páginas del sitio"')
+        self.assertContains(spanish, 'class="footer-pages-list"')
+        self.assertContains(spanish, 'class="footer-links-list"')
+        self.assertContains(spanish, 'class="container footer-base"')
+        self.assertContains(spanish, "Páginas")
+        self.assertContains(spanish, "Enlaces")
+        self.assertContains(spanish, "El Cerrito, Valle del Cauca")
+        english = self.client.get("/en/")
+        self.assertContains(english, "Pages")
+        self.assertContains(english, "Links")
+
+    def test_profile_admin_no_longer_exposes_cv_heading(self):
+        user = User.objects.create_superuser(
+            "tester", "tester@example.com", "test-pass-123"
+        )
+        self.client.force_login(user)
+        response = self.client.get("/admin/portfolio/profile/add/")
+        self.assertNotContains(response, 'name="cv_heading"')
+        self.assertNotContains(response, 'name="cv_heading_en"')
+
+
 class ProfileSkillsAdminTests(TestCase):
     def test_profile_admin_exposes_english_skills(self):
         user = User.objects.create_superuser(

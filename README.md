@@ -14,7 +14,7 @@ Portafolio, perfil docente, blog y clases en video de Javier Henao, desarrollado
 - `/blog/` Blog (oculto hasta activar `Mostrar Blog` en el admin).
 
 Cada ruta existe también bajo `/en/` con el mismo slug (`/en/perfil/`, `/en/docencia/`…).
-La navegación principal es el dock inferior de páginas; la cabecera superior es mínima (marca, tema, idioma y CV) y el footer repite todos los enlaces. El Blog aparece en el dock, el footer y el índice **Explora** del inicio cuando activas **Mostrar Blog** en `Contenido del sitio`; sin esa opción, `/blog/` sigue respondiendo pero queda fuera de la navegación y del sitemap.
+La navegación principal es el dock inferior de páginas; la cabecera superior es mínima (marca, tema, idioma y CV) y el footer agrupa los enlaces de páginas en dos columnas y los enlaces externos (CV, GitHub, LinkedIn) en un bloque corto con barra de copyright. El Blog aparece en el dock, el footer y el índice **Explora** del inicio cuando activas **Mostrar Blog** en `Contenido del sitio`; sin esa opción, `/blog/` sigue respondiendo pero queda fuera de la navegación y del sitemap.
 
 ## Stack
 
@@ -86,7 +86,7 @@ Desde `/admin/` se gestiona todo el contenido visible sin tocar código:
   disponibilidad (ES/EN, se oculta si está vacía), retrato, frase de portada,
   bio en dos párrafos, ficha del perfil (rol, formación, formación docente,
   especialidad, en curso, enfoque, disponibilidad, ubicación, idiomas),
-  introducción de proyectos, texto y PDF del CV (ES/EN), meta descripción y
+  introducción de proyectos, PDF del CV (ES/EN), meta descripción y
   configuración de Aprendamos (interruptor, introducción ES/EN y canal de
   YouTube). Deja vacía una fila de la ficha para ocultarla.
 - **Proyectos**: orden, título, contexto o rol (ES/EN), descripción larga

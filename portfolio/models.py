@@ -275,14 +275,6 @@ class Profile(models.Model):
             "and AI, cybersecurity and robotics together."
         ),
     )
-    cv_heading = CharField(max_length=120, default="El CV completo, en PDF")
-    cv_heading_en = CharField(
-        "texto del CV (inglés)",
-        max_length=120,
-        blank=True,
-        default="The full CV, in PDF",
-    )
-
     sheet_role = CharField(
         max_length=120,
         blank=True,

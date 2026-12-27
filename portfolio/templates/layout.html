@@ -61,28 +61,41 @@
             <div class="footer-brand">
                 <p class="wordmark">{{ site.name }}</p>
                 <p class="footer-role">{{ site|localized:"role" }}</p>
+                {% if site.location %}
+                <p class="footer-location">{{ site.location }}</p>
+                {% endif %}
             </div>
-            <nav class="footer-links" aria-label="{% trans 'Pie de página' %}">
-                <a href="{% url 'home' %}"{% if request.resolver_match.url_name == "home" %} aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
-                <a href="{% url 'profile' %}"{% if request.resolver_match.url_name == "profile" %} aria-current="page"{% endif %}>{% trans "Perfil" %}</a>
-                <a href="{% url 'teaching' %}"{% if request.resolver_match.url_name == "teaching" %} aria-current="page"{% endif %}>{% trans "Docencia" %}</a>
-                <a href="{% url 'career' %}"{% if request.resolver_match.url_name == "career" %} aria-current="page"{% endif %}>{% trans "Trayectoria" %}</a>
-                <a href="{% url 'projects' %}"{% if request.resolver_match.url_name == "projects" %} aria-current="page"{% endif %}>{% trans "Proyectos" %}</a>
-                {% if training_available %}
-                <a href="{% url 'training' %}"{% if request.resolver_match.url_name == "training" %} aria-current="page"{% endif %}>{% trans "Aprendamos" %}</a>
-                {% endif %}
-                <a href="{% url 'contact' %}"{% if request.resolver_match.url_name == "contact" %} aria-current="page"{% endif %}>{% trans "Contacto" %}</a>
-                {% if site.show_blog %}
-                <a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a>
-                {% endif %}
-                <a href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>
-                {% if site.github_url %}
-                <a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub</a>
-                {% endif %}
-                {% if site.linkedin_url %}
-                <a href="{{ site.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
-                {% endif %}
+            <nav class="footer-pages" aria-label="{% trans 'Páginas del sitio' %}">
+                <p class="footer-heading">{% trans "Páginas" %}</p>
+                <ul class="footer-pages-list">
+                    <li><a href="{% url 'home' %}"{% if request.resolver_match.url_name == "home" %} aria-current="page"{% endif %}>{% trans "Inicio" %}</a></li>
+                    <li><a href="{% url 'profile' %}"{% if request.resolver_match.url_name == "profile" %} aria-current="page"{% endif %}>{% trans "Perfil" %}</a></li>
+                    <li><a href="{% url 'teaching' %}"{% if request.resolver_match.url_name == "teaching" %} aria-current="page"{% endif %}>{% trans "Docencia" %}</a></li>
+                    <li><a href="{% url 'career' %}"{% if request.resolver_match.url_name == "career" %} aria-current="page"{% endif %}>{% trans "Trayectoria" %}</a></li>
+                    <li><a href="{% url 'projects' %}"{% if request.resolver_match.url_name == "projects" %} aria-current="page"{% endif %}>{% trans "Proyectos" %}</a></li>
+                    {% if training_available %}
+                    <li><a href="{% url 'training' %}"{% if request.resolver_match.url_name == "training" %} aria-current="page"{% endif %}>{% trans "Aprendamos" %}</a></li>
+                    {% endif %}
+                    {% if site.show_blog %}
+                    <li><a href="{% url 'blog:posts' %}"{% if request.resolver_match.namespace == "blog" %} aria-current="page"{% endif %}>Blog</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'contact' %}"{% if request.resolver_match.url_name == "contact" %} aria-current="page"{% endif %}>{% trans "Contacto" %}</a></li>
+                </ul>
             </nav>
+            <nav class="footer-links" aria-label="{% trans 'Enlaces' %}">
+                <p class="footer-heading">{% trans "Enlaces" %}</p>
+                <ul class="footer-links-list">
+                    <li><a href="{{ cv_url }}" target="_blank" rel="noopener">CV <span class="footer-arrow" aria-hidden="true">↗</span></a></li>
+                    {% if site.github_url %}
+                    <li><a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub <span class="footer-arrow" aria-hidden="true">↗</span></a></li>
+                    {% endif %}
+                    {% if site.linkedin_url %}
+                    <li><a href="{{ site.linkedin_url }}" target="_blank" rel="noopener">LinkedIn <span class="footer-arrow" aria-hidden="true">↗</span></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        <div class="container footer-base">
             <p class="footer-note">© {% now "Y" %} {{ site.name }}</p>
         </div>
     </footer>

@@ -274,9 +274,13 @@ msgstr "Portfolio"
 msgid "Saltar al contenido"
 msgstr "Skip to content"
 
-#: portfolio/templates/layout.html:65
-msgid "Pie de página"
-msgstr "Footer"
+#: portfolio/templates/layout.html
+msgid "Enlaces"
+msgstr "Links"
+
+#: portfolio/templates/layout.html
+msgid "Páginas del sitio"
+msgstr "Site pages"
 
 #: portfolio/templates/layout.html:66 portfolio/templates/partials/dock.html:9
 msgid "Inicio"

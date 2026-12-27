@@ -120,8 +120,6 @@ class ProfileAdmin(admin.ModelAdmin):
                     "project_intro_en",
                     "cv",
                     "cv_en",
-                    "cv_heading",
-                    "cv_heading_en",
                 ),
                 "description": (
                     "El CV subido se usa solo si el archivo existe en el servidor; "
