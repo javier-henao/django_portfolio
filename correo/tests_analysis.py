@@ -47,6 +47,20 @@ class SanitizeTests(TestCase):
         self.assertNotIn("cid:abc", cleaned)
         self.assertIn('alt="inline"', cleaned)
 
+    def test_incoming_keeps_safe_layout_styles_and_table_attrs(self):
+        raw = (
+            '<table width="600" cellpadding="0" style="width:600px;position:fixed">'
+            '<tr><td style="padding:16px;background-color:#f4f4f4;'
+            'background-image:url(https://evil.example/x.png)">Hola</td></tr></table>'
+        )
+        cleaned = sanitize.incoming_body_to_html(raw)
+        self.assertIn('width="600"', cleaned)
+        self.assertIn("padding:16px", cleaned)
+        self.assertIn("background-color:#f4f4f4", cleaned)
+        self.assertNotIn("position", cleaned)
+        self.assertNotIn("background-image", cleaned)
+        self.assertNotIn("url(", cleaned)
+
     def test_incoming_falls_back_to_plain_text_linkified(self):
         cleaned = sanitize.incoming_body_to_html("", "Hola\n\nVisita https://example.org y escríbeme.")
         self.assertIn("<p>Hola</p>", cleaned)

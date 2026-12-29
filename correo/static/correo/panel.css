@@ -627,7 +627,11 @@
   font-size: var(--text-xs);
 }
 .email-body {
-  color: var(--color-ink);
+  padding: 16px 20px;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: #ffffff;
+  color: #202020;
+  color-scheme: light;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 15px;
   line-height: 1.6;
@@ -643,16 +647,25 @@
   letter-spacing: 0;
   margin: 1em 0 0.5em;
   line-height: 1.25;
+  color: #141414;
 }
 .email-body h1 { font-size: 1.5em; }
 .email-body h2 { font-size: 1.3em; }
 .email-body h3 { font-size: 1.15em; }
-.email-body a { color: var(--color-accent-text); overflow-wrap: anywhere; }
+.email-body a { color: #8a4b12; overflow-wrap: anywhere; }
 .email-body img { max-width: 100%; height: auto; }
 .email-body table { border-collapse: collapse; max-width: 100%; }
-.email-body td, .email-body th { padding: 4px 8px; border: 1px solid var(--color-rule); vertical-align: top; }
-.email-body blockquote { margin: 0.8em 0; padding-left: 12px; border-left: 2px solid var(--color-rule); color: var(--color-ink-2); }
-.email-body pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-paper); padding: 10px; }
+.email-body td, .email-body th { padding: 0; border: 0; vertical-align: top; }
+.email-body table[border]:not([border="0"]) td,
+.email-body table[border]:not([border="0"]) th {
+  padding: 4px 8px;
+  border: 1px solid #d9d9d9;
+}
+.email-body table[cellpadding] td,
+.email-body table[cellpadding] th { padding: 4px 6px; }
+.email-body blockquote { margin: 0.8em 0; padding-left: 12px; border-left: 2px solid #c9c9c9; color: #4a4a4a; }
+.email-body pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; color: #202020; padding: 10px; }
+.email-body code { background: #f1f1f1; color: #202020; }
 .email-body ul, .email-body ol { padding-left: 1.4em; margin: 0.6em 0; }
 
 .email-attachments { margin-top: 18px; padding-top: 14px; border-top: var(--rule-hair) solid var(--color-rule); }

@@ -220,8 +220,10 @@ candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login.
   tanto en `/panel/login/` como en `/admin/login/`. La IP del cliente se toma
   de `CF-Connecting-IP` (Cloudflare) o `REMOTE_ADDR`.
 - **Correo:** integración con **Resend Inboxes** (`/panel/correo/`): bandeja
-  por carpetas y etiquetas, búsqueda, hilos, lectura con HTML saneado e
-  imágenes remotas bloqueadas tras proxy privado, respuestas, reenvíos,
+  por carpetas y etiquetas, búsqueda, hilos, lectura con HTML saneado que
+  conserva estilos inline seguros sobre un lienzo blanco (sin `<style>`,
+  scripts ni iframes) e imágenes remotas bloqueadas tras proxy privado,
+  respuestas, reenvíos,
   borradores con autosave, envío, etiquetas y adjuntos.
 - **Compositor:** editor TipTap autoalojado con fuentes seguras para correo,
   tamaños, colores, listas, citas, alineación, enlaces y botón CTA. Incluye
