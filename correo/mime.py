@@ -77,6 +77,37 @@ def parse_raw_email(raw_bytes: bytes):
         except Exception:  # noqa: BLE001
             fecha = None
 
+    es_mdn = (
+        msg.get_content_type() == "multipart/report"
+        and str(msg.get_param("report-type") or "").lower() == "disposition-notification"
+    )
+    mdn_original = ""
+    mdn_disposicion = ""
+    if es_mdn:
+        for part in msg.walk():
+            if part.get_content_type() != "message/disposition-notification":
+                continue
+            payload = part.get_payload()
+            mdn_msg = None
+            if isinstance(payload, list) and payload:
+                mdn_msg = payload[0]
+            else:
+                decoded = part.get_payload(decode=True)
+                if decoded is None and isinstance(payload, str):
+                    decoded = payload.encode("utf-8", errors="replace")
+                if decoded:
+                    try:
+                        mdn_msg = BytesParser(policy=policy.default).parsebytes(decoded)
+                    except Exception:  # noqa: BLE001
+                        mdn_msg = None
+            if mdn_msg is not None:
+                try:
+                    mdn_original = _decode_header(mdn_msg.get("Original-Message-ID", "")).strip()
+                    mdn_disposicion = _decode_header(mdn_msg.get("Disposition", "")).strip()
+                except Exception:  # noqa: BLE001
+                    pass
+            break
+
     text_parts = []
     html_parts = []
     attachments = []
@@ -84,6 +115,8 @@ def parse_raw_email(raw_bytes: bytes):
         if part.is_multipart():
             continue
         content_type = part.get_content_type()
+        if es_mdn and content_type in {"message/disposition-notification", "message/rfc822"}:
+            continue
         disposition = (part.get_content_disposition() or "").lower()
         filename = part.get_filename()
         payload = None
@@ -133,6 +166,9 @@ def parse_raw_email(raw_bytes: bytes):
         "text_body": "\n\n".join(p for p in text_parts if p.strip()),
         "html_body": "\n".join(p for p in html_parts if p.strip()),
         "attachments": attachments,
+        "es_mdn": es_mdn,
+        "mdn_original_message_id": mdn_original[:255],
+        "mdn_disposicion": mdn_disposicion[:200],
     }
 
 
@@ -178,8 +214,12 @@ def guardar_entrante(raw_bytes: bytes, envelope_from="", envelope_to=""):
         envelope_to=(envelope_to or "")[:320],
         archivo_crudo=raw_rel,
         huella=huella,
+        es_confirmacion_lectura=parsed["es_mdn"],
+        original_message_id=parsed["mdn_original_message_id"],
+        disposicion=parsed["mdn_disposicion"],
     )
 
+    adjuntos_guardados = 0
     for index, item in enumerate(parsed["attachments"], start=1):
         data = item["data"] or b""
         rel = f"{folder}/adjuntos/{index:02d}_{item['filename']}"
@@ -196,4 +236,11 @@ def guardar_entrante(raw_bytes: bytes, envelope_from="", envelope_to=""):
             sha256=hashlib.sha256(data).hexdigest(),
             ruta=rel,
         )
+        adjuntos_guardados += 1
+    try:
+        from . import tracking
+
+        tracking.registrar_copia_local(mensaje, adjuntos_guardados)
+    except Exception:  # noqa: BLE001
+        pass
     return mensaje, True

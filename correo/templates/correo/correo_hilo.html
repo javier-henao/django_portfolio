@@ -28,6 +28,9 @@
               <strong>{{ email.from_name }}</strong>
               {% if email.from_email %}<span class="panel-muted">&lt;{{ email.from_email }}&gt;</span>{% endif %}
               {% if email.is_outbound %}<span class="badge badge--accent">Enviado</span>{% endif %}
+              {% if email.envio %}
+              <span class="badge badge--tracking{% if email.estado_envio == 'rebotado' or email.estado_envio == 'fallido' or email.estado_envio == 'suprimido' %} badge--danger{% endif %}">{{ email.envio.get_estado_display }}</span>
+              {% endif %}
             </p>
             <p class="panel-muted email-meta">
               Para: {{ email.to|join:", " }}{% if email.cc %} · CC: {{ email.cc|join:", " }}{% endif %}
@@ -35,6 +38,8 @@
           </div>
           <time class="email-date">{{ email.received_at }}</time>
         </header>
+
+        {% include "correo/_timeline.html" with timeline=email.timeline %}
 
         {% if email.imagenes_bloqueadas %}
         <div class="email-remote-bar">

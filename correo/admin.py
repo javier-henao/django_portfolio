@@ -3,7 +3,9 @@ from django.contrib import admin
 from .models import (
     AdjuntoEntrante,
     Contacto,
+    EnvioCorreo,
     EventoCalendario,
+    EventoCorreo,
     EventoCuota,
     EventoWebhook,
     MensajeEntrante,
@@ -52,3 +54,23 @@ class EventoCuotaAdmin(admin.ModelAdmin):
 class EventoWebhookAdmin(admin.ModelAdmin):
     list_display = ("event_id", "tipo", "creado")
     search_fields = ("event_id", "tipo")
+
+
+class EventoCorreoInline(admin.TabularInline):
+    model = EventoCorreo
+    extra = 0
+    readonly_fields = ("tipo", "ocurrido", "detalle", "origen")
+
+
+@admin.register(EnvioCorreo)
+class EnvioCorreoAdmin(admin.ModelAdmin):
+    list_display = ("asunto", "destinatarios", "estado", "enviado_en", "lectura_solicitada", "lectura_confirmada_en")
+    list_filter = ("estado", "origen", "lectura_solicitada")
+    search_fields = ("asunto", "destinatarios", "resend_email_id", "message_id")
+    inlines = [EventoCorreoInline]
+
+
+@admin.register(EventoCorreo)
+class EventoCorreoAdmin(admin.ModelAdmin):
+    list_display = ("tipo", "direccion", "ocurrido", "detalle", "origen")
+    list_filter = ("tipo", "direccion", "origen")

@@ -172,10 +172,16 @@ class ResendClient:
             "PATCH", self._inbox_path(f"/drafts/{_seg(draft_id)}"), payload=payload
         )
 
-    def send_draft(self, draft_id):
+    def send_draft(self, draft_id, headers=None):
+        payload = {"headers": headers} if headers else None
         return self._request(
-            "POST", self._inbox_path(f"/drafts/{_seg(draft_id)}/send")
+            "POST",
+            self._inbox_path(f"/drafts/{_seg(draft_id)}/send"),
+            payload=payload,
         )
+
+    def get_email(self, email_id):
+        return self._request("GET", f"/emails/{_seg(email_id)}")
 
     def delete_draft(self, draft_id):
         return self._request("DELETE", self._inbox_path(f"/drafts/{_seg(draft_id)}"))
@@ -204,7 +210,7 @@ class ResendClient:
         )
 
     def forward(self, thread_id, email_id, *, to, cc=None, bcc=None, html=None, text=None,
-                subject=None, attachments=None):
+                subject=None, attachments=None, headers=None):
         payload = {"to": to}
         for key, value in (
             ("cc", cc),
@@ -213,6 +219,7 @@ class ResendClient:
             ("text", text),
             ("subject", subject),
             ("attachments", attachments),
+            ("headers", headers),
         ):
             if value not in (None, "", []):
                 payload[key] = value

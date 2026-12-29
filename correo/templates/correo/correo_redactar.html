@@ -31,25 +31,33 @@
     {% else %}
     <div class="panel-field">
       <label for="compose-to">Para</label>
-      <input id="compose-to" type="text" name="to" value="{{ to_value }}" placeholder="nombre@dominio.com, otro@dominio.com" autocomplete="off" required>
-      <p class="panel-muted">Separa varias direcciones con coma.</p>
+      <input id="compose-to" type="text" name="to" value="{{ to_value }}" placeholder="nombre@dominio.com, otro@dominio.com" autocomplete="off" required data-address-input="to" aria-describedby="compose-to-hint compose-to-error">
+      <p class="panel-muted" id="compose-to-hint">Separa varias direcciones con coma. Formato: nombre@dominio.com o Nombre &lt;nombre@dominio.com&gt;.</p>
+      <p class="panel-error address-error" id="compose-to-error" data-address-error="to" role="alert" hidden></p>
     </div>
     {% endif %}
 
     <div class="compose-row-2">
       <div class="panel-field">
         <label for="compose-cc">CC</label>
-        <input id="compose-cc" type="text" name="cc" value="{{ cc_value }}" placeholder="opcional" autocomplete="off">
+        <input id="compose-cc" type="text" name="cc" value="{{ cc_value }}" placeholder="opcional" autocomplete="off" data-address-input="cc" aria-describedby="compose-cc-error">
+        <p class="panel-error address-error" id="compose-cc-error" data-address-error="cc" role="alert" hidden></p>
       </div>
       <div class="panel-field">
         <label for="compose-bcc">CCO</label>
-        <input id="compose-bcc" type="text" name="bcc" value="{{ bcc_value }}" placeholder="opcional" autocomplete="off">
+        <input id="compose-bcc" type="text" name="bcc" value="{{ bcc_value }}" placeholder="opcional" autocomplete="off" data-address-input="bcc" aria-describedby="compose-bcc-error">
+        <p class="panel-error address-error" id="compose-bcc-error" data-address-error="bcc" role="alert" hidden></p>
       </div>
     </div>
 
     <div class="panel-field">
       <label for="compose-subject">Asunto</label>
       <input id="compose-subject" type="text" name="subject" value="{{ subject_value }}" maxlength="300"{% if modo == "responder" %} readonly{% endif %}>
+    </div>
+
+    <div class="panel-field panel-field--check">
+      <label class="panel-check"><input type="checkbox" name="solicitar_lectura" value="1"{% if request.POST.solicitar_lectura %} checked{% endif %}> Solicitar confirmación de lectura</label>
+      <p class="panel-muted">Pide al cliente del destinatario un recibo al abrir el mensaje. Depende de su cliente y de que acepte enviarlo (Gmail normalmente no lo envía). La confirmación de entrega es automática.</p>
     </div>
 
     <div class="panel-field">
@@ -135,11 +143,12 @@
     </fieldset>
 
     <div class="compose-actions">
-      <button type="submit" name="accion" value="enviar" class="btn btn--primary">{% if modo == "reenviar" %}Reenviar correo{% elif modo == "responder" %}Enviar respuesta{% else %}Enviar mensaje{% endif %}</button>
+      <button type="submit" name="accion" value="enviar" class="btn btn--primary" data-send-button>{% if modo == "reenviar" %}Reenviar correo{% elif modo == "responder" %}Enviar respuesta{% else %}Enviar mensaje{% endif %}</button>
       {% if autosave %}
       <button type="submit" name="accion" value="borrador" class="btn" data-save-draft>Guardar borrador</button>
-      <span class="panel-muted compose-status" data-save-status role="status" aria-live="polite"></span>
       {% endif %}
+      <span class="panel-muted compose-send-hint" data-send-hint role="status" aria-live="polite"></span>
+      {% if autosave %}<span class="panel-muted compose-status" data-save-status role="status" aria-live="polite"></span>{% endif %}
     </div>
   </form>
 </div>

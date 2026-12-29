@@ -225,6 +225,22 @@ candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login.
   scripts ni iframes) e imágenes remotas bloqueadas tras proxy privado,
   respuestas, reenvíos,
   borradores con autosave, envío, etiquetas y adjuntos.
+- **Seguimiento y línea de tiempo:** cada mensaje del hilo muestra su línea de
+  tiempo. En enviados: **Enviado → Entregado / Retrasado / Rebotado / Fallido →
+  Confirmación de lectura solicitada → Abierto (estimado) → Lectura confirmada**.
+  En recibidos: **Recibido → Copia local guardada → Leído en el panel →
+  Respondido**. La entrega se actualiza con los webhooks de Resend
+  (`email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.failed`,
+  `email.suppressed`, `email.opened`, `email.clicked` e `inbox.email.sent`).
+- **Confirmación de lectura:** casilla opcional en el compositor que añade la
+  cabecera `Disposition-Notification-To`; si el cliente del destinatario envía
+  el recibo MDN, se cruza por `Original-Message-ID` y se marca la lectura
+  confirmada. Gmail normalmente lo ignora; Outlook/Apple pueden preguntar. La
+  apertura estimada por píxel solo aparece si activas Open Tracking en Resend.
+- **Validación de destinatarios:** en el compositor (Para/CC/CCO) se valida el
+  formato en vivo, se marca `aria-invalid` con el motivo y se bloquea **Enviar**
+  hasta que todas las direcciones sean válidas y haya mensaje; el servidor repite
+  la validación con la misma regla (acepta `Nombre <correo@dominio.com>`).
 - **Compositor:** editor TipTap autoalojado con fuentes seguras para correo,
   tamaños, colores, listas, citas, alineación, enlaces y botón CTA. Incluye
   botones **Adjuntar CV (Español)** y **Adjuntar CV (English)** (usan

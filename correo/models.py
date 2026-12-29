@@ -131,6 +131,9 @@ class MensajeEntrante(models.Model):
     envelope_to = models.CharField(max_length=320, blank=True, default="")
     archivo_crudo = models.CharField(max_length=500, blank=True, default="")
     huella = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    es_confirmacion_lectura = models.BooleanField(default=False)
+    original_message_id = models.CharField(max_length=255, blank=True, default="")
+    disposicion = models.CharField(max_length=200, blank=True, default="")
     creado = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -162,6 +165,107 @@ class AdjuntoEntrante(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+class EnvioCorreo(models.Model):
+    """Seguimiento de un correo enviado desde el panel o el Inbox."""
+
+    ESTADO_ENVIADO = "enviado"
+    ESTADO_ENTREGADO = "entregado"
+    ESTADO_RETRASADO = "retrasado"
+    ESTADO_REBOTADO = "rebotado"
+    ESTADO_FALLIDO = "fallido"
+    ESTADO_SUPRIMIDO = "suprimido"
+    ESTADOS = [
+        (ESTADO_ENVIADO, "Enviado"),
+        (ESTADO_ENTREGADO, "Entregado"),
+        (ESTADO_RETRASADO, "Retrasado"),
+        (ESTADO_REBOTADO, "Rebotado"),
+        (ESTADO_FALLIDO, "Fallido"),
+        (ESTADO_SUPRIMIDO, "Suprimido"),
+    ]
+
+    resend_email_id = models.CharField(max_length=120, unique=True)
+    thread_id = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    message_id = models.CharField(max_length=255, blank=True, default="", db_index=True)
+    destinatarios = models.TextField(blank=True, default="")
+    asunto = models.CharField(max_length=300, blank=True, default="")
+    origen = models.CharField(max_length=20, blank=True, default="")
+    estado = models.CharField(max_length=16, choices=ESTADOS, default=ESTADO_ENVIADO)
+    lectura_solicitada = models.BooleanField(default=False)
+    lectura_confirmada_en = models.DateTimeField(null=True, blank=True)
+    lectura_detalle = models.CharField(max_length=200, blank=True, default="")
+    abierto_en = models.DateTimeField(null=True, blank=True)
+    ultima_apertura_en = models.DateTimeField(null=True, blank=True)
+    aperturas = models.PositiveIntegerField(default=0)
+    enviado_en = models.DateTimeField(default=timezone.now)
+    entregado_en = models.DateTimeField(null=True, blank=True)
+    rebotado_en = models.DateTimeField(null=True, blank=True)
+    creado = models.DateTimeField(auto_now_add=True)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-enviado_en", "-id"]
+        verbose_name = "envío de correo"
+        verbose_name_plural = "envíos de correo"
+
+    def __str__(self):
+        return f"{self.asunto or self.resend_email_id} ({self.estado})"
+
+
+class EventoCorreo(models.Model):
+    """Evento individual de la línea de tiempo de un correo."""
+
+    DIRECCIONES = [("enviado", "Enviado"), ("recibido", "Recibido")]
+    TIPOS = [
+        ("enviado", "Enviado"),
+        ("entregado", "Entregado"),
+        ("retrasado", "Retrasado"),
+        ("rebotado", "Rebotado"),
+        ("fallido", "Fallido"),
+        ("suprimido", "Suprimido"),
+        ("abierto", "Abierto (estimado)"),
+        ("clic", "Clic en enlace"),
+        ("lectura_solicitada", "Confirmación de lectura solicitada"),
+        ("lectura_confirmada", "Lectura confirmada por el destinatario"),
+        ("recibido", "Recibido"),
+        ("copia_local", "Copia local guardada"),
+        ("leido_panel", "Leído en el panel"),
+        ("respondido", "Respondido"),
+    ]
+
+    envio = models.ForeignKey(
+        EnvioCorreo,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="eventos",
+    )
+    thread_id = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    resend_email_id = models.CharField(max_length=120, blank=True, default="", db_index=True)
+    message_id = models.CharField(max_length=255, blank=True, default="", db_index=True)
+    direccion = models.CharField(max_length=10, choices=DIRECCIONES, default="enviado")
+    tipo = models.CharField(max_length=24, choices=TIPOS)
+    ocurrido = models.DateTimeField(default=timezone.now, db_index=True)
+    detalle = models.CharField(max_length=300, blank=True, default="")
+    origen = models.CharField(max_length=30, blank=True, default="")
+    externo_id = models.CharField(max_length=180, blank=True, default="")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["ocurrido", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["externo_id", "tipo"],
+                condition=~models.Q(externo_id=""),
+                name="correo_evento_correo_externo_unico",
+            )
+        ]
+        verbose_name = "evento de correo"
+        verbose_name_plural = "eventos de correo"
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} {self.ocurrido:%Y-%m-%d %H:%M}"
 
 
 class EventoCuota(models.Model):

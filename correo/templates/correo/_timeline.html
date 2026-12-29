@@ -1,0 +1,18 @@
+{% if timeline %}
+<ol class="email-timeline" aria-label="Línea de tiempo del mensaje">
+  {% for paso in timeline %}
+  <li class="timeline-step timeline-step--{{ paso.estado }}{% if paso.pendiente %} timeline-step--pending{% endif %}" data-timeline-step="{{ paso.tipo }}">
+    <span class="timeline-dot" aria-hidden="true"></span>
+    <span class="timeline-body">
+      <span class="timeline-label">{{ paso.etiqueta }}</span>
+      {% if paso.pendiente %}
+      <span class="timeline-time">Pendiente</span>
+      {% else %}
+      <time class="timeline-time" datetime="{{ paso.iso }}">{{ paso.hora }}</time>
+      {% endif %}
+      {% if paso.detalle %}<span class="timeline-detail">{{ paso.detalle }}</span>{% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}

@@ -222,6 +222,93 @@
       return Boolean((html && html.value.trim()) || (text && text.value.trim()));
     }
 
+    /* Validación de destinatarios con el mismo formato que el servidor */
+    var EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+    var modo = form.getAttribute("data-modo") || "nuevo";
+    var submitButton = $("[data-send-button]", form);
+    var sendHint = $("[data-send-hint]", form);
+    var addressInputs = $$("[data-address-input]", form);
+    var touched = {};
+
+    function evaluateAddress(input, showEmptyError) {
+      var name = input.getAttribute("data-address-input");
+      var value = input.value.trim();
+      var required = name === "to" && modo !== "responder";
+      var valid = true;
+      var message = "";
+      if (!value) {
+        if (required) {
+          valid = false;
+          message = "Escribe al menos un destinatario.";
+        }
+      } else {
+        var chunks = value.split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        for (var i = 0; i < chunks.length; i++) {
+          var chunk = chunks[i];
+          var addr = chunk;
+          var m = chunk.match(/^(.*)<([^<>]+)>$/);
+          if (m) {
+            if (/[<>]/.test(m[1].trim())) { valid = false; message = "Correo inválido: «" + chunk + "». Ejemplo: nombre@dominio.com"; break; }
+            addr = m[2].trim();
+          } else if (/[<>]/.test(chunk)) {
+            valid = false; message = "Correo inválido: «" + chunk + "». Ejemplo: nombre@dominio.com"; break;
+          }
+          if (!EMAIL_RE.test(addr)) {
+            valid = false; message = "Correo inválido: «" + chunk + "». Ejemplo: nombre@dominio.com"; break;
+          }
+        }
+      }
+      var shouldShow = Boolean(message) && (value !== "" || showEmptyError || touched[name]);
+      return { valid: valid, message: message, shouldShow: shouldShow };
+    }
+
+    function refreshAddressUI(showEmptyError) {
+      var allValid = true;
+      addressInputs.forEach(function (input) {
+        var name = input.getAttribute("data-address-input");
+        var result = evaluateAddress(input, showEmptyError);
+        if (!result.valid) allValid = false;
+        var errorEl = form.querySelector('[data-address-error="' + name + '"]');
+        if (errorEl) {
+          errorEl.textContent = result.shouldShow ? result.message : "";
+          errorEl.hidden = !result.shouldShow;
+        }
+        input.setAttribute("aria-invalid", result.shouldShow ? "true" : "false");
+      });
+      return allValid;
+    }
+
+    function updateSendState() {
+      var validAddr = refreshAddressUI(false);
+      var bodyOk = hasBody();
+      if (submitButton) {
+        if (!validAddr || !bodyOk) submitButton.setAttribute("disabled", "");
+        else submitButton.removeAttribute("disabled");
+      }
+      if (sendHint) {
+        if (!validAddr) {
+          var toInput = form.querySelector('[data-address-input="to"]');
+          var emptyRequired = toInput && modo !== "responder" && !toInput.value.trim() && !touched.to;
+          sendHint.textContent = emptyRequired
+            ? "Escribe un destinatario válido para poder enviar."
+            : "Corrige los destinatarios para poder enviar.";
+        } else if (!bodyOk) {
+          sendHint.textContent = "Escribe el mensaje para poder enviar.";
+        } else {
+          sendHint.textContent = "";
+        }
+      }
+    }
+
+    addressInputs.forEach(function (input) {
+      var name = input.getAttribute("data-address-input");
+      input.addEventListener("input", updateSendState);
+      input.addEventListener("blur", function () {
+        touched[name] = true;
+        updateSendState();
+      });
+    });
+
     function scheduleSave() {
       if (!autosave) return;
       dirty = true;
@@ -297,7 +384,10 @@
       }
       scheduleSave();
     });
-    form.addEventListener("correo:change", scheduleSave);
+    form.addEventListener("correo:change", function () {
+      updateSendState();
+      scheduleSave();
+    });
     var saveButton = $("[data-save-draft]", form);
     if (saveButton) {
       saveButton.addEventListener("click", function (event) {
@@ -309,7 +399,24 @@
     }
     form.addEventListener("submit", function (event) {
       var submitter = event.submitter;
-      var accion = submitter ? submitter.value : "";
+      var accion = submitter ? submitter.value : "enviar";
+      if (accion === "enviar") {
+        var valid = refreshAddressUI(true);
+        updateSendState();
+        if (!valid || !hasBody()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          var firstInvalid = addressInputs.find(function (input) {
+            return input.getAttribute("aria-invalid") === "true";
+          });
+          if (firstInvalid) firstInvalid.focus();
+          else {
+            var editorEl = form.querySelector(".ProseMirror");
+            if (editorEl) editorEl.focus();
+          }
+          return;
+        }
+      }
       window.clearTimeout(timer);
       if (accion === "enviar" || accion === "borrador") {
         submitIntent = true;
@@ -324,6 +431,7 @@
       setStatus("Los cambios se guardan como borrador automáticamente.");
     }
     refreshFileList();
+    updateSendState();
   }
 
   function initAll() {

@@ -28,7 +28,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import (
     FileResponse,
     Http404,
@@ -47,12 +47,14 @@ from django.views.decorators.http import require_POST
 from portfolio.context_processors import DEFAULT_CV_EN, DEFAULT_CV_ES
 from portfolio.models import Profile
 
-from . import analysis, mime, quota, resend_client, sanitize
+from . import analysis, mime, quota, resend_client, sanitize, tracking
 from .forms import ContactoForm, EventoForm, TareaForm
 from .models import (
     AdjuntoEntrante,
     Contacto,
+    EnvioCorreo,
     EventoCalendario,
+    EventoCorreo,
     EventoCuota,
     EventoWebhook,
     MensajeEntrante,
@@ -218,13 +220,39 @@ def _fmt_dt(value) -> str:
     return timezone.localtime(dt).strftime("%d/%m/%Y %H:%M")
 
 
+EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$"
+)
+
+
 def _parse_addresses(raw: str) -> list[str]:
     items = []
     for chunk in re.split(r"[;,]\s*", raw or ""):
         chunk = chunk.strip()
         if not chunk:
             continue
-        name, addr = parseaddr(chunk)
+        if "<" in chunk or ">" in chunk:
+            match = re.match(r"^([^<>]*)<([^<>]+)>$", chunk)
+            if not match:
+                raise ValueError(f"Correo inválido: {chunk}")
+            name = match.group(1).strip()
+            addr = match.group(2).strip()
+            if any(ch in chunk for ch in "\r\n"):
+                raise ValueError(f"Correo inválido: {chunk}")
+        else:
+            if any(ch.isspace() for ch in chunk):
+                raise ValueError(f"Correo inválido: {chunk}")
+            name = ""
+            addr = chunk
+        if (
+            not addr
+            or any(ch.isspace() for ch in addr)
+            or ".." in addr
+            or addr.startswith(".")
+            or addr.split("@", 1)[0].endswith(".")
+            or not EMAIL_RE.fullmatch(addr)
+        ):
+            raise ValueError(f"Correo inválido: {chunk}")
         try:
             validate_email(addr)
         except ValidationError as exc:
@@ -358,6 +386,7 @@ def bandeja(request):
 
 def _preparar_correos(thread_id, raw_emails):
     message_ids = [e.get("message_id") for e in raw_emails if e.get("message_id")]
+    email_ids = [e.get("id") for e in raw_emails if e.get("id")]
     locales = {}
     if message_ids:
         for msg in (
@@ -366,6 +395,23 @@ def _preparar_correos(thread_id, raw_emails):
             .order_by("creado")
         ):
             locales[msg.message_id] = msg
+
+    envios_por_id = {}
+    envios_por_msg = {}
+    for envio in EnvioCorreo.objects.filter(resend_email_id__in=email_ids):
+        envios_por_id[envio.resend_email_id] = envio
+        if envio.message_id:
+            envios_por_msg[envio.message_id] = envio
+    if message_ids:
+        for envio in EnvioCorreo.objects.filter(message_id__in=message_ids):
+            envios_por_msg[envio.message_id] = envio
+
+    condiciones = Q(thread_id=thread_id)
+    if email_ids:
+        condiciones |= Q(resend_email_id__in=email_ids)
+    if message_ids:
+        condiciones |= Q(message_id__in=message_ids)
+    eventos_hilo = list(EventoCorreo.objects.filter(condiciones))
 
     prepared = []
     for email in raw_emails:
@@ -396,11 +442,38 @@ def _preparar_correos(thread_id, raw_emails):
             )
         from_raw = email.get("from") or ""
         from_name, from_email = parseaddr(from_raw)
+        es_outbound = (email.get("direction") or "") == "outbound"
+        envio = envios_por_id.get(email.get("id") or "") or envios_por_msg.get(
+            email.get("message_id") or ""
+        )
+        eventos_email = []
+        vistos_pk = set()
+        for ev in eventos_hilo:
+            coincide = False
+            if envio and ev.envio_id == envio.pk:
+                coincide = True
+            elif ev.resend_email_id and ev.resend_email_id == email.get("id"):
+                coincide = True
+            elif (
+                ev.message_id
+                and ev.message_id == email.get("message_id")
+                and ev.direccion == ("enviado" if es_outbound else "recibido")
+            ):
+                coincide = True
+            if coincide and ev.pk not in vistos_pk:
+                vistos_pk.add(ev.pk)
+                eventos_email.append(ev)
+        linea_tiempo = tracking.construir_linea_tiempo(
+            email, raw_emails, eventos_email, envio
+        )
         prepared.append(
             {
                 "id": email.get("id"),
                 "direction": email.get("direction") or "",
-                "is_outbound": email.get("direction") == "outbound",
+                "is_outbound": es_outbound,
+                "envio": envio,
+                "timeline": linea_tiempo,
+                "estado_envio": envio.estado if envio else "",
                 "from_raw": from_raw,
                 "from_name": from_name or from_email or from_raw,
                 "from_email": from_email,
@@ -459,13 +532,27 @@ def hilo(request, thread_id):
         thread = client.get_thread(thread_id) or {}
         labels = _labels_seguras(client.list_labels().get("data", []))
         raw_emails = client.list_thread_emails(thread_id).get("data", [])
-        emails = _preparar_correos(thread_id, raw_emails)
         if not thread.get("read"):
             try:
                 client.update_thread(thread_id, read=True)
                 thread["read"] = True
+                ahora_lectura = timezone.now()
+                for item in raw_emails:
+                    if (item.get("direction") or "") == "inbound" and not item.get("read"):
+                        tracking.registrar_evento(
+                            tipo="leido_panel",
+                            direccion="recibido",
+                            ocurrido=ahora_lectura,
+                            detalle="Abierto en el panel",
+                            origen="panel",
+                            externo_id=f"leido:{item.get('id')}",
+                            thread_id=thread_id,
+                            resend_email_id=item.get("id") or "",
+                            message_id=item.get("message_id") or "",
+                        )
             except ResendError:
                 pass
+        emails = _preparar_correos(thread_id, raw_emails)
     except ResendError as exc:
         error = exc.message
 
@@ -671,6 +758,16 @@ def _guardar_borrador(client, request, modo, thread_id, email_id):
     return {"draft_id": new_id, "data": data}, ""
 
 
+def _lectura_solicitada(request) -> bool:
+    return request.POST.get("solicitar_lectura") in {"1", "on", "true", "si", "sí"}
+
+
+def _cabeceras_lectura(solicitada: bool):
+    if not solicitada:
+        return None
+    return {"Disposition-Notification-To": settings.RESEND_INBOX_ADDRESS}
+
+
 def _reply_subject(subject: str) -> str:
     base = (subject or "").strip()
     return base if re.match(r"^(re|rv):", base, re.I) else f"Re: {base}".strip()
@@ -743,7 +840,8 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                 error = "Escribe al menos un destinatario."
             if not error:
                 try:
-                    client.forward(
+                    lectura = _lectura_solicitada(request)
+                    respuesta = client.forward(
                         thread_id,
                         email_id,
                         to=data["to"],
@@ -753,7 +851,20 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                         text=data["text"] or None,
                         subject=data["subject"] or None,
                         attachments=data["attachments"] or None,
+                        headers=_cabeceras_lectura(lectura),
                     )
+                    try:
+                        tracking.registrar_envio_panel(
+                            client,
+                            (respuesta or {}).get("id"),
+                            thread_id=thread_id,
+                            origen="reenviar",
+                            lectura_solicitada=lectura,
+                            destinatarios=data["to"] + data["cc"] + data["bcc"],
+                            asunto=data["subject"] or ((original or {}).get("subject") or ""),
+                        )
+                    except Exception:  # noqa: BLE001
+                        pass
                     quota.registrar_evento(
                         EventoCuota.TIPO_ENVIADO,
                         origen="panel",
@@ -857,7 +968,20 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                 )
             draft_id = result["draft_id"]
             data = result["data"]
-            client.send_draft(draft_id)
+            lectura = _lectura_solicitada(request)
+            respuesta = client.send_draft(draft_id, headers=_cabeceras_lectura(lectura))
+            try:
+                tracking.registrar_envio_panel(
+                    client,
+                    (respuesta or {}).get("id"),
+                    thread_id=thread_id if modo == "responder" else "",
+                    origen=modo,
+                    lectura_solicitada=lectura,
+                    destinatarios=data["to"] + data["cc"] + data["bcc"],
+                    asunto=data["subject"],
+                )
+            except Exception:  # noqa: BLE001
+                pass
             if modo == "responder":
                 cantidad = 1 + len(data["cc"]) + len(data["bcc"])
             else:
@@ -1220,14 +1344,19 @@ def webhook_resend(request):
             "payload": payload if len(raw) <= 100000 else {"truncated": True},
         },
     )
-    if created and event.tipo == "inbox.email.received":
+    if created:
+        if event.tipo == "inbox.email.received":
+            try:
+                quota.registrar_evento(
+                    EventoCuota.TIPO_RECIBIDO,
+                    origen="resend",
+                    cantidad=1,
+                    externo_id=f"resend:{event_id}",
+                )
+            except Exception:  # noqa: BLE001
+                pass
         try:
-            quota.registrar_evento(
-                EventoCuota.TIPO_RECIBIDO,
-                origen="resend",
-                cantidad=1,
-                externo_id=f"resend:{event_id}",
-            )
+            tracking.procesar_evento_resend(payload, event_id)
         except Exception:  # noqa: BLE001
             pass
     return JsonResponse({"ok": True})

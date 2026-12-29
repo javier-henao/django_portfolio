@@ -93,7 +93,10 @@ class FakeResend:
         self.drafts = {}
         self.calls = []
         self.sent = []
+        self.sent_headers = {}
+        self.sent_emails = {}
         self.forwarded = []
+        self.forward_headers = {}
         self.updated_threads = []
         self.labels_set = []
         self._counter = 0
@@ -164,10 +167,27 @@ class FakeResend:
         self.drafts.setdefault(draft_id, {}).update(fields)
         return {"id": draft_id}
 
-    def send_draft(self, draft_id):
-        self.sent.append((draft_id, copy.deepcopy(self.drafts.get(draft_id, {}))))
-        self.calls.append(("send_draft", draft_id))
-        return {"id": self._next("email")}
+    def send_draft(self, draft_id, headers=None):
+        draft = copy.deepcopy(self.drafts.get(draft_id, {}))
+        email_id = self._next("email")
+        self.sent.append((draft_id, draft))
+        self.sent_headers[draft_id] = copy.deepcopy(headers or {})
+        self.calls.append(("send_draft", {"draft_id": draft_id, "headers": headers}))
+        self.sent_emails[email_id] = {
+            "id": email_id,
+            "message_id": f"<{email_id}@javierhenao.com>",
+            "to": draft.get("to") or ["contacto@javierhenao.com"],
+            "subject": draft.get("subject") or "(Sin asunto)",
+            "last_event": "sent",
+        }
+        return {"id": email_id}
+
+    def get_email(self, email_id):
+        from .resend_client import ResendError
+
+        if email_id not in self.sent_emails:
+            raise ResendError("Correo no encontrado", status=404)
+        return copy.deepcopy(self.sent_emails[email_id])
 
     def delete_draft(self, draft_id):
         self.drafts.pop(draft_id, None)
@@ -178,8 +198,18 @@ class FakeResend:
         return {"id": self._next("email")}
 
     def forward(self, thread_id, email_id, **kwargs):
+        new_id = self._next("email")
+        headers = kwargs.pop("headers", None)
         self.forwarded.append({"thread_id": thread_id, "email_id": email_id, **kwargs})
-        return {"id": self._next("email")}
+        self.forward_headers[new_id] = copy.deepcopy(headers or {})
+        self.sent_emails[new_id] = {
+            "id": new_id,
+            "message_id": f"<{new_id}@javierhenao.com>",
+            "to": kwargs.get("to") or [],
+            "subject": kwargs.get("subject") or "(Sin asunto)",
+            "last_event": "sent",
+        }
+        return {"id": new_id}
 
     def metrics(self, *, start_date, end_date, timezone_name="UTC", metrics=("sent", "received")):
         return {"totals": {"sent": 3, "received": 5}}

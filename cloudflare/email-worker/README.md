@@ -34,8 +34,13 @@ manda una copia firmada al panel Django para respaldo y análisis de adjuntos.
      `RESEND_INBOX_ADDRESS=contacto@javierhenao.com`.
 6. **Resend → Webhooks → Add Webhook**
    - URL: `https://javierhenao.com/panel/correo/webhooks/resend/`
-   - Evento: `inbox.email.received`.
+   - Eventos: `inbox.email.received` (obligatorio) y, para la línea de tiempo de
+     entrega/lectura: `inbox.email.sent`, `email.sent`, `email.delivered`,
+     `email.delivery_delayed`, `email.bounced`, `email.failed`,
+     `email.suppressed`, `email.opened` y `email.clicked`.
    - Copia el signing secret (`whsec_…`) a `RESEND_WEBHOOK_SECRET` en Railway.
+   - `email.opened` solo llega si activas **Open Tracking** en Resend para
+     `javierhenao.com` (añade el CNAME de tracking que indique Resend).
 7. **DNS (Cloudflare)** — añade DMARC si no existe:
    - Tipo `TXT`, nombre `_dmarc`, valor
      `v=DMARC1; p=none; rua=mailto:contacto@javierhenao.com`.
