@@ -1,0 +1,199 @@
+"""Recepción y almacenamiento privado de copias locales de correo entrante."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import uuid
+from datetime import datetime, timezone as dt_timezone
+from email import policy
+from email.parser import BytesParser
+from email.utils import parseaddr, parsedate_to_datetime
+from pathlib import Path
+
+from django.conf import settings
+from django.utils import timezone
+
+from .models import AdjuntoEntrante, MensajeEntrante
+
+MAX_ADJUNTOS = 30
+
+
+def private_root() -> Path:
+    root = Path(settings.PRIVATE_MAIL_ROOT)
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def safe_join(relative: str) -> Path:
+    root = private_root().resolve()
+    candidate = (root / relative).resolve()
+    if root != candidate and root not in candidate.parents:
+        raise ValueError("Ruta privada inválida")
+    return candidate
+
+
+def safe_filename(name: str, fallback: str = "adjunto.bin") -> str:
+    base = os.path.basename((name or "").replace("\\", "/")).strip()
+    base = re.sub(r"[\x00-\x1f\x7f]+", "", base)
+    base = re.sub(r'[<>:"/\\|?*]+', "_", base)
+    base = base.strip(". ") or fallback
+    return base[:180]
+
+
+def _decode_header(value) -> str:
+    if value is None:
+        return ""
+    try:
+        return str(value)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def parse_raw_email(raw_bytes: bytes):
+    """Extrae metadatos, cuerpos y adjuntos de un mensaje MIME crudo."""
+    msg = BytesParser(policy=policy.default).parsebytes(raw_bytes)
+
+    def header(name):
+        try:
+            return _decode_header(msg.get(name, ""))
+        except Exception:  # noqa: BLE001
+            return ""
+
+    from_header = header("From")
+    from_name, from_email = parseaddr(from_header)
+    to_header = header("To")
+    cc_header = header("Cc")
+    subject = header("Subject")
+    message_id = header("Message-ID").strip()
+    date_raw = header("Date")
+    fecha = None
+    if date_raw:
+        try:
+            fecha = parsedate_to_datetime(date_raw)
+            if fecha and fecha.tzinfo is None:
+                fecha = fecha.replace(tzinfo=dt_timezone.utc)
+        except Exception:  # noqa: BLE001
+            fecha = None
+
+    text_parts = []
+    html_parts = []
+    attachments = []
+    for part in msg.walk():
+        if part.is_multipart():
+            continue
+        content_type = part.get_content_type()
+        disposition = (part.get_content_disposition() or "").lower()
+        filename = part.get_filename()
+        payload = None
+        try:
+            payload = part.get_payload(decode=True) or b""
+        except Exception:  # noqa: BLE001
+            payload = b""
+
+        is_attachment = bool(filename) or disposition == "attachment"
+        if is_attachment:
+            if len(attachments) < MAX_ADJUNTOS:
+                attachments.append(
+                    {
+                        "filename": safe_filename(filename or f"adjunto-{len(attachments) + 1}"),
+                        "content_type": content_type,
+                        "data": payload,
+                    }
+                )
+            continue
+        if content_type == "text/plain":
+            charset = part.get_content_charset() or "utf-8"
+            try:
+                text_parts.append(payload.decode(charset, errors="replace"))
+            except LookupError:
+                text_parts.append(payload.decode("utf-8", errors="replace"))
+        elif content_type == "text/html":
+            charset = part.get_content_charset() or "utf-8"
+            try:
+                html_parts.append(payload.decode(charset, errors="replace"))
+            except LookupError:
+                html_parts.append(payload.decode("utf-8", errors="replace"))
+
+    recipients = ", ".join(
+        part.strip()
+        for part in (to_header, cc_header)
+        if part and part.strip()
+    )
+    return {
+        "from_header": from_header,
+        "from_name": from_name,
+        "from_email": from_email.lower() if from_email else "",
+        "to_header": to_header,
+        "destinatarios": recipients,
+        "subject": subject.strip(),
+        "message_id": message_id,
+        "fecha": fecha,
+        "text_body": "\n\n".join(p for p in text_parts if p.strip()),
+        "html_body": "\n".join(p for p in html_parts if p.strip()),
+        "attachments": attachments,
+    }
+
+
+def guardar_entrante(raw_bytes: bytes, envelope_from="", envelope_to=""):
+    """Guarda una copia local deduplicada. Devuelve (mensaje, creado)."""
+    huella = hashlib.sha256(raw_bytes).hexdigest()
+    parsed = parse_raw_email(raw_bytes)
+
+    if parsed["message_id"]:
+        existing = MensajeEntrante.objects.filter(
+            message_id=parsed["message_id"], envelope_to=envelope_to or ""
+        ).first()
+        if existing:
+            return existing, False
+    else:
+        existing = MensajeEntrante.objects.filter(
+            huella=huella, envelope_to=envelope_to or ""
+        ).first()
+        if existing:
+            return existing, False
+
+    folder = f"inbound/{uuid.uuid4().hex}"
+    base_dir = safe_join(folder)
+    adj_dir = base_dir / "adjuntos"
+    adj_dir.mkdir(parents=True, exist_ok=True)
+    raw_rel = f"{folder}/mensaje.eml"
+    (base_dir / "mensaje.eml").write_bytes(raw_bytes)
+
+    sent_date = parsed["fecha"] or timezone.now()
+    if timezone.is_naive(sent_date):
+        sent_date = timezone.make_aware(sent_date, dt_timezone.utc)
+
+    mensaje = MensajeEntrante.objects.create(
+        message_id=parsed["message_id"][:255],
+        remitente=(parsed["from_header"] or parsed["from_email"])[:320],
+        destinatarios=parsed["destinatarios"],
+        asunto=parsed["subject"][:500],
+        fecha=sent_date,
+        tamano=len(raw_bytes),
+        cuerpo_texto=parsed["text_body"],
+        cuerpo_html=parsed["html_body"],
+        envelope_from=(envelope_from or "")[:320],
+        envelope_to=(envelope_to or "")[:320],
+        archivo_crudo=raw_rel,
+        huella=huella,
+    )
+
+    for index, item in enumerate(parsed["attachments"], start=1):
+        data = item["data"] or b""
+        rel = f"{folder}/adjuntos/{index:02d}_{item['filename']}"
+        try:
+            target = safe_join(rel)
+            target.write_bytes(data)
+        except Exception:  # noqa: BLE001
+            rel = ""
+        AdjuntoEntrante.objects.create(
+            mensaje=mensaje,
+            nombre=item["filename"],
+            content_type=(item["content_type"] or "")[:160],
+            tamano=len(data),
+            sha256=hashlib.sha256(data).hexdigest(),
+            ruta=rel,
+        )
+    return mensaje, True

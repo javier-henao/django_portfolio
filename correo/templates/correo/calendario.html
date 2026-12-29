@@ -1,0 +1,70 @@
+{% extends "correo/base.html" %}
+{% block title %}Calendario{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Agenda</p>
+      <h1>Calendario</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn--primary" href="{% url 'correo:evento_nuevo' %}">Nuevo evento</a>
+    </div>
+  </header>
+
+  <div class="panel-calendar-layout">
+    <section class="panel-card calendar-card" aria-labelledby="calendar-month">
+      <div class="calendar-head">
+        <a class="btn btn--sm" href="{% url 'correo:calendario' %}?anio={{ prev_anio }}&amp;mes={{ prev_mes }}" aria-label="Mes anterior">←</a>
+        <h2 id="calendar-month">{{ nombre_mes|capfirst }} {{ anio }}</h2>
+        <a class="btn btn--sm" href="{% url 'correo:calendario' %}?anio={{ next_anio }}&amp;mes={{ next_mes }}" aria-label="Mes siguiente">→</a>
+        <a class="btn btn--sm" href="{% url 'correo:calendario' %}">Hoy</a>
+      </div>
+      <div class="calendar-scroll">
+        <table class="calendar-grid">
+          <thead>
+            <tr>{% for dia in dias_semana %}<th scope="col">{{ dia }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for semana in semanas %}
+            <tr>
+              {% for celda in semana %}
+              <td class="calendar-cell{% if not celda.en_mes %} is-outside{% endif %}{% if celda.es_hoy %} is-today{% endif %}">
+                <div class="calendar-daynum">
+                  <span>{% if celda.es_hoy %}<span class="visually-hidden">Hoy: </span>{% endif %}{{ celda.fecha|date:"j" }}</span>
+                  <a class="calendar-add" href="{% url 'correo:evento_nuevo' %}?inicio={{ celda.fecha|date:'Y-m-d' }}T09:00&amp;fin={{ celda.fecha|date:'Y-m-d' }}T10:00" aria-label="Crear evento el {{ celda.fecha|date:'d/m/Y' }}">+</a>
+                </div>
+                {% for ev in celda.eventos %}
+                <a class="calendar-event" href="{% url 'correo:evento_editar' ev.pk %}">
+                  <time>{{ ev.inicio|date:"H:i" }}</time> {{ ev.titulo }}
+                </a>
+                {% endfor %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel-card" aria-labelledby="proximos-eventos">
+      <h2 id="proximos-eventos">Próximos eventos</h2>
+      {% if proximos %}
+      <ul class="panel-list-rows">
+        {% for ev in proximos %}
+        <li class="event-row">
+          <span class="event-date">{{ ev.inicio_local }}{% if ev.fin_local %} – {{ ev.fin_local }}{% endif %}</span>
+          <a href="{% url 'correo:evento_editar' ev.pk %}">{{ ev.titulo }}</a>
+          {% if ev.ubicacion %}<span class="panel-muted">{{ ev.ubicacion }}</span>{% endif %}
+          <span><a class="panel-link" href="{% url 'correo:evento_ics' ev.pk %}">Descargar .ics</a></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-muted">No hay eventos próximos.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

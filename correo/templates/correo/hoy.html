@@ -1,0 +1,110 @@
+{% extends "correo/base.html" %}
+{% block title %}Hoy{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Panel privado</p>
+      <h1>Hoy</h1>
+      <p class="panel-muted">{{ hoy_local|date:"l, j \d\e F \d\e Y" }}</p>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn--primary" href="{% url 'correo:redactar' %}">Redactar correo</a>
+      <a class="btn" href="{% url 'correo:tarea_nueva' %}">Nueva tarea</a>
+      <a class="btn" href="{% url 'correo:evento_nuevo' %}">Nuevo evento</a>
+    </div>
+  </header>
+
+  <div class="panel-grid-2">
+    <div class="panel-stack">
+      {% if panel_quota %}{% include "correo/_cuota.html" %}{% endif %}
+
+      <section class="panel-card" aria-labelledby="hoy-correo">
+        <div class="panel-card-head">
+          <h2 id="hoy-correo">Correo reciente</h2>
+          <a class="panel-link" href="{% url 'correo:bandeja' %}">Ver bandeja →</a>
+        </div>
+        {% if not mail_configurado %}
+        <p class="panel-muted">El correo aún no está conectado a Resend. <a href="{% url 'correo:bandeja' %}">Ver pasos de configuración</a>.</p>
+        {% elif mail_error %}
+        <div class="panel-alert panel-alert--error">{{ mail_error }}</div>
+        {% elif threads %}
+        <ul class="panel-list-rows">
+          {% for t in threads %}
+          <li>
+            <a class="panel-row-link" href="{% url 'correo:hilo' t.id %}">
+              <span class="panel-row-main">
+                <strong class="{% if not t.read %}is-unread{% endif %}">{{ t.subject|default:"(Sin asunto)" }}</strong>
+                <span class="panel-muted">{{ t.from|default:"" }}</span>
+              </span>
+              <span class="panel-row-side">{{ t.recibido_texto }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">No hay conversaciones recientes en Recibidos.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel-card" aria-labelledby="hoy-tareas">
+        <div class="panel-card-head">
+          <h2 id="hoy-tareas">Tareas pendientes</h2>
+          <a class="panel-link" href="{% url 'correo:tareas' %}">Ver todas →</a>
+        </div>
+        {% if tareas_pendientes %}
+        <ul class="panel-list-rows">
+          {% for t in tareas_pendientes %}
+          <li class="task-row{% if t.vencida %} task-row--overdue{% endif %}">
+            <form method="post" action="{% url 'correo:tarea_alternar' t.pk %}" class="task-toggle-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'correo:hoy' %}">
+              <button type="submit" class="task-check" aria-label="Marcar como completada: {{ t.titulo }}"></button>
+            </form>
+            <span class="task-title">{{ t.titulo }}</span>
+            <span class="panel-row-side">{% if t.vence %}{{ t.vence|date:"d/m/Y" }}{% else %}Sin fecha{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">No tienes tareas pendientes.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="panel-stack">
+      <section class="panel-card" aria-labelledby="hoy-eventos">
+        <div class="panel-card-head">
+          <h2 id="hoy-eventos">Próximos eventos</h2>
+          <a class="panel-link" href="{% url 'correo:calendario' %}">Calendario →</a>
+        </div>
+        {% if eventos %}
+        <ul class="panel-list-rows">
+          {% for ev in eventos %}
+          <li class="event-row">
+            <span class="event-date">{{ ev.inicio_local }}</span>
+            <a href="{% url 'correo:evento_editar' ev.pk %}">{{ ev.titulo }}</a>
+            {% if ev.ubicacion %}<span class="panel-muted">{{ ev.ubicacion }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">No hay eventos próximos. <a href="{% url 'correo:evento_nuevo' %}">Crear uno</a>.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel-card" aria-labelledby="hoy-accesos">
+        <h2 id="hoy-accesos">Accesos rápidos</h2>
+        <ul class="panel-quick-links">
+          <li><a href="{% url 'correo:redactar' %}">Redactar y adjuntar CV</a></li>
+          <li><a href="{% url 'correo:contactos' %}">Contactos</a></li>
+          <li><a href="{% url 'correo:tareas' %}">Tareas</a></li>
+          <li><a href="{% url 'correo:calendario' %}">Calendario</a></li>
+          <li><a href="{% url 'correo:archivos' %}">Analizar un archivo o adjunto</a></li>
+          <li><a href="{% url 'correo:etiquetas' %}">Etiquetas de correo</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

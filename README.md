@@ -207,6 +207,63 @@ con Mailpit). Sin `RESEND_API_KEY` ni `EMAIL_HOST`, en producción el formulario
 muestra un aviso y deja a la vista el correo y el WhatsApp; con `DEBUG=True`
 los correos se imprimen en la consola.
 
+## Panel privado (correo, agenda y archivos)
+
+Rutas bajo `/panel/` (solo superusuario, `noindex`, `Disallow: /panel/` en
+`robots.txt` y cabecera `Cache-Control: private, no-store`). Usa la misma
+cuenta y sesión que `/admin/`; el login propio está en `/panel/login/`.
+
+- **Límite de intentos:** `django-axes` bloquea 5 minutos tras 5 fallos por
+  usuario + IP (configurable con `AXES_FAILURE_LIMIT`, `AXES_COOLOFF_MINUTES`),
+  tanto en `/panel/login/` como en `/admin/login/`. La IP del cliente se toma
+  de `CF-Connecting-IP` (Cloudflare) o `REMOTE_ADDR`.
+- **Correo:** integración con **Resend Inboxes** (`/panel/correo/`): bandeja
+  por carpetas y etiquetas, búsqueda, hilos, lectura con HTML saneado e
+  imágenes remotas bloqueadas tras proxy privado, respuestas, reenvíos,
+  borradores con autosave, envío, etiquetas y adjuntos.
+- **Compositor:** editor TipTap autoalojado con fuentes seguras para correo,
+  tamaños, colores, listas, citas, alineación, enlaces y botón CTA. Incluye
+  botones **Adjuntar CV (Español)** y **Adjuntar CV (English)** (usan
+  `Profile.cv` / `Profile.cv_en` o los PDF del repositorio) y cualquier otro
+  archivo hasta 25 MB (se bloquean ejecutables y scripts).
+- **Cuota Resend:** widget en el panel con consumo diario (100) y mensual
+  (3.000) del plan Free, desglose enviados/recibidos, restantes, hora de
+  reinicio (00:00 UTC = 7:00 p. m. Colombia) y proyección mensual. Usa
+  `GET /emails/metrics` con caché de 5 minutos y un contador local de respaldo
+  alimentado por el formulario de contacto, los envíos del panel y el webhook
+  `inbox.email.received`. Límites configurables con `RESEND_DAILY_LIMIT` y
+  `RESEND_MONTHLY_LIMIT`.
+- **Archivos (`/panel/archivos/`):** análisis determinista sin IA de PDF,
+  DOCX, XLSX, PPTX, CSV, texto, imágenes, ZIP e ICS: metadatos, extracción de
+  texto, tablas, lista de ZIP y avisos (ejecutables, macros, PDF cifrados,
+  discrepancias de tipo, posibles bombas ZIP). Los adjuntos de correo se
+  analizan desde la copia local y las invitaciones `.ics` se importan al
+  calendario.
+- **Agenda:** contactos (CRUD, búsqueda, etiquetas, favoritos, autocompletado
+  de remitentes), tareas (vencimiento, prioridad, filtros, vínculo a hilo y
+  contacto) y calendario (mes y agenda, zona `America/Bogota`, exportar e
+  importar `.ics`).
+- **Webhooks:** `/panel/correo/webhooks/inbound/` recibe la copia cruda del
+  Worker de Cloudflare firmada con HMAC-SHA256 (`MAIL_INBOUND_SECRET`);
+  `/panel/correo/webhooks/resend/` verifica la firma Svix
+  (`RESEND_WEBHOOK_SECRET`) y registra eventos y recepciones para la cuota.
+- **Variables de Railway:** `RESEND_INBOX_API_KEY` (clave Full access solo
+  servidor), `RESEND_INBOX_ID`, `MAIL_INBOUND_SECRET`,
+  `RESEND_WEBHOOK_SECRET`; opcionales `RESEND_INBOX_ADDRESS`,
+  `RESEND_DAILY_LIMIT`, `RESEND_MONTHLY_LIMIT`, `PRIVATE_MAIL_MAX_BYTES`
+  (10 MiB) y `PRIVATE_MAIL_RETENTION_DAYS` (30).
+- **Configuración externa:** pasos detallados en
+  [`cloudflare/email-worker/README.md`](cloudflare/email-worker/README.md)
+  (Inbox de Resend en modo forwarding, clave Full access, Worker de Cloudflare
+  con doble reenvío, webhook de Resend y DMARC). Sin esas variables el panel
+  muestra una guía de configuración y el resto de secciones sigue operativo.
+- **Privacidad:** las copias locales de correo y adjuntos se guardan en
+  `PRIVATE_MAIL_ROOT` (`/data/private_mail` en Railway), fuera de `/media/`
+  público; no se sirven sin sesión de superusuario.
+- **Limpieza:** `python manage.py limpiar_correo_privado --dias 30` borra las
+  copias locales y adjuntos antiguos (no toca Resend ni tu correo personal).
+  Puede programarse como cron en Railway o ejecutarse desde `railway ssh`.
+
 ### Idiomas (ES / EN)
 
 - Español en `/`, `/perfil/`, `/docencia/`, `/trayectoria/`, `/proyectos/`,

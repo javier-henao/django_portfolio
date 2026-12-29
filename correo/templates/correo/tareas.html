@@ -1,0 +1,60 @@
+{% extends "correo/base.html" %}
+{% block title %}Tareas{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Agenda</p>
+      <h1>Tareas</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn--primary" href="{% url 'correo:tarea_nueva' %}">Nueva tarea</a>
+    </div>
+  </header>
+
+  <nav class="panel-tabs" aria-label="Filtrar tareas">
+    {% for item in filtros %}
+    <a href="{% url 'correo:tareas' %}?filtro={{ item.clave }}" class="panel-tab{% if filtro == item.clave %} is-active{% endif %}"{% if filtro == item.clave %} aria-current="page"{% endif %}>
+      {{ item.nombre }} <span class="panel-tab-count">{{ item.count }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <section class="panel-card" aria-labelledby="lista-tareas">
+    <h2 id="lista-tareas" class="visually-hidden">Lista de tareas</h2>
+    {% if tareas %}
+    <ul class="panel-list-rows task-list">
+      {% for t in tareas %}
+      <li class="task-row{% if t.vencida %} task-row--overdue{% endif %}{% if t.completada %} task-row--done{% endif %}">
+        <form method="post" action="{% url 'correo:tarea_alternar' t.pk %}" class="task-toggle-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="task-check{% if t.completada %} is-checked{% endif %}" aria-label="{% if t.completada %}Marcar como pendiente{% else %}Marcar como completada{% endif %}: {{ t.titulo }}" aria-pressed="{{ t.completada|yesno:'true,false' }}"></button>
+        </form>
+        <span class="task-main">
+          <a href="{% url 'correo:tarea_editar' t.pk %}" class="task-title">{{ t.titulo }}</a>
+          <span class="task-meta">
+            {% if t.vence %}<span class="badge{% if t.vencida %} badge--danger{% endif %}">{{ t.vence|date:"d/m/Y" }}{% if t.vencida %} · vencida{% endif %}</span>{% endif %}
+            <span class="badge">{{ t.get_prioridad_display }}</span>
+            {% if t.contacto %}<span class="panel-muted">{{ t.contacto.nombre }}</span>{% endif %}
+            {% if t.hilo_asunto %}<span class="panel-muted">Correo: {{ t.hilo_asunto|truncatechars:40 }}</span>{% endif %}
+          </span>
+          {% if t.notas %}<span class="panel-muted task-notes">{{ t.notas|truncatechars:140 }}</span>{% endif %}
+        </span>
+        <span class="task-actions">
+          <a class="panel-link" href="{% url 'correo:tarea_editar' t.pk %}">Editar</a>
+          <form method="post" action="{% url 'correo:tarea_eliminar' t.pk %}" data-confirm="¿Eliminar la tarea «{{ t.titulo }}»?">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="panel-link panel-link--danger">Eliminar</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="panel-muted">No hay tareas en este filtro.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

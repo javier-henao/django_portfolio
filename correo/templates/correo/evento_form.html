@@ -1,0 +1,50 @@
+{% extends "correo/base.html" %}
+{% block title %}{% if evento %}Editar evento{% else %}Nuevo evento{% endif %}{% endblock %}
+{% block content %}
+<div class="panel-wrap panel-wrap--narrow">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow"><a href="{% url 'correo:calendario' %}">← Calendario</a></p>
+      <h1>{% if evento %}Editar evento{% else %}Nuevo evento{% endif %}</h1>
+      <p class="panel-muted">Zona horaria: America/Bogota (UTC−5).</p>
+    </div>
+    <div class="panel-actions">
+      {% if evento %}<a class="btn" href="{% url 'correo:evento_ics' evento.pk %}">Descargar .ics</a>{% endif %}
+    </div>
+  </header>
+  <section class="panel-card">
+    <form method="post" class="panel-form" novalidate>
+      {% csrf_token %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+      {% if form.non_field_errors %}<div class="panel-alert panel-alert--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        {% if field.is_hidden %}
+          {{ field }}
+        {% elif field.field.widget.input_type == 'checkbox' %}
+        <div class="panel-field panel-field--check">
+          <label class="panel-check">{{ field }} {{ field.label }}</label>
+          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% else %}
+        <div class="panel-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="panel-muted">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="panel-actions">
+        <button type="submit" class="btn btn--primary">Guardar evento</button>
+        <a class="btn" href="{% url 'correo:calendario' %}">Cancelar</a>
+      </div>
+    </form>
+    {% if evento %}
+    <form method="post" action="{% url 'correo:evento_eliminar' evento.pk %}" class="danger-zone" data-confirm="¿Eliminar el evento «{{ evento.titulo }}»?">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--sm btn--danger">Eliminar evento</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

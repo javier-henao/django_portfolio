@@ -4,6 +4,7 @@ Django settings for django_portfolio project.
 Configuración preparada para desarrollo local y despliegue en Railway.
 """
 
+from datetime import timedelta
 from pathlib import Path
 import os
 import sys
@@ -83,8 +84,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "whitenoise.runserver_nostatic",
+    "axes",
     "blog",
     "portfolio",
+    "correo",
+]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 MIDDLEWARE = [
@@ -93,6 +101,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django_portfolio.middleware.SecurityHeadersMiddleware",
+    "correo.middleware.PrivatePanelMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -100,6 +109,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "django_portfolio.urls"
@@ -116,6 +126,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "portfolio.context_processors.site_content",
+                "correo.context_processors.panel",
             ],
         },
     },
@@ -255,6 +266,38 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL", "Portafolio <no-reply@javierhenao.com>"
 )
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "contacto@javierhenao.com")
+
+# Panel privado de correo (Resend Inboxes) y agenda
+RESEND_INBOX_API_KEY = os.getenv("RESEND_INBOX_API_KEY", "")
+RESEND_INBOX_ID = os.getenv("RESEND_INBOX_ID", "")
+RESEND_INBOX_ADDRESS = os.getenv("RESEND_INBOX_ADDRESS", "contacto@javierhenao.com")
+RESEND_API_BASE = os.getenv("RESEND_API_BASE", "https://api.resend.com")
+RESEND_WEBHOOK_SECRET = os.getenv("RESEND_WEBHOOK_SECRET", "")
+MAIL_INBOUND_SECRET = os.getenv("MAIL_INBOUND_SECRET", "")
+RESEND_DAILY_LIMIT = int(os.getenv("RESEND_DAILY_LIMIT", "100"))
+RESEND_MONTHLY_LIMIT = int(os.getenv("RESEND_MONTHLY_LIMIT", "3000"))
+PRIVATE_MAIL_ROOT = DATA_DIR / "private_mail"
+PRIVATE_MAIL_MAX_BYTES = int(
+    os.getenv("PRIVATE_MAIL_MAX_BYTES", str(10 * 1024 * 1024))
+)
+PRIVATE_MAIL_RETENTION_DAYS = int(os.getenv("PRIVATE_MAIL_RETENTION_DAYS", "30"))
+
+# Acceso privado: misma cuenta de superusuario y límite de intentos (django-axes)
+LOGIN_URL = "/panel/login/"
+LOGIN_REDIRECT_URL = "/panel/"
+LOGOUT_REDIRECT_URL = "/panel/login/"
+
+AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "5"))
+AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("AXES_COOLOFF_MINUTES", "15")))
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = True
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_ENABLE_RETRY_AFTER_HEADER = True
+AXES_LOCKOUT_CALLABLE = "correo.views.axes_lockout"
+# Cloudflare antepone CF-Connecting-IP con la IP real del cliente; no se confía
+# en X-Forwarded-For arbitrario enviado por el cliente.
+AXES_IPWARE_META_PRECEDENCE_ORDER = ["HTTP_CF_CONNECTING_IP", "REMOTE_ADDR"]
 
 if EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

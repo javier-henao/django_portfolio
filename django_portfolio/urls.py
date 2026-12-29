@@ -17,6 +17,7 @@ urlpatterns = [
     path("healthz/", views.healthz, name="healthz"),
     path("sitemap.xml", views.sitemap, name="sitemap"),
     path("robots.txt", views.robots_txt, name="robots"),
+    path("panel/", include("correo.urls")),
 ]
 
 # Español en / y /blog/; inglés en /en/ y /en/blog/.

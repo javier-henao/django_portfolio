@@ -1,0 +1,54 @@
+{% extends "correo/base.html" %}
+{% block title %}Etiquetas{% endblock %}
+{% block content %}
+<div class="panel-wrap panel-wrap--narrow">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Correo</p>
+      <h1>Etiquetas</h1>
+    </div>
+    <div class="panel-actions"><a class="btn" href="{% url 'correo:bandeja' %}">Volver a la bandeja</a></div>
+  </header>
+  {% if error %}<div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>{% endif %}
+
+  <div class="panel-grid-2">
+    <section class="panel-card" aria-labelledby="lista-etiquetas">
+      <h2 id="lista-etiquetas">Tus etiquetas</h2>
+      {% if labels %}
+      <ul class="panel-list-rows">
+        {% for label in labels %}
+        <li class="label-manage-row">
+          <span><span class="label-dot" style="background: {{ label.color }}" aria-hidden="true"></span> {{ label.name }} <span class="panel-muted">({{ label.color }})</span></span>
+          <form method="post" action="{% url 'correo:etiquetas' %}" data-confirm="¿Eliminar la etiqueta «{{ label.name }}»?">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="eliminar">
+            <input type="hidden" name="label_id" value="{{ label.id }}">
+            <button type="submit" class="btn btn--sm btn--danger">Eliminar</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-muted">No tienes etiquetas todavía.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel-card" aria-labelledby="crear-etiqueta">
+      <h2 id="crear-etiqueta">Nueva etiqueta</h2>
+      <form method="post" action="{% url 'correo:etiquetas' %}" class="panel-form">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear">
+        <div class="panel-field">
+          <label for="label-nombre">Nombre</label>
+          <input id="label-nombre" type="text" name="nombre" maxlength="60" required placeholder="Por ejemplo: Clientes">
+        </div>
+        <div class="panel-field">
+          <label for="label-color">Color</label>
+          <input id="label-color" type="color" name="color" value="#e39a4c">
+        </div>
+        <button type="submit" class="btn btn--primary">Crear etiqueta</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

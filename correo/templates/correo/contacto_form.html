@@ -1,0 +1,84 @@
+{% extends "correo/base.html" %}
+{% block title %}{% if contacto %}{{ contacto.nombre }}{% else %}Nuevo contacto{% endif %}{% endblock %}
+{% block content %}
+<div class="panel-wrap panel-wrap--narrow">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow"><a href="{% url 'correo:contactos' %}">← Contactos</a></p>
+      <h1>{% if contacto %}{{ contacto.nombre }}{% else %}Nuevo contacto{% endif %}</h1>
+    </div>
+    <div class="panel-actions">
+      {% if contacto %}
+      <a class="btn btn--primary" href="{% url 'correo:redactar' %}?para={{ contacto.email|urlencode }}">Escribir correo</a>
+      <a class="btn" href="{% url 'correo:bandeja' %}?carpeta=inbox&q={{ busqueda_hilos }}">Buscar sus correos</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="panel-grid-2">
+    <section class="panel-card" aria-labelledby="datos-contacto">
+      <h2 id="datos-contacto">Datos</h2>
+      <form method="post" class="panel-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="panel-alert panel-alert--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+        <div class="panel-field{% if field.field.widget.input_type == 'checkbox' %} panel-field--check{% endif %}">
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <label class="panel-check">{{ field }} {{ field.label }}</label>
+          {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% endif %}
+          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="panel-actions">
+          <button type="submit" class="btn btn--primary">Guardar contacto</button>
+          <a class="btn" href="{% url 'correo:contactos' %}">Cancelar</a>
+        </div>
+      </form>
+      {% if contacto %}
+      <form method="post" action="{% url 'correo:contacto_eliminar' contacto.pk %}" class="danger-zone" data-confirm="¿Eliminar el contacto {{ contacto.nombre }}?">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--sm btn--danger">Eliminar contacto</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {% if contacto %}
+    <div class="panel-stack">
+      <section class="panel-card" aria-labelledby="contacto-tareas">
+        <div class="panel-card-head">
+          <h2 id="contacto-tareas">Tareas</h2>
+          <a class="panel-link" href="{% url 'correo:tarea_nueva' %}?contacto={{ contacto.email|urlencode }}">Nueva tarea</a>
+        </div>
+        {% if tareas_rel %}
+        <ul class="panel-list-rows">
+          {% for t in tareas_rel %}
+          <li><a href="{% url 'correo:tarea_editar' t.pk %}">{{ t.titulo }}</a> <span class="panel-muted">{% if t.vence %}{{ t.vence|date:"d/m/Y" }}{% endif %}{% if t.completada %} · Completada{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">Sin tareas asociadas.</p>
+        {% endif %}
+      </section>
+      <section class="panel-card" aria-labelledby="contacto-eventos">
+        <div class="panel-card-head">
+          <h2 id="contacto-eventos">Eventos</h2>
+          <a class="panel-link" href="{% url 'correo:evento_nuevo' %}?contacto={{ contacto.email|urlencode }}">Nuevo evento</a>
+        </div>
+        {% if eventos_rel %}
+        <ul class="panel-list-rows">
+          {% for ev in eventos_rel %}
+          <li><a href="{% url 'correo:evento_editar' ev.pk %}">{{ ev.titulo }}</a> <span class="panel-muted">{{ ev.inicio|date:"d/m/Y H:i" }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">Sin eventos asociados.</p>
+        {% endif %}
+      </section>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

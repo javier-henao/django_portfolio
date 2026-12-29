@@ -1,0 +1,148 @@
+{% extends "correo/base.html" %}
+{% block title %}{{ asunto }}{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head panel-page-head--thread">
+    <div>
+      <p class="panel-eyebrow"><a href="{% url 'correo:bandeja' %}">← Bandeja</a></p>
+      <h1>{{ asunto }}</h1>
+      <p class="panel-muted">{% if thread.email_count %}{{ thread.email_count }} mensaje{{ thread.email_count|pluralize:"s" }} · {% endif %}Conversación privada de {{ panel_address }}</p>
+    </div>
+    <div class="panel-actions">
+      {% if ultimo %}
+      <a class="btn btn--primary" href="{% url 'correo:responder' thread_id ultimo.id %}">Responder</a>
+      <a class="btn" href="{% url 'correo:reenviar' thread_id ultimo.id %}">Reenviar</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if error %}<div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>{% endif %}
+
+  <div class="panel-thread-layout">
+    <div class="panel-stack">
+      {% for email in emails %}
+      <article class="panel-card email-card{% if email.is_outbound %} email-card--outbound{% endif %}" aria-label="Mensaje de {{ email.from_name }}">
+        <header class="email-head">
+          <div>
+            <p class="email-from">
+              <strong>{{ email.from_name }}</strong>
+              {% if email.from_email %}<span class="panel-muted">&lt;{{ email.from_email }}&gt;</span>{% endif %}
+              {% if email.is_outbound %}<span class="badge badge--accent">Enviado</span>{% endif %}
+            </p>
+            <p class="panel-muted email-meta">
+              Para: {{ email.to|join:", " }}{% if email.cc %} · CC: {{ email.cc|join:", " }}{% endif %}
+            </p>
+          </div>
+          <time class="email-date">{{ email.received_at }}</time>
+        </header>
+
+        {% if email.imagenes_bloqueadas %}
+        <div class="email-remote-bar">
+          <span>Imágenes remotas bloqueadas por privacidad ({{ email.imagenes_bloqueadas }}).</span>
+          <button type="button" class="btn btn--sm" data-show-images>Mostrar imágenes</button>
+        </div>
+        {% endif %}
+
+        <div class="email-body" data-email-body>
+          {{ email.html|safe }}
+        </div>
+
+        {% if email.attachments %}
+        <section class="email-attachments" aria-label="Adjuntos">
+          <h2 class="email-attachments-title">Adjuntos ({{ email.attachments|length }})</h2>
+          <ul class="attachment-list">
+            {% for att in email.attachments %}
+            <li class="attachment-item">
+              <span class="attachment-name">{{ att.filename }}</span>
+              <span class="panel-muted">{{ att.size }}</span>
+              {% if att.local %}
+              <span class="attachment-actions">
+                <a class="panel-link" href="{% url 'correo:archivos' %}?adjunto={{ att.local.pk }}">Analizar</a>
+                <a class="panel-link" href="{% url 'correo:adjunto_descargar' att.local.pk %}">Descargar</a>
+              </span>
+              {% else %}
+              <span class="panel-muted attachment-note">Solo en Resend (sin copia local)</span>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </article>
+      {% empty %}
+      <div class="panel-card"><p class="panel-muted">No se pudieron cargar los mensajes de esta conversación.</p></div>
+      {% endfor %}
+    </div>
+
+    <aside class="panel-sidebar">
+      <section class="panel-card" aria-labelledby="acciones-hilo">
+        <h2 id="acciones-hilo">Acciones</h2>
+        <div class="thread-actions">
+          <form method="post" action="{% url 'correo:hilo' thread_id %}">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="no_leido">
+            <button type="submit" class="btn btn--sm btn--block">Marcar como no leído</button>
+          </form>
+          <form method="post" action="{% url 'correo:hilo' thread_id %}">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="archivar">
+            <button type="submit" class="btn btn--sm btn--block">Archivar</button>
+          </form>
+          <form method="post" action="{% url 'correo:hilo' thread_id %}">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="spam">
+            <button type="submit" class="btn btn--sm btn--block">Marcar como spam</button>
+          </form>
+          <form method="post" action="{% url 'correo:hilo' thread_id %}">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="papelera">
+            <button type="submit" class="btn btn--sm btn--block">Mover a papelera</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-labelledby="etiquetas-hilo">
+        <h2 id="etiquetas-hilo">Etiquetas</h2>
+        <form method="post" action="{% url 'correo:hilo' thread_id %}" class="panel-form">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="etiquetas">
+          {% if labels %}
+          <div class="label-checks">
+            {% for label in labels %}
+            <label class="panel-check">
+              <input type="checkbox" name="etiquetas" value="{{ label.id }}"{% if label.id in etiquetas_actuales %} checked{% endif %}>
+              <span class="label-dot" style="background: {{ label.color }}" aria-hidden="true"></span>
+              {{ label.name }}
+            </label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn--sm">Guardar etiquetas</button>
+          {% else %}
+          <p class="panel-muted">No hay etiquetas. <a href="{% url 'correo:etiquetas' %}">Crear una</a>.</p>
+          {% endif %}
+        </form>
+      </section>
+
+      {% if ultimo %}
+      <section class="panel-card" aria-labelledby="convertir-hilo">
+        <h2 id="convertir-hilo">Convertir en…</h2>
+        <div class="thread-actions">
+          <a class="btn btn--sm btn--block" href="{% url 'correo:tarea_nueva' %}?hilo_id={{ thread_id }}&hilo_asunto={{ asunto|urlencode }}&titulo={{ asunto|urlencode }}{% if ultimo.from_email %}&contacto={{ ultimo.from_email|urlencode }}{% endif %}">Nueva tarea</a>
+          <a class="btn btn--sm btn--block" href="{% url 'correo:evento_nuevo' %}?hilo_id={{ thread_id }}&hilo_asunto={{ asunto|urlencode }}&titulo={{ asunto|urlencode }}">Nuevo evento</a>
+          {% if ultimo.from_email and not remitente_contacto %}
+          <form method="post" action="{% url 'correo:contacto_guardar_remitente' %}">
+            {% csrf_token %}
+            <input type="hidden" name="remitente" value="{{ ultimo.from_raw }}">
+            <input type="hidden" name="next" value="{% url 'correo:hilo' thread_id %}">
+            <button type="submit" class="btn btn--sm btn--block">Guardar remitente en contactos</button>
+          </form>
+          {% elif remitente_contacto %}
+          <a class="btn btn--sm btn--block" href="{% url 'correo:contacto_detalle' remitente_contacto.pk %}">Ver contacto: {{ remitente_contacto.nombre }}</a>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

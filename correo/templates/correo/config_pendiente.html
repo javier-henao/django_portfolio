@@ -1,0 +1,25 @@
+{% extends "correo/base.html" %}
+{% block title %}Correo por configurar{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <div class="panel-card panel-setup">
+    <p class="panel-eyebrow">Correo privado</p>
+    <h1>Falta conectar Resend Inboxes</h1>
+    <p>El panel ya está protegido y listo, pero aún no puede leer ni enviar correo porque faltan variables de entorno en Railway:</p>
+    <ul class="panel-list">
+      {% for nombre in faltan %}<li><code>{{ nombre }}</code></li>{% endfor %}
+    </ul>
+    <ol class="panel-list panel-list--ordered">
+      <li>Crea un Inbox para <strong>{{ panel_address }}</strong> en Resend (modo <em>forwarding</em> si conservas el MX en Cloudflare) y copia su ID.</li>
+      <li>Crea una clave de API con permiso <strong>Full access</strong> solo para este panel.</li>
+      <li>Guarda <code>RESEND_INBOX_API_KEY</code> y <code>RESEND_INBOX_ID</code> en Railway y redespliega.</li>
+      <li>Opcional: configura el Worker de Cloudflare y los secretos <code>MAIL_INBOUND_SECRET</code> y <code>RESEND_WEBHOOK_SECRET</code>.</li>
+    </ol>
+    <p class="panel-muted">Mientras tanto puedes usar Contactos, Tareas, Calendario y el analizador de archivos.</p>
+    <div class="panel-actions">
+      <a class="btn" href="{% url 'correo:hoy' %}">Ir a Hoy</a>
+      <a class="btn" href="{% url 'correo:archivos' %}">Analizador de archivos</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "correo/base.html" %}
+{% block title %}Correo{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">{{ panel_address }}</p>
+      <h1>Correo</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn--primary" href="{% url 'correo:redactar' %}">Redactar</a>
+    </div>
+  </header>
+
+  <div class="panel-correo-grid">
+    <aside class="panel-sidebar">
+      <nav class="panel-card panel-folders" aria-label="Carpetas">
+        <ul>
+          {% for clave, nombre in carpetas %}
+          <li>
+            <a href="{% url 'correo:bandeja' %}?carpeta={{ clave }}{% if sin_leer %}&sin_leer=1{% endif %}" class="{% if carpeta == clave and not etiqueta %}is-active{% endif %}"{% if carpeta == clave and not etiqueta %} aria-current="page"{% endif %}>{{ nombre }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="get" action="{% url 'correo:bandeja' %}" class="panel-search-form">
+          <input type="hidden" name="carpeta" value="{{ carpeta }}">
+          {% if etiqueta %}<input type="hidden" name="etiqueta" value="{{ etiqueta }}">{% endif %}
+          <label for="correo-q" class="visually-hidden">Buscar correos</label>
+          <input id="correo-q" type="search" name="q" value="{{ q }}" placeholder="Buscar…">
+          <label class="panel-check"><input type="checkbox" name="sin_leer" value="1"{% if sin_leer %} checked{% endif %}> Solo no leídos</label>
+          <button type="submit" class="btn btn--sm">Buscar</button>
+        </form>
+      </nav>
+
+      <nav class="panel-card panel-labels" aria-label="Etiquetas">
+        <div class="panel-card-head">
+          <h2>Etiquetas</h2>
+          <a class="panel-link" href="{% url 'correo:etiquetas' %}">Gestionar</a>
+        </div>
+        {% if labels %}
+        <ul class="label-list">
+          {% for label in labels %}
+          <li>
+            <a href="{% url 'correo:bandeja' %}?carpeta={{ carpeta }}&etiqueta={{ label.id }}{% if sin_leer %}&sin_leer=1{% endif %}" class="{% if etiqueta == label.id %}is-active{% endif %}">
+              <span class="label-dot" style="background: {{ label.color|default:'#E39A4C' }}" aria-hidden="true"></span>
+              {{ label.name }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">Sin etiquetas todavía.</p>
+        {% endif %}
+        {% if etiqueta %}
+        <p class="panel-muted"><a href="{% url 'correo:bandeja' %}?carpeta={{ carpeta }}">Quitar filtro de etiqueta</a></p>
+        {% endif %}
+      </nav>
+
+      {% if panel_quota %}{% include "correo/_cuota.html" %}{% endif %}
+    </aside>
+
+    <section class="panel-card panel-thread-list" aria-labelledby="lista-titulo">
+      <div class="panel-card-head">
+        <h2 id="lista-titulo">
+          {% for clave, nombre in carpetas %}{% if clave == carpeta %}{{ nombre }}{% endif %}{% endfor %}
+          {% if q %} · «{{ q }}»{% endif %}
+          {% if sin_leer %} · no leídos{% endif %}
+        </h2>
+        <span class="panel-muted">{{ threads|length }} conversación{{ threads|length|pluralize:"es" }}</span>
+      </div>
+      {% if error %}
+      <div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>
+      {% endif %}
+      {% if threads %}
+      <ul class="thread-rows">
+        {% for t in threads %}
+        <li class="thread-row{% if not t.read %} is-unread{% endif %}">
+          <a href="{% url 'correo:hilo' t.id %}" class="thread-row-link">
+            <span class="thread-row-top">
+              <strong class="thread-from">{{ t.from|default:"(Sin remitente)" }}</strong>
+              <time class="thread-date">{{ t.recibido_texto }}</time>
+            </span>
+            <span class="thread-subject">{{ t.subject|default:"(Sin asunto)" }}</span>
+            <span class="thread-row-meta">
+              {% if not t.read %}<span class="badge badge--accent">No leído</span>{% endif %}
+              {% if t.email_count > 1 %}<span class="badge">{{ t.email_count }} mensajes</span>{% endif %}
+              {% if t.has_attachment %}<span class="badge">Adjuntos</span>{% endif %}
+              {% if t.has_draft %}<span class="badge badge--muted">Borrador</span>{% endif %}
+              {% for label in t.labels %}
+              <span class="label-chip"><span class="label-dot" style="background: {{ label.color|default:'#E39A4C' }}" aria-hidden="true"></span>{{ label.name }}</span>
+              {% endfor %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-muted panel-empty">No hay conversaciones que mostrar.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

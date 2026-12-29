@@ -1,0 +1,35 @@
+{% extends "correo/base.html" %}
+{% block title %}Acceso privado{% endblock %}
+{% block content %}
+<section class="panel-login-wrap">
+  <div class="panel-card panel-login">
+    <p class="panel-eyebrow">Javier Henao</p>
+    <h1>Acceso privado</h1>
+    <p class="panel-muted">Entra con tu cuenta de superusuario. Tras varios intentos fallidos el acceso se bloquea temporalmente.</p>
+    {% if bloqueado %}
+    <div class="panel-alert panel-alert--error" role="alert">
+      Demasiados intentos fallidos.{% if minutos_bloqueo %} Vuelve a intentarlo en {{ minutos_bloqueo }} minutos.{% else %} Inténtalo más tarde.{% endif %}
+    </div>
+    {% elif form.errors %}
+    <div class="panel-alert panel-alert--error" role="alert">
+      {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+      {% if not form.non_field_errors %}Usuario o contraseña incorrectos.{% endif %}
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'correo:login' %}" class="panel-form" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="panel-field">
+        <label for="{{ form.username.id_for_label }}">Usuario</label>
+        <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" required autofocus>
+      </div>
+      <div class="panel-field">
+        <label for="{{ form.password.id_for_label }}">Contraseña</label>
+        <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn--primary">Entrar</button>
+    </form>
+    <p class="panel-login-foot"><a href="{% url 'home' %}">← Volver al sitio público</a></p>
+  </div>
+</section>
+{% endblock %}

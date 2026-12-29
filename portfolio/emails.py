@@ -47,6 +47,19 @@ def _send_with_resend(*, subject, body, recipient, reply_to):
         return False, f"{type(exc).__name__}: {exc}"[:500]
 
 
+def _registrar_envio_contacto():
+    """Suma el envío al contador local de cuota (fuente de respaldo)."""
+    try:
+        from correo import quota
+        from correo.models import EventoCuota
+
+        quota.registrar_evento(
+            EventoCuota.TIPO_ENVIADO, origen="formulario", cantidad=1
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def send_contact_email(*, name, email, message, recipient):
     """Envía el mensaje de contacto. Devuelve (ok, error)."""
     subject = f"{_('Contacto desde el portafolio')}: {name}"
@@ -57,12 +70,15 @@ def send_contact_email(*, name, email, message, recipient):
     )
 
     if settings.RESEND_API_KEY:
-        return _send_with_resend(
+        ok, error = _send_with_resend(
             subject=subject,
             body=body,
             recipient=recipient,
             reply_to=email,
         )
+        if ok:
+            _registrar_envio_contacto()
+        return ok, error
 
     if settings.EMAIL_HOST:
         try:
@@ -73,6 +89,7 @@ def send_contact_email(*, name, email, message, recipient):
                 to=[recipient],
                 reply_to=[email],
             ).send(fail_silently=False)
+            _registrar_envio_contacto()
             return True, ""
         except Exception as exc:  # noqa: BLE001
             logger.exception("No se pudo enviar el mensaje de contacto por SMTP")

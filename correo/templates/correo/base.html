@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Panel privado{% endblock %} · Javier Henao</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'main.css' %}">
+  <link rel="stylesheet" href="{% static 'correo/panel.css' %}">
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="panel-body">
+  {% if panel_is_superuser %}
+  <a class="skip-link" href="#panel-main">Saltar al contenido</a>
+  <header class="panel-header">
+    <div class="panel-header-inner">
+      <a class="panel-brand" href="{% url 'correo:hoy' %}">
+        <span class="panel-brand-name">Javier Henao</span>
+        <span class="panel-brand-tag">Panel privado</span>
+      </a>
+      <nav class="panel-nav" aria-label="Secciones del panel">
+        <a href="{% url 'correo:hoy' %}"{% if panel_active == "hoy" %} aria-current="page"{% endif %}>Hoy</a>
+        <a href="{% url 'correo:bandeja' %}"{% if panel_active == "correo" %} aria-current="page"{% endif %}>Correo</a>
+        <a href="{% url 'correo:calendario' %}"{% if panel_active == "calendario" %} aria-current="page"{% endif %}>Calendario</a>
+        <a href="{% url 'correo:contactos' %}"{% if panel_active == "contactos" %} aria-current="page"{% endif %}>Contactos</a>
+        <a href="{% url 'correo:tareas' %}"{% if panel_active == "tareas" %} aria-current="page"{% endif %}>Tareas</a>
+        <a href="{% url 'correo:archivos' %}"{% if panel_active == "archivos" %} aria-current="page"{% endif %}>Archivos</a>
+      </nav>
+      <div class="panel-tools">
+        {% if panel_quota %}{% include "correo/_cuota_mini.html" %}{% endif %}
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema" title="Cambiar tema">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <form method="post" action="{% url 'correo:logout' %}" class="panel-logout">
+          {% csrf_token %}
+          <button type="submit" class="panel-link-btn">Salir</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="panel-main" class="panel-main" tabindex="-1">
+    {% if messages %}
+    <ul class="panel-messages" role="status" aria-live="polite">
+      {% for message in messages %}
+      <li class="panel-alert panel-alert--{{ message.tags|default:'info' }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if panel_is_superuser %}<script src="{% static 'correo/panel.js' %}" defer></script>{% endif %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

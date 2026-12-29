@@ -1,0 +1,9 @@
+{% with q=panel_quota %}
+<div class="quota-mini" data-quota-root title="{{ q.nota }}">
+  <span class="quota-mini-day">Hoy <strong data-quota-daily-used>{{ q.diaria.usado }}</strong>/<span data-quota-daily-limit>{{ q.diaria.limite }}</span></span>
+  <span class="quota-mini-sep" aria-hidden="true">·</span>
+  <span class="quota-mini-month">Mes <strong data-quota-monthly-used>{{ q.mensual.usado }}</strong>/<span data-quota-monthly-limit>{{ q.mensual.limite }}</span></span>
+  <span class="quota-dot quota-dot--{{ q.estado }}" data-quota-dot aria-hidden="true"></span>
+  <span class="visually-hidden" data-quota-estado>{{ q.estado }}</span>
+</div>
+{% endwith %}

@@ -1,0 +1,149 @@
+{% extends "correo/base.html" %}
+{% load static %}
+{% block title %}{{ titulo_pagina }}{% endblock %}
+{% block content %}
+<div class="panel-wrap panel-wrap--narrow">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">{% if modo == "responder" %}Responder{% elif modo == "reenviar" %}Reenviar{% else %}Nuevo correo{% endif %}</p>
+      <h1>{{ titulo_pagina }}</h1>
+      <p class="panel-muted">Desde {{ panel_address }} · Resend Inbox</p>
+    </div>
+    <div class="panel-actions">
+      <a class="btn" href="{% if modo == 'responder' or modo == 'reenviar' %}{% url 'correo:hilo' thread_id %}{% else %}{% url 'correo:bandeja' %}{% endif %}">Volver</a>
+    </div>
+  </header>
+
+  {% if error %}<div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="panel-card panel-form compose-form" data-compose-form data-modo="{{ modo }}" data-autosave="{{ autosave|yesno:'1,0' }}" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="draft_id" value="{{ draft_id }}" data-draft-id>
+    <input type="hidden" name="html" value="{{ html_value }}" data-editor-html>
+    <input type="hidden" name="text" value="{{ text_value }}" data-editor-text>
+
+    {% if modo == "responder" %}
+    <div class="panel-field">
+      <span class="panel-label">Para</span>
+      <p class="compose-recipients">{{ reply_to_display }}</p>
+      <p class="panel-muted">La respuesta se envía al remitente original desde {{ panel_address }}.</p>
+    </div>
+    {% else %}
+    <div class="panel-field">
+      <label for="compose-to">Para</label>
+      <input id="compose-to" type="text" name="to" value="{{ to_value }}" placeholder="nombre@dominio.com, otro@dominio.com" autocomplete="off" required>
+      <p class="panel-muted">Separa varias direcciones con coma.</p>
+    </div>
+    {% endif %}
+
+    <div class="compose-row-2">
+      <div class="panel-field">
+        <label for="compose-cc">CC</label>
+        <input id="compose-cc" type="text" name="cc" value="{{ cc_value }}" placeholder="opcional" autocomplete="off">
+      </div>
+      <div class="panel-field">
+        <label for="compose-bcc">CCO</label>
+        <input id="compose-bcc" type="text" name="bcc" value="{{ bcc_value }}" placeholder="opcional" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="panel-field">
+      <label for="compose-subject">Asunto</label>
+      <input id="compose-subject" type="text" name="subject" value="{{ subject_value }}" maxlength="300"{% if modo == "responder" %} readonly{% endif %}>
+    </div>
+
+    <div class="panel-field">
+      <span class="panel-label" id="editor-label">Mensaje</span>
+      <div class="editor-shell" data-editor data-placeholder="Escribe tu mensaje…" aria-labelledby="editor-label">
+        <div class="editor-toolbar" role="toolbar" aria-label="Formato del mensaje" data-editor-toolbar>
+          <div class="editor-group">
+            <select data-font-family aria-label="Fuente" title="Fuente">
+              <option value="">Fuente</option>
+              <option value="Arial, Helvetica, sans-serif">Arial</option>
+              <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+              <option value="'Times New Roman', Times, serif">Times New Roman</option>
+              <option value="Verdana, Geneva, sans-serif">Verdana</option>
+              <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+              <option value="'Trebuchet MS', Helvetica, sans-serif">Trebuchet MS</option>
+              <option value="'Courier New', Courier, monospace">Courier New</option>
+            </select>
+            <select data-font-size aria-label="Tamaño de letra" title="Tamaño">
+              <option value="">Tamaño</option>
+              <option value="12px">12</option>
+              <option value="14px">14</option>
+              <option value="16px">16</option>
+              <option value="18px">18</option>
+              <option value="22px">22</option>
+              <option value="26px">26</option>
+              <option value="32px">32</option>
+            </select>
+            <label class="editor-color" title="Color del texto">
+              <span class="visually-hidden">Color del texto</span>
+              <input type="color" value="#e39a4c" data-color aria-label="Color del texto">
+            </label>
+            <button type="button" data-cmd="clear" title="Limpiar formato" aria-label="Limpiar formato">Limpiar</button>
+          </div>
+          <div class="editor-group">
+            <button type="button" data-cmd="bold" aria-pressed="false" title="Negrita" aria-label="N · Negrita"><strong>N</strong></button>
+            <button type="button" data-cmd="italic" aria-pressed="false" title="Cursiva" aria-label="C · Cursiva"><em>C</em></button>
+            <button type="button" data-cmd="underline" aria-pressed="false" title="Subrayado" aria-label="S · Subrayado"><u>S</u></button>
+            <button type="button" data-cmd="strike" aria-pressed="false" title="Tachado" aria-label="T · Tachado"><s>T</s></button>
+            <button type="button" data-cmd="paragraph" title="Párrafo normal" aria-label="¶ · Párrafo normal">¶</button>
+            <button type="button" data-cmd="h1" aria-pressed="false" title="Título 1" aria-label="H1 · Título 1">H1</button>
+            <button type="button" data-cmd="h2" aria-pressed="false" title="Título 2" aria-label="H2 · Título 2">H2</button>
+            <button type="button" data-cmd="h3" aria-pressed="false" title="Título 3" aria-label="H3 · Título 3">H3</button>
+          </div>
+          <div class="editor-group">
+            <button type="button" data-cmd="bulletList" aria-pressed="false" title="Lista con viñetas" aria-label="• Lista con viñetas">• Lista</button>
+            <button type="button" data-cmd="orderedList" aria-pressed="false" title="Lista numerada" aria-label="1. Lista numerada">1. Lista</button>
+            <button type="button" data-cmd="blockquote" aria-pressed="false" title="Cita" aria-label="Cita">Cita</button>
+            <button type="button" data-cmd="codeBlock" aria-pressed="false" title="Bloque de código" aria-label="Código · Bloque de código">Código</button>
+            <button type="button" data-cmd="horizontalRule" title="Línea separadora" aria-label="— · Línea separadora">—</button>
+          </div>
+          <div class="editor-group">
+            <button type="button" data-cmd="alignLeft" aria-pressed="false" title="Alinear a la izquierda" aria-label="Izq · Alinear a la izquierda">Izq</button>
+            <button type="button" data-cmd="alignCenter" aria-pressed="false" title="Centrar" aria-label="Centro · Centrar">Centro</button>
+            <button type="button" data-cmd="alignRight" aria-pressed="false" title="Alinear a la derecha" aria-label="Der · Alinear a la derecha">Der</button>
+            <button type="button" data-cmd="link" title="Insertar enlace" aria-label="Enlace · Insertar enlace">Enlace</button>
+            <button type="button" data-cmd="unlink" title="Quitar enlace" aria-label="Sin enlace · Quitar enlace">Sin enlace</button>
+            <button type="button" data-cmd="cta" title="Insertar botón" aria-label="Botón · Insertar botón">Botón</button>
+          </div>
+          <div class="editor-group">
+            <button type="button" data-cmd="undo" title="Deshacer" aria-label="↶ · Deshacer">↶</button>
+            <button type="button" data-cmd="redo" title="Rehacer" aria-label="↷ · Rehacer">↷</button>
+          </div>
+        </div>
+        <div class="correo-editor-surface" data-editor-content></div>
+      </div>
+      <p class="panel-muted">Fuentes seguras para correo: Arial, Georgia, Verdana, Tahoma, Times New Roman y Courier New. Algunos clientes (Outlook/Gmail) pueden sustituir fuentes o eliminar estilos.</p>
+    </div>
+
+    <fieldset class="attach-box">
+      <legend>Adjuntos</legend>
+      <div class="attach-cv">
+        <label class="attach-toggle"><input type="checkbox" name="cv_es" value="1"{% if cv_es_checked %} checked{% endif %}> Adjuntar CV (Español)</label>
+        <label class="attach-toggle"><input type="checkbox" name="cv_en" value="1"{% if cv_en_checked %} checked{% endif %}> Adjuntar CV (English)</label>
+      </div>
+      <div class="panel-field">
+        <label for="compose-files">Adjuntar otro archivo</label>
+        <input id="compose-files" type="file" name="archivos" multiple data-file-input>
+        <p class="panel-muted">Hasta 25 MB en total. No se permiten ejecutables ni scripts. <span data-file-list></span></p>
+      </div>
+      {% if forward_attachments %}
+      <p class="panel-muted">Se reenviarán también los adjuntos originales: {% for a in forward_attachments %}{{ a.filename }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+      {% endif %}
+    </fieldset>
+
+    <div class="compose-actions">
+      <button type="submit" name="accion" value="enviar" class="btn btn--primary">{% if modo == "reenviar" %}Reenviar correo{% elif modo == "responder" %}Enviar respuesta{% else %}Enviar mensaje{% endif %}</button>
+      {% if autosave %}
+      <button type="submit" name="accion" value="borrador" class="btn" data-save-draft>Guardar borrador</button>
+      <span class="panel-muted compose-status" data-save-status role="status" aria-live="polite"></span>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'correo/editor.js' %}" defer></script>
+{% endblock %}

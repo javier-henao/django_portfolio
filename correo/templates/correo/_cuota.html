@@ -1,0 +1,55 @@
+{% with q=panel_quota %}
+<section class="panel-card quota-card" data-quota-root aria-labelledby="quota-title">
+  <div class="quota-head">
+    <div>
+      <p class="panel-eyebrow">Resend · plan Free</p>
+      <h2 id="quota-title">Cuota de correo</h2>
+    </div>
+    <button type="button" class="panel-link-btn" data-quota-refresh>Actualizar</button>
+  </div>
+
+  <div class="quota-block">
+    <div class="quota-block-head">
+      <span>Hoy</span>
+      <span><strong data-quota-daily-used>{{ q.diaria.usado }}</strong> / <span data-quota-daily-limit>{{ q.diaria.limite }}</span></span>
+    </div>
+    <div class="quota-bar" role="progressbar" aria-label="Cuota diaria usada" aria-valuemin="0" aria-valuemax="{{ q.diaria.limite }}" aria-valuenow="{{ q.diaria.usado }}" data-quota-daily-bar>
+      <span style="width: {{ q.diaria.porcentaje }}%" data-quota-daily-fill></span>
+    </div>
+    <p class="quota-meta">
+      Quedan <strong data-quota-daily-left>{{ q.diaria.restante }}</strong> ·
+      Enviados <span data-quota-daily-sent>{{ q.diaria.enviados }}</span> ·
+      Recibidos <span data-quota-daily-recv>{{ q.diaria.recibidos }}</span> ·
+      Reinicia a las <span data-quota-daily-reset>{{ q.diaria.reinicio }}</span> (00:00 UTC)
+    </p>
+  </div>
+
+  <div class="quota-block">
+    <div class="quota-block-head">
+      <span>Mes en curso</span>
+      <span><strong data-quota-monthly-used>{{ q.mensual.usado }}</strong> / <span data-quota-monthly-limit>{{ q.mensual.limite }}</span></span>
+    </div>
+    <div class="quota-bar" role="progressbar" aria-label="Cuota mensual usada" aria-valuemin="0" aria-valuemax="{{ q.mensual.limite }}" aria-valuenow="{{ q.mensual.usado }}" data-quota-monthly-bar>
+      <span style="width: {{ q.mensual.porcentaje }}%" data-quota-monthly-fill></span>
+    </div>
+    <p class="quota-meta">
+      Quedan <strong data-quota-monthly-left>{{ q.mensual.restante }}</strong> ·
+      Enviados <span data-quota-monthly-sent>{{ q.mensual.enviados }}</span> ·
+      Recibidos <span data-quota-monthly-recv>{{ q.mensual.recibidos }}</span> ·
+      Promedio <span data-quota-monthly-avg>{{ q.mensual.promedio }}</span>/día ·
+      Proyección <span data-quota-monthly-proj>{{ q.mensual.proyeccion }}</span>
+    </p>
+  </div>
+
+  {% if q.estado == "aviso" or q.estado == "critico" or q.estado == "agotado" %}
+  <div class="panel-alert panel-alert--{{ q.estado }}" role="status" data-quota-warning>
+    {% if q.estado == "agotado" %}La cuota está agotada: Resend puede rechazar envíos y recepciones hasta el reinicio. La copia personal y la copia local siguen activas.
+    {% elif q.estado == "critico" %}Has usado el 95 % o más de la cuota. Quedan pocos correos.
+    {% else %}Has usado el 80 % o más de la cuota diaria o mensual.{% endif %}
+  </div>
+  {% else %}
+  <div class="panel-alert panel-alert--aviso" role="status" data-quota-warning hidden></div>
+  {% endif %}
+  <p class="quota-source" data-quota-note>{{ q.nota }}{% if q.error %} ({{ q.error }}){% endif %}</p>
+</section>
+{% endwith %}

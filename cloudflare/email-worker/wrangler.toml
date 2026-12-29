@@ -1,0 +1,14 @@
+name = "correo-contacto-router"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Las variables no secretas pueden definirse aquí o en el dashboard:
+# [vars]
+# MAIL_INBOUND_URL = "https://javierhenao.com/panel/correo/webhooks/inbound/"
+# COPY_MAX_BYTES = "10485760"
+
+# Configura los secretos con:
+#   wrangler secret put MAIL_INBOUND_SECRET
+#   wrangler secret put RESEND_FORWARD_TO
+#   wrangler secret put PERSONAL_FORWARD_TO
+# y enlaza contacto@javierhenao.com en Email Routing → Email Workers.

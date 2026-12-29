@@ -224,6 +224,26 @@ def check_healthz(context, base_url: str, checks: Checks) -> None:
     checks.ok(payload == {"status": "ok"}, f"/healthz/ inesperado: {payload!r}")
 
 
+def check_panel_private(context, base_url: str, checks: Checks) -> None:
+    response = context.request.get(base_url + "/panel/", max_redirects=0)
+    checks.ok(response.status == 302, f"/panel/ sin sesión devolvió {response.status}")
+    checks.ok(
+        "/panel/login/" in response.headers.get("location", ""),
+        f"/panel/ no redirige al login privado: {response.headers.get('location')!r}",
+    )
+    login = context.request.get(base_url + "/panel/login/")
+    checks.ok(login.status == 200, f"/panel/login/ devolvió {login.status}")
+    checks.ok(
+        "noindex" in login.headers.get("x-robots-tag", ""),
+        "/panel/login/ sin cabecera X-Robots-Tag noindex",
+    )
+    body = login.text()
+    checks.ok("Acceso privado" in body, "/panel/login/ no muestra el formulario privado")
+    robots = context.request.get(base_url + "/robots.txt").text()
+    checks.ok("Disallow: /panel/" in robots, "robots.txt no bloquea /panel/")
+    checks.ok("Disallow: /admin/" in robots, "robots.txt no bloquea /admin/")
+
+
 def main() -> int:
     base_url = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/")
     parsed = urlparse(base_url)
@@ -244,6 +264,7 @@ def main() -> int:
             check_theme_toggle(page, base_url, checks)
             check_contact_validation(page, base_url, checks)
             check_healthz(context, base_url, checks)
+            check_panel_private(context, base_url, checks)
         finally:
             context.close()
             browser.close()

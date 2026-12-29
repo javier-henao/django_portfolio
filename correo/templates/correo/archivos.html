@@ -1,0 +1,153 @@
+{% extends "correo/base.html" %}
+{% block title %}Archivos{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Análisis determinista</p>
+      <h1>Archivos y adjuntos</h1>
+      <p class="panel-muted">Extracción de texto, metadatos y avisos de seguridad sin IA ni ejecución de contenido.</p>
+    </div>
+    <div class="panel-actions">
+      <a class="btn" href="{% url 'correo:bandeja' %}">Ir a la bandeja</a>
+    </div>
+  </header>
+
+  {% if error %}<div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>{% endif %}
+
+  <div class="panel-grid-2">
+    <div class="panel-stack">
+      {% if resultado %}
+      <section class="panel-card analysis-card" aria-labelledby="analysis-title">
+        <div class="panel-card-head">
+          <h2 id="analysis-title">Resultado: {{ resultado.archivo }}</h2>
+          {% if adjunto %}
+          <span class="attachment-actions">
+            <a class="panel-link" href="{% url 'correo:adjunto_descargar' adjunto.pk %}">Descargar</a>
+          </span>
+          {% endif %}
+        </div>
+        {% if adjunto %}
+        <p class="panel-muted">Adjunto de «{{ adjunto.mensaje.asunto|default:"(Sin asunto)" }}» · {{ adjunto.mensaje.remitente }} · {{ adjunto.mensaje.fecha|date:"d/m/Y H:i" }}</p>
+        {% endif %}
+        <p class="analysis-summary">{{ resultado.resumen }}</p>
+        <dl class="analysis-grid">
+          <div><dt>Tamaño</dt><dd>{{ resultado.tamano_legible }}</dd></div>
+          <div><dt>Tipo detectado</dt><dd><code>{{ resultado.tipo_detectado }}</code></dd></div>
+          <div><dt>Extensión</dt><dd>{% if resultado.extension %}.{{ resultado.extension }}{% else %}—{% endif %}</dd></div>
+          <div><dt>SHA-256</dt><dd><code class="hash">{{ resultado.sha256|slice:":16" }}…</code></dd></div>
+        </dl>
+
+        {% if resultado.avisos %}
+        <ul class="analysis-warnings" aria-label="Avisos de seguridad">
+          {% for aviso in resultado.avisos %}
+          <li class="analysis-warning analysis-warning--{{ aviso.nivel }}">
+            <strong>{{ aviso.nivel|capfirst }}:</strong> {{ aviso.mensaje }}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-alert panel-alert--ok">Sin avisos de seguridad detectados.</p>
+        {% endif %}
+
+        {% if resultado.metadatos %}
+        <details class="analysis-details" open>
+          <summary>Metadatos</summary>
+          <dl class="analysis-meta">
+            {% for clave, valor in resultado.metadatos.items %}
+            <div><dt>{{ clave|capfirst }}</dt><dd>{{ valor }}</dd></div>
+            {% endfor %}
+          </dl>
+        </details>
+        {% endif %}
+
+        {% if resultado.eventos_ics and adjunto %}
+        <form method="post" action="{% url 'correo:adjunto_importar_ics' adjunto.pk %}" class="analysis-ics">
+          {% csrf_token %}
+          <p>Este archivo contiene {{ resultado.eventos_ics|length }} evento{{ resultado.eventos_ics|length|pluralize:"s" }} de calendario.</p>
+          <button type="submit" class="btn btn--primary">Importar al calendario</button>
+        </form>
+        {% endif %}
+
+        {% with vp=resultado.vista_previa %}
+        {% if vp.tipo == "texto" and vp.contenido %}
+        <h3>Vista previa</h3>
+        <pre class="analysis-pre">{{ vp.contenido }}</pre>
+        {% elif vp.tipo == "tabla" and vp.filas %}
+        <h3>Vista previa</h3>
+        <div class="analysis-table-wrap">
+          <table class="analysis-table">
+            {% for fila in vp.filas %}
+            <tr>{% for celda in fila %}<td>{{ celda }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% elif vp.tipo == "lista" and vp.elementos %}
+        <h3>Contenido</h3>
+        <ul class="panel-list">
+          {% for item in vp.elementos %}
+          <li><code>{{ item.nombre }}</code>{% if item.tamano %} <span class="panel-muted">({{ item.tamano }})</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        {% if adjunto and resultado.tipo_detectado == "image/png" or adjunto and resultado.tipo_detectado == "image/jpeg" or adjunto and resultado.tipo_detectado == "image/gif" or adjunto and resultado.tipo_detectado == "image/webp" %}
+        <h3>Imagen</h3>
+        <img class="analysis-image" src="{% url 'correo:adjunto_ver' adjunto.pk %}" alt="Vista previa de {{ adjunto.nombre }}">
+        {% endif %}
+
+        {% if resultado.texto %}
+        <details class="analysis-details">
+          <summary>Texto extraído ({{ resultado.texto|length }} caracteres{% if resultado.texto_truncado %}, truncado{% endif %})</summary>
+          <pre class="analysis-pre">{{ resultado.texto }}</pre>
+        </details>
+        {% endif %}
+      </section>
+      {% else %}
+      <section class="panel-card" aria-labelledby="subir-archivo">
+        <h2 id="subir-archivo">Analizar un archivo</h2>
+        <p class="panel-muted">Sube un PDF, DOCX, XLSX, PPTX, CSV, imagen, ZIP, ICS o texto (máximo {{ max_legible }}). El archivo no se guarda.</p>
+        <form method="post" enctype="multipart/form-data" class="panel-form">
+          {% csrf_token %}
+          <div class="panel-field">
+            <label for="archivo-input">Archivo</label>
+            <input id="archivo-input" type="file" name="archivo" required>
+          </div>
+          <button type="submit" class="btn btn--primary">Analizar archivo</button>
+        </form>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="panel-stack">
+      <section class="panel-card" aria-labelledby="recientes-adjuntos">
+        <h2 id="recientes-adjuntos">Adjuntos recibidos recientemente</h2>
+        {% if recientes %}
+        <ul class="panel-list-rows">
+          {% for adj in recientes %}
+          <li class="attachment-recent">
+            <a href="{% url 'correo:archivos' %}?adjunto={{ adj.pk }}">{{ adj.nombre }}</a>
+            <span class="panel-muted">{{ adj.tamano|filesizeformat }} · {{ adj.mensaje.remitente|truncatechars:32 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted">Aún no hay adjuntos en la copia local. Llegan desde el Worker de Cloudflare cuando envía una copia firmada a Django.</p>
+        {% endif %}
+      </section>
+      <section class="panel-card">
+        <h2>Cómo funciona</h2>
+        <ul class="panel-list">
+          <li>Detecta el tipo real por contenido, no solo por extensión.</li>
+          <li>Extrae texto de PDF, DOCX, XLSX, PPTX, CSV y texto plano.</li>
+          <li>Lista el contenido de ZIP sin descomprimirlo.</li>
+          <li>Lee invitaciones .ics y permite importarlas al calendario.</li>
+          <li>Marca ejecutables, macros, PDF cifrados, discrepancias de tipo y posibles bombas ZIP.</li>
+          <li>Nunca ejecuta macros, scripts ni binarios.</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

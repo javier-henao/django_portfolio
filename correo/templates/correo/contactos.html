@@ -1,0 +1,44 @@
+{% extends "correo/base.html" %}
+{% block title %}Contactos{% endblock %}
+{% block content %}
+<div class="panel-wrap">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow">Agenda</p>
+      <h1>Contactos</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn--primary" href="{% url 'correo:contacto_nuevo' %}">Nuevo contacto</a>
+    </div>
+  </header>
+
+  <form method="get" action="{% url 'correo:contactos' %}" class="panel-card panel-search-inline">
+    <label for="contactos-q" class="visually-hidden">Buscar contactos</label>
+    <input id="contactos-q" type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre, correo, organización o etiqueta…">
+    <button type="submit" class="btn btn--sm">Buscar</button>
+    {% if q %}<a class="panel-link" href="{% url 'correo:contactos' %}">Limpiar</a>{% endif %}
+  </form>
+
+  <section class="panel-card" aria-labelledby="lista-contactos">
+    <h2 id="lista-contactos" class="visually-hidden">Lista de contactos</h2>
+    {% if contactos %}
+    <ul class="panel-list-rows">
+      {% for c in contactos %}
+      <li class="contact-row">
+        <span class="contact-main">
+          <a href="{% url 'correo:contacto_detalle' c.pk %}"><strong>{{ c.nombre }}</strong>{% if c.favorito %} ★{% endif %}</a>
+          <span class="panel-muted">{{ c.email }}{% if c.organizacion %} · {{ c.organizacion }}{% endif %}{% if c.etiquetas %} · {{ c.etiquetas }}{% endif %}</span>
+        </span>
+        <span class="contact-actions">
+          <a class="panel-link" href="{% url 'correo:redactar' %}?para={{ c.email|urlencode }}">Escribir</a>
+          <a class="panel-link" href="{% url 'correo:contacto_detalle' c.pk %}">Ver / editar</a>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="panel-muted">{% if q %}No hay contactos que coincidan con «{{ q }}».{% else %}Todavía no tienes contactos. Puedes crearlos desde aquí o desde una conversación.{% endif %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

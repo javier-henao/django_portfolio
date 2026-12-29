@@ -1,0 +1,41 @@
+{% extends "correo/base.html" %}
+{% block title %}{% if tarea %}Editar tarea{% else %}Nueva tarea{% endif %}{% endblock %}
+{% block content %}
+<div class="panel-wrap panel-wrap--narrow">
+  <header class="panel-page-head">
+    <div>
+      <p class="panel-eyebrow"><a href="{% url 'correo:tareas' %}">← Tareas</a></p>
+      <h1>{% if tarea %}Editar tarea{% else %}Nueva tarea{% endif %}</h1>
+    </div>
+  </header>
+  <section class="panel-card">
+    <form method="post" class="panel-form" novalidate>
+      {% csrf_token %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+      {% if form.non_field_errors %}<div class="panel-alert panel-alert--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        {% if field.is_hidden %}
+          {{ field }}
+        {% else %}
+        <div class="panel-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="panel-muted">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="panel-actions">
+        <button type="submit" class="btn btn--primary">Guardar tarea</button>
+        <a class="btn" href="{% if next_url %}{{ next_url }}{% else %}{% url 'correo:tareas' %}{% endif %}">Cancelar</a>
+      </div>
+    </form>
+    {% if tarea %}
+    <form method="post" action="{% url 'correo:tarea_eliminar' tarea.pk %}" class="danger-zone" data-confirm="¿Eliminar la tarea «{{ tarea.titulo }}»?">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--sm btn--danger">Eliminar tarea</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
