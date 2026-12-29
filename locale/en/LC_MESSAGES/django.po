@@ -459,6 +459,14 @@ msgstr "Switch to light mode"
 msgid "Cambiar a modo oscuro"
 msgstr "Switch to dark mode"
 
+#: portfolio/templates/partials/navbar.html
+msgid "Acceso"
+msgstr "Access"
+
+#: portfolio/templates/partials/navbar.html
+msgid "Acceso al panel privado"
+msgstr "Access to private panel"
+
 #: portfolio/templates/partials/video_card.html:24
 msgid "Práctica incluida"
 msgstr "Practice included"

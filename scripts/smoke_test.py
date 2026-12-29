@@ -89,7 +89,17 @@ def check_pages(page, base_url: str, checks: Checks) -> None:
                     footerExternal: document.querySelectorAll(".footer-links-list a").length,
                     dockItems: document.querySelectorAll(".section-dock .dock-item").length,
                     footerBase: document.querySelector(".footer-base")?.innerText || "",
+                    panelLink: document.querySelector(".panel-access")?.getAttribute("href") || "",
+                    panelLabel: document.querySelector(".panel-access")?.getAttribute("aria-label") || "",
                 })"""
+            )
+            checks.ok(
+                snapshot["panelLink"] == "/panel/",
+                f"{label}: botón de acceso al panel ausente o incorrecto ({snapshot['panelLink']!r})",
+            )
+            checks.ok(
+                bool(snapshot["panelLabel"]),
+                f"{label}: botón de acceso sin nombre accesible",
             )
             checks.ok(snapshot["h1"] == 1, f"{label}: h1={snapshot['h1']}")
             checks.ok(not snapshot["overflow"], f"{label}: overflow horizontal")

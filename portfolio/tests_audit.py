@@ -306,6 +306,24 @@ class InteractionEnhancementTests(TestCase):
         self.assertIn(".btn-progress-bar", css)
 
 
+class PanelAccessButtonTests(TestCase):
+    def test_spanish_pages_link_to_private_panel(self):
+        for path in ("/", "/perfil/", "/en/"):
+            with self.subTest(path=path):
+                body = self.client.get(path).content.decode()
+                self.assertIn('class="panel-access" href="/panel/"', body)
+
+    def test_spanish_button_text_and_label(self):
+        body = self.client.get("/").content.decode()
+        self.assertIn('aria-label="Acceso al panel privado"', body)
+        self.assertIn('<span class="panel-access-label">Acceso</span>', body)
+
+    def test_english_button_text_and_label(self):
+        body = self.client.get("/en/").content.decode()
+        self.assertIn('aria-label="Access to private panel"', body)
+        self.assertIn('<span class="panel-access-label">Access</span>', body)
+
+
 class FooterAndCloseBandTests(TestCase):
     def test_home_has_no_redundant_cv_close_band(self):
         body = self.client.get("/").content.decode()

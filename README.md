@@ -211,7 +211,9 @@ los correos se imprimen en la consola.
 
 Rutas bajo `/panel/` (solo superusuario, `noindex`, `Disallow: /panel/` en
 `robots.txt` y cabecera `Cache-Control: private, no-store`). Usa la misma
-cuenta y sesión que `/admin/`; el login propio está en `/panel/login/`.
+cuenta y sesión que `/admin/`; el login propio está en `/panel/login/`. La
+cabecera pública incluye un botón **Acceso** (`Access` en inglés, icono de
+candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login.
 
 - **Límite de intentos:** `django-axes` bloquea 5 minutos tras 5 fallos por
   usuario + IP (configurable con `AXES_FAILURE_LIMIT`, `AXES_COOLOFF_MINUTES`),

@@ -280,6 +280,26 @@ a.wordmark {
   text-underline-offset: 0.25em;
 }
 
+.nav-links .panel-access {
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1;
+  transition:
+    color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+.nav-links .panel-access:hover,
+.nav-links .panel-access:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1436,6 +1456,20 @@ html[data-theme="light"] .theme-toggle .icon-moon {
 
   .nav-links .btn {
     display: none;
+  }
+
+  .nav-links .panel-access {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .panel-access-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .hero-strip {
