@@ -17,6 +17,11 @@ UTC = dt_timezone.utc
 CACHE_SECONDS = 300
 
 
+def _iso_utc(dt) -> str:
+    """Fecha-hora ISO UTC que Resend interpreta como instante exacto."""
+    return dt.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
 def _day_bounds(now=None):
     now = now or timezone.now()
     day_start = now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -151,16 +156,20 @@ def resumen(now=None, use_cache=True):
             return cached
 
     api = resend_client.client()
+    now_utc = now.astimezone(UTC)
     try:
+        # Resend interpreta start_date=end_date (solo fecha) como un rango
+        # vacío 00:00→00:00; con fecha-hora explícita el día y el mes incluyen
+        # el momento actual.
         daily_payload = api.metrics(
-            start_date=day_start.date().isoformat(),
-            end_date=day_start.date().isoformat(),
+            start_date=_iso_utc(day_start),
+            end_date=_iso_utc(now_utc),
             timezone_name="UTC",
             metrics=("sent", "received"),
         )
         monthly_payload = api.metrics(
-            start_date=month_start.date().isoformat(),
-            end_date=now.astimezone(UTC).date().isoformat(),
+            start_date=_iso_utc(month_start),
+            end_date=_iso_utc(now_utc),
             timezone_name="UTC",
             metrics=("sent", "received"),
         )
@@ -190,8 +199,9 @@ def resumen(now=None, use_cache=True):
         day_start,
         nota="Métricas de Resend (caché de 5 minutos; Resend actualiza cada 15 minutos).",
     )
-    if use_cache:
-        cache.set(cache_key, data, CACHE_SECONDS)
+    # Guardar siempre, también cuando se fuerza la actualización: así la
+    # siguiente carga de página no vuelve a un valor viejo de la caché.
+    cache.set(cache_key, data, CACHE_SECONDS)
     return data
 
 

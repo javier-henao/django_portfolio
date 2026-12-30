@@ -90,6 +90,66 @@ class QuotaResendTests(TestCase):
         RESEND_DAILY_LIMIT=100,
         RESEND_MONTHLY_LIMIT=3000,
     )
+    def test_metrics_use_explicit_utc_datetime_ranges(self):
+        calls = []
+
+        class RecordingMetrics:
+            def metrics(self, **kwargs):
+                calls.append(kwargs)
+                return {"totals": {"sent": 1, "received": 0}}
+
+        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=dt_timezone.utc)
+        with patch("correo.resend_client.client", return_value=RecordingMetrics()):
+            data = quota.resumen(now=fixed_now, use_cache=False)
+        self.assertEqual(len(calls), 2)
+        daily, monthly = calls
+        self.assertEqual(daily["start_date"], "2026-12-30T00:00:00Z")
+        self.assertEqual(daily["end_date"], "2026-12-30T00:22:00Z")
+        self.assertEqual(monthly["start_date"], "2026-12-01T00:00:00Z")
+        self.assertEqual(monthly["end_date"], "2026-12-30T00:22:00Z")
+        self.assertEqual(data["fuente"], "resend")
+        self.assertEqual(data["diaria"]["usado"], 1)
+        self.assertEqual(data["mensual"]["usado"], 1)
+
+    @override_settings(
+        RESEND_INBOX_API_KEY="re_key",
+        RESEND_INBOX_ID="inbox-1",
+        RESEND_DAILY_LIMIT=100,
+        RESEND_MONTHLY_LIMIT=3000,
+    )
+    def test_refresh_stores_fresh_value_in_cache(self):
+        class MutableMetrics:
+            def __init__(self):
+                self.sent = 1
+                self.calls = 0
+
+            def metrics(self, **kwargs):
+                self.calls += 1
+                return {"totals": {"sent": self.sent, "received": 0}}
+
+        fake = MutableMetrics()
+        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=dt_timezone.utc)
+        with patch("correo.resend_client.client", return_value=fake):
+            first = quota.resumen(now=fixed_now)
+            self.assertEqual(first["diaria"]["usado"], 1)
+            self.assertEqual(fake.calls, 2)
+            # El usuario pulsa Actualizar (use_cache=False): valor nuevo
+            fake.sent = 3
+            refreshed = quota.resumen(now=fixed_now, use_cache=False)
+            self.assertEqual(refreshed["diaria"]["usado"], 3)
+            self.assertEqual(fake.calls, 4)
+            # La siguiente carga debe usar la caché recién actualizada
+            after = quota.resumen(now=fixed_now)
+            self.assertEqual(after["diaria"]["usado"], 3)
+            self.assertEqual(after["mensual"]["usado"], 3)
+            self.assertEqual(fake.calls, 4)
+
+    @override_settings(
+        RESEND_INBOX_API_KEY="re_key",
+        RESEND_INBOX_ID="inbox-1",
+        RESEND_DAILY_LIMIT=100,
+        RESEND_MONTHLY_LIMIT=3000,
+    )
     def test_uses_resend_metrics_and_caches(self):
         with patch("correo.resend_client.client", return_value=self.fake):
             data = quota.resumen()

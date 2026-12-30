@@ -10,7 +10,7 @@
 
   <div class="quota-block">
     <div class="quota-block-head">
-      <span>Hoy</span>
+      <span>Hoy (día de cuota UTC)</span>
       <span><strong data-quota-daily-used>{{ q.diaria.usado }}</strong> / <span data-quota-daily-limit>{{ q.diaria.limite }}</span></span>
     </div>
     <div class="quota-bar" role="progressbar" aria-label="Cuota diaria usada" aria-valuemin="0" aria-valuemax="{{ q.diaria.limite }}" aria-valuenow="{{ q.diaria.usado }}" data-quota-daily-bar>
