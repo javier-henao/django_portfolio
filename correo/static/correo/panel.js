@@ -622,6 +622,46 @@
     });
   }
 
+  /* Cierre automático de sesión tras inactividad */
+  function initIdleLogout() {
+    var meta = $('meta[name="session-idle-seconds"]');
+    var logoutForm = $(".panel-logout");
+    if (!meta || !logoutForm) return;
+    var seconds = parseInt(meta.getAttribute("content") || "900", 10);
+    if (!seconds || seconds < 1) return;
+    var idleMs = seconds * 1000;
+    var last = Date.now();
+    var timer = null;
+    function logout() {
+      var reason = $("[data-logout-reason]", logoutForm);
+      if (reason) reason.value = "inactividad";
+      logoutForm.submit();
+    }
+    function check() {
+      var remaining = idleMs - (Date.now() - last);
+      if (remaining <= 0) {
+        logout();
+        return;
+      }
+      timer = window.setTimeout(check, Math.max(1000, remaining));
+    }
+    function activity() {
+      last = Date.now();
+    }
+    ["pointerdown", "keydown", "mousemove", "scroll", "touchstart", "input", "change", "click"].forEach(function (evt) {
+      document.addEventListener(evt, activity, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      if (Date.now() - last >= idleMs) logout();
+      else {
+        window.clearTimeout(timer);
+        check();
+      }
+    });
+    check();
+  }
+
   function initAll() {
     initTheme();
     initConfirms();
@@ -629,6 +669,7 @@
     initQuota();
     initCompose();
     initSignatureDialog();
+    initIdleLogout();
   }
 
   if (document.readyState === "loading") {

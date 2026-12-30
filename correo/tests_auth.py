@@ -72,6 +72,43 @@ class PanelAccessTests(TestCase):
         self.assertContains(response, "Acceso privado")
         self.assertIn("noindex", response["X-Robots-Tag"])
 
+    def test_idle_logout_redirects_with_expired_message(self):
+        self.client.force_login(self.admin)
+        response = self.client.post("/panel/logout/", {"motivo": "inactividad"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/panel/login/?expirado=1")
+        page = self.client.get("/panel/login/?expirado=1")
+        self.assertContains(page, "Tu sesión se cerró automáticamente por inactividad")
+        self.assertEqual(self.client.get("/panel/").status_code, 302)
+
+    def test_panel_includes_idle_timeout_configuration(self):
+        self.client.force_login(self.admin)
+        response = self.client.get("/panel/")
+        self.assertContains(response, 'name="session-idle-seconds" content="900"')
+        self.assertContains(response, "data-logout-reason")
+
+    def test_session_expires_after_idle_age(self):
+        from datetime import timedelta
+
+        from django.contrib.sessions.models import Session
+        from django.utils import timezone
+
+        self.client.force_login(self.admin)
+        session_key = self.client.cookies["sessionid"].value
+        Session.objects.filter(session_key=session_key).update(
+            expire_date=timezone.now() - timedelta(seconds=1)
+        )
+        response = self.client.get("/panel/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/panel/login/", response["Location"])
+
+    def test_session_settings_use_15_minutes_sliding(self):
+        from django.conf import settings
+
+        self.assertEqual(settings.SESSION_IDLE_MINUTES, 15)
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 900)
+        self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)
+
 
 @override_settings(
     RESEND_INBOX_API_KEY="",

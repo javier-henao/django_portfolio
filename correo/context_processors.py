@@ -18,9 +18,12 @@ def panel(request):
             except Exception:  # noqa: BLE001
                 return {"panel_unread": 0}
         return {}
+    from django.conf import settings
+
     data = {
         "panel_authenticated": authenticated,
         "panel_is_superuser": is_superuser,
+        "panel_idle_seconds": int(settings.SESSION_COOKIE_AGE),
     }
     if is_superuser:
         try:

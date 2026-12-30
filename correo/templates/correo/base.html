@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="session-idle-seconds" content="{{ panel_idle_seconds|default:900 }}">
   <title>{% block title %}Panel privado{% endblock %} · Javier Henao</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'main.css' %}">
@@ -44,6 +45,7 @@
         </button>
         <form method="post" action="{% url 'correo:logout' %}" class="panel-logout">
           {% csrf_token %}
+          <input type="hidden" name="motivo" value="" data-logout-reason>
           <button type="submit" class="panel-link-btn">Salir</button>
         </form>
       </div>

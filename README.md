@@ -225,6 +225,12 @@ correos (los borradores se cuentan desde la base local).
   usuario + IP (configurable con `AXES_FAILURE_LIMIT`, `AXES_COOLOFF_MINUTES`),
   tanto en `/panel/login/` como en `/admin/login/`. La IP del cliente se toma
   de `CF-Connecting-IP` (Cloudflare) o `REMOTE_ADDR`.
+- **Cierre por inactividad:** la sesión (compartida por panel y admin) caduca
+  tras **15 minutos sin uso** (`SESSION_IDLE_MINUTES`, por defecto 15, o
+  `SESSION_COOKIE_AGE` en segundos) con renovación deslizante en cada petición
+  (`SESSION_SAVE_EVERY_REQUEST=True`). El panel además cierra la sesión en la
+  pestaña abierta al cumplirse la inactividad y redirige al login con el aviso
+  correspondiente.
 - **Correo:** integración con **Resend Inboxes** (`/panel/correo/`): bandeja
   por carpetas y etiquetas, búsqueda, hilos, lectura con HTML saneado que
   conserva estilos inline seguros sobre un lienzo blanco (sin `<style>`,

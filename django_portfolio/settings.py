@@ -287,6 +287,14 @@ LOGIN_URL = "/panel/login/"
 LOGIN_REDIRECT_URL = "/panel/"
 LOGOUT_REDIRECT_URL = "/panel/login/"
 
+# Cierre automático de sesión tras inactividad (panel y admin comparten sesión).
+# SESSION_SAVE_EVERY_REQUEST hace que cada petición renueve el plazo deslizante.
+SESSION_IDLE_MINUTES = int(os.getenv("SESSION_IDLE_MINUTES", "15"))
+SESSION_COOKIE_AGE = int(
+    os.getenv("SESSION_COOKIE_AGE", str(SESSION_IDLE_MINUTES * 60))
+)
+SESSION_SAVE_EVERY_REQUEST = True
+
 AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "5"))
 AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("AXES_COOLOFF_MINUTES", "15")))
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]

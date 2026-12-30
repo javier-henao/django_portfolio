@@ -166,7 +166,10 @@ class PanelLoginView(LoginView):
 
 @require_POST
 def logout_view(request):
+    motivo = request.POST.get("motivo", "")
     auth_logout(request)
+    if motivo == "inactividad":
+        return redirect(f"{reverse('correo:login')}?expirado=1")
     return redirect("correo:login")
 
 
