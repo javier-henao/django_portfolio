@@ -83,6 +83,15 @@
       <section class="panel-card" aria-labelledby="acciones-hilo">
         <h2 id="acciones-hilo">Acciones</h2>
         <div class="thread-actions">
+          {% if en_papelera %}
+          <form method="post" action="{% url 'correo:ocultar_hilo_papelera' thread_id %}" data-confirm="¿Ocultar este correo de la papelera? No se elimina y podrás reactivarlo desde el admin.">
+            {% csrf_token %}
+            <input type="hidden" name="asunto" value="{{ asunto }}">
+            <input type="hidden" name="remitente" value="{% if ultimo %}{{ ultimo.from_raw }}{% endif %}">
+            <input type="hidden" name="next" value="{% url 'correo:bandeja' %}?carpeta=trash">
+            <button type="submit" class="btn btn--sm btn--block">Ocultar de la papelera</button>
+          </form>
+          {% endif %}
           <form method="post" action="{% url 'correo:hilo' thread_id %}">
             {% csrf_token %}
             <input type="hidden" name="accion" value="no_leido">

@@ -554,6 +554,8 @@ class BorradorCorreo(models.Model):
     solicitar_lectura = models.BooleanField(default=False)
     cv_es = models.BooleanField(default=False)
     cv_en = models.BooleanField(default=False)
+    oculto = models.BooleanField("oculto", default=False, db_index=True)
+    oculto_en = models.DateTimeField("oculto en", null=True, blank=True)
     creado = models.DateTimeField(auto_now_add=True)
     actualizado = models.DateTimeField(auto_now=True)
 
@@ -564,6 +566,45 @@ class BorradorCorreo(models.Model):
 
     def __str__(self):
         return self.asunto or self.to_texto or f"Borrador #{self.pk}"
+
+
+class CorreoOculto(models.Model):
+    """Hilo de la papelera oculto en el panel (no se borra de Resend).
+
+    El panel oculta los hilos con ``oculto=True`` de la carpeta Papelera y de
+    su contador. Desde el admin se puede desmarcar ``oculto`` o usar la acción
+    «Reactivar» para que vuelva a mostrarse; el correo permanece intacto en
+    Resend mientras tanto.
+    """
+
+    thread_id = models.CharField("ID del hilo", max_length=80, unique=True)
+    asunto = models.CharField("asunto", max_length=300, blank=True, default="")
+    remitente = models.CharField("remitente", max_length=320, blank=True, default="")
+    oculto = models.BooleanField("oculto", default=True, db_index=True)
+    oculto_en = models.DateTimeField("oculto desde", null=True, blank=True)
+    reactivado_en = models.DateTimeField("reactivado en", null=True, blank=True)
+    creado = models.DateTimeField(auto_now_add=True)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-oculto_en", "-id"]
+        verbose_name = "correo oculto de la papelera"
+        verbose_name_plural = "correos ocultos de la papelera"
+
+    def __str__(self):
+        return self.asunto or self.thread_id
+
+    def save(self, *args, **kwargs):
+        ahora = timezone.now()
+        if self.oculto:
+            self.reactivado_en = None
+            if not self.oculto_en:
+                self.oculto_en = ahora
+        else:
+            self.oculto_en = None
+            if not self.reactivado_en:
+                self.reactivado_en = ahora
+        return super().save(*args, **kwargs)
 
 
 class AdjuntoBorrador(models.Model):

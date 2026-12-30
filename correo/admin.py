@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import (
     AdjuntoBorrador,
@@ -6,6 +7,7 @@ from .models import (
     Auditoria,
     BorradorCorreo,
     Contacto,
+    CorreoOculto,
     EnvioCorreo,
     EventoCalendario,
     EventoCorreo,
@@ -15,6 +17,9 @@ from .models import (
     MensajeEntrante,
     Tarea,
 )
+from .services import auditoria as auditoria_service
+from .services import borradores as borradores_service
+from .services import ocultos as ocultos_service
 
 
 @admin.register(Contacto)
@@ -93,9 +98,108 @@ class AdjuntoBorradorInline(admin.TabularInline):
 
 @admin.register(BorradorCorreo)
 class BorradorCorreoAdmin(admin.ModelAdmin):
-    list_display = ("asunto", "modo", "to_texto", "actualizado")
-    list_filter = ("modo",)
+    list_display = ("asunto", "modo", "to_texto", "oculto", "oculto_en", "actualizado")
+    list_filter = ("modo", "oculto")
+    readonly_fields = ("oculto_en",)
     inlines = [AdjuntoBorradorInline]
+    actions = ["ocultar_seleccionados", "reactivar_seleccionados"]
+
+    @admin.action(description="Ocultar borradores seleccionados (sin eliminarlos)")
+    def ocultar_seleccionados(self, request, queryset):
+        total = 0
+        for borrador in queryset:
+            if borradores_service.ocultar_borrador(borrador, actor=request.user, origen="admin"):
+                total += 1
+        self.message_user(request, f"{total} borrador(es) oculto(s) sin eliminar.")
+
+    @admin.action(description="Reactivar borradores seleccionados")
+    def reactivar_seleccionados(self, request, queryset):
+        total = 0
+        for borrador in queryset:
+            if borradores_service.reactivar_borrador(borrador, actor=request.user, origen="admin"):
+                total += 1
+        self.message_user(request, f"{total} borrador(es) reactivado(s).")
+
+    def save_model(self, request, obj, form, change):
+        cambio_oculto = change and "oculto" in form.changed_data
+        if obj.oculto:
+            if not obj.oculto_en:
+                obj.oculto_en = timezone.now()
+        else:
+            obj.oculto_en = None
+        super().save_model(request, obj, form, change)
+        if cambio_oculto:
+            auditoria_service.registrar(
+                request.user,
+                accion=(
+                    "correo.borrador.ocultar"
+                    if obj.oculto
+                    else "correo.borrador.reactivar"
+                ),
+                objeto_tipo="BorradorCorreo",
+                objeto_id=obj.pk,
+                resumen=(obj.asunto or obj.to_texto or f"Borrador #{obj.pk}")[:255],
+                metadatos={"origen": "admin"},
+            )
+
+
+@admin.register(CorreoOculto)
+class CorreoOcultoAdmin(admin.ModelAdmin):
+    """Hilos de la papelera ocultos en el panel; se pueden reactivar aquí."""
+
+    list_display = (
+        "asunto",
+        "remitente",
+        "thread_id",
+        "oculto",
+        "oculto_en",
+        "reactivado_en",
+    )
+    list_filter = ("oculto",)
+    search_fields = ("thread_id", "asunto", "remitente")
+    readonly_fields = ("oculto_en", "reactivado_en", "creado", "actualizado")
+    actions = ["reactivar_seleccionados", "ocultar_seleccionados"]
+
+    @admin.action(description="Reactivar en la papelera (mostrar de nuevo en el panel)")
+    def reactivar_seleccionados(self, request, queryset):
+        total = 0
+        for registro in queryset:
+            if ocultos_service.reactivar_correo_oculto(
+                registro, actor=request.user, origen="admin"
+            ):
+                total += 1
+        self.message_user(request, f"{total} correo(s) reactivado(s) en la papelera.")
+
+    @admin.action(description="Ocultar de nuevo en la papelera (sin eliminarlos)")
+    def ocultar_seleccionados(self, request, queryset):
+        total = 0
+        for registro in queryset:
+            ocultos_service.ocultar_hilo(
+                registro.thread_id,
+                asunto=registro.asunto,
+                remitente=registro.remitente,
+                actor=request.user,
+                origen="admin",
+            )
+            total += 1
+        self.message_user(request, f"{total} correo(s) oculto(s) sin eliminar.")
+
+    def save_model(self, request, obj, form, change):
+        cambio_oculto = change and "oculto" in form.changed_data
+        super().save_model(request, obj, form, change)
+        if cambio_oculto:
+            auditoria_service.registrar(
+                request.user,
+                accion=(
+                    "correo.papelera.ocultar"
+                    if obj.oculto
+                    else "correo.papelera.reactivar"
+                ),
+                objeto_tipo="CorreoOculto",
+                objeto_id=obj.pk,
+                resumen=(obj.asunto or obj.thread_id)[:255],
+                metadatos={"origen": "admin"},
+            )
 
 
 @admin.register(Auditoria)

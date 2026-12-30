@@ -8,7 +8,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from . import resend_client
-from .models import BorradorCorreo, ContadorCache
+from .models import BorradorCorreo, ContadorCache, CorreoOculto
 
 CACHE_SECONDS = 45
 CARPETAS_REMOTAS = ("inbox", "sent", "archive", "spam", "trash")
@@ -76,6 +76,11 @@ def cargar(forzar: bool = False) -> dict:
             return cached
     data = _base_vacia()
     try:
+        ocultos_papelera = set(
+            CorreoOculto.objects.filter(oculto=True).values_list(
+                "thread_id", flat=True
+            )
+        )
         client = resend_client.client()
         for folder in CARPETAS_REMOTAS:
             try:
@@ -83,6 +88,12 @@ def cargar(forzar: bool = False) -> dict:
             except Exception:  # noqa: BLE001
                 continue
             threads = payload.get("data", []) or []
+            if folder == "trash" and ocultos_papelera:
+                threads = [
+                    thread
+                    for thread in threads
+                    if thread.get("id") not in ocultos_papelera
+                ]
             data["carpetas"][folder] = sum(
                 int(thread.get("email_count") or 1) for thread in threads
             )
@@ -97,7 +108,7 @@ def cargar(forzar: bool = False) -> dict:
 def contar_carpetas() -> dict[str, int]:
     data = cargar()
     counts = dict(data["carpetas"])
-    counts["borradores"] = BorradorCorreo.objects.count()
+    counts["borradores"] = BorradorCorreo.objects.filter(oculto=False).count()
     return counts
 
 

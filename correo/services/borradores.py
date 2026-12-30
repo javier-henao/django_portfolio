@@ -8,6 +8,7 @@ import os
 import uuid
 
 from django.db import transaction
+from django.utils import timezone
 
 from .. import analysis, mime
 from ..models import AdjuntoBorrador, BorradorCorreo
@@ -83,6 +84,50 @@ def eliminar_borrador(borrador) -> None:
         eliminar_archivo_privado(ruta)
 
 
+def fijar_oculto_borrador(borrador, oculto: bool, actor=None, origen="panel"):
+    """Marca un borrador como oculto o lo reactiva sin borrar sus datos.
+
+    Un borrador oculto desaparece de la carpeta Borradores y de su contador,
+    pero conserva texto, metadatos y adjuntos en disco para poder reactivarlo
+    desde el admin.
+    """
+    with transaction.atomic():
+        bloqueado = (
+            BorradorCorreo.objects.select_for_update()
+            .filter(pk=borrador.pk)
+            .first()
+        )
+        if bloqueado is None:
+            return None
+        cambio = bool(bloqueado.oculto) != bool(oculto)
+        if cambio:
+            bloqueado.oculto = bool(oculto)
+            bloqueado.oculto_en = timezone.now() if oculto else None
+            bloqueado.save(update_fields=["oculto", "oculto_en", "actualizado"])
+    if cambio:
+        auditoria.registrar(
+            actor,
+            accion=(
+                "correo.borrador.ocultar"
+                if oculto
+                else "correo.borrador.reactivar"
+            ),
+            objeto_tipo="BorradorCorreo",
+            objeto_id=bloqueado.pk,
+            resumen=(bloqueado.asunto or bloqueado.to_texto or f"Borrador #{bloqueado.pk}")[:255],
+            metadatos={"origen": origen},
+        )
+    return bloqueado
+
+
+def ocultar_borrador(borrador, actor=None, origen="panel"):
+    return fijar_oculto_borrador(borrador, True, actor=actor, origen=origen)
+
+
+def reactivar_borrador(borrador, actor=None, origen="admin"):
+    return fijar_oculto_borrador(borrador, False, actor=actor, origen=origen)
+
+
 def descartar_borrador(borrador, actor=None) -> None:
     """Descarte explícito del usuario, con evento de auditoría."""
     if borrador is None:
@@ -106,7 +151,17 @@ def _guardar_borrador_local(
     draft_raw = (post_data.get("draft_id") or "").strip()
     borrador = None
     if draft_raw.isdigit():
-        borrador = BorradorCorreo.objects.filter(pk=int(draft_raw)).first()
+        borrador = BorradorCorreo.objects.filter(
+            pk=int(draft_raw), oculto=False
+        ).first()
+        if borrador is None and BorradorCorreo.objects.filter(
+            pk=int(draft_raw), oculto=True
+        ).exists():
+            return (
+                None,
+                "Este borrador está oculto. Reactívalo desde el admin para editarlo.",
+                False,
+            )
     if borrador is None:
         borrador = BorradorCorreo(
             modo=modo if modo in {"nuevo", "responder", "reenviar"} else "nuevo",

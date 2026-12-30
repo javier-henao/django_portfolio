@@ -28,6 +28,16 @@ urlpatterns = [
         views.descartar_borrador,
         name="descartar_borrador",
     ),
+    path(
+        "correo/borrador/<int:draft_id>/ocultar/",
+        views.ocultar_borrador,
+        name="ocultar_borrador",
+    ),
+    path(
+        "correo/papelera/<str:thread_id>/ocultar/",
+        views.ocultar_hilo_papelera,
+        name="ocultar_hilo_papelera",
+    ),
     path("correo/etiquetas/", views.etiquetas, name="etiquetas"),
     path("correo/firma/", views.firma_correo, name="firma"),
     path("correo/cuota/", views.cuota_json, name="cuota"),

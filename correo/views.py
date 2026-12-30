@@ -41,6 +41,7 @@ from .services import (
     firmas,
     hilos,
     imagenes,
+    ocultos,
     webhooks,
 )
 from .services.validacion import (
@@ -256,6 +257,7 @@ def bandeja(request):
             "correo",
             threads=[],
             borradores=selectors.borradores_para_lista(q),
+            borradores_ocultos=selectors.contar_borradores_ocultos(),
             es_borradores=True,
             labels=[],
             carpeta=carpeta,
@@ -273,6 +275,8 @@ def bandeja(request):
     threads = []
     labels = []
     carpetas_menu = _menu_carpetas()
+    ocultos_ids = ocultos.ids_hilos_ocultos() if carpeta == "trash" else set()
+    ocultos_papelera = ocultos.contar_hilos_ocultos() if carpeta == "trash" else 0
     try:
         labels = labels_seguras(client.list_labels().get("data", []))
         if q:
@@ -293,6 +297,8 @@ def bandeja(request):
         threads = payload.get("data", [])
     except ResendError as exc:
         error = exc.message
+    if carpeta == "trash" and ocultos_ids:
+        threads = [t for t in threads if t.get("id") not in ocultos_ids]
     for thread in threads:
         thread["recibido_texto"] = fmt_dt(thread.get("received_at"))
         thread["labels"] = labels_seguras(thread.get("labels"))
@@ -302,6 +308,7 @@ def bandeja(request):
         "correo",
         threads=threads,
         labels=labels,
+        ocultos_papelera=ocultos_papelera,
         carpeta=carpeta,
         etiqueta=etiqueta,
         q=q,
@@ -319,6 +326,12 @@ def hilo(request, thread_id):
     client = resend_client.client()
     if not client.configured:
         return _config_pendiente(request)
+    if ocultos.es_hilo_oculto(thread_id):
+        messages.info(
+            request,
+            "Este correo está oculto en la papelera. Reactívalo desde el admin para verlo de nuevo.",
+        )
+        return redirect(f"{reverse('correo:bandeja')}?carpeta=trash")
 
     if request.method == "POST":
         accion = request.POST.get("accion", "")
@@ -381,6 +394,7 @@ def hilo(request, thread_id):
         error=error,
         remitente_contacto=remitente_contacto,
         ultimo=ultimo,
+        en_papelera=(thread.get("folder") == "trash"),
     )
 
 
@@ -476,7 +490,9 @@ def _plantilla_redactar(
             ctx["subject_value"] = envios.forward_subject(original.get("subject") or "")
     draft_raw = str(extra.get("draft_id") or ctx.get("draft_id") or "").strip()
     if draft_raw.isdigit():
-        borrador = BorradorCorreo.objects.filter(pk=int(draft_raw)).first()
+        borrador = BorradorCorreo.objects.filter(
+            pk=int(draft_raw), oculto=False
+        ).first()
         if borrador:
             ctx["draft_id"] = str(borrador.pk)
             if not extra.get("borrador_adjuntos"):
@@ -493,7 +509,20 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
     if request.method == "GET":
         borrador_raw = (request.GET.get("borrador") or "").strip()
         if borrador_raw.isdigit():
-            borrador = BorradorCorreo.objects.filter(pk=int(borrador_raw)).first()
+            pk_borrador = int(borrador_raw)
+            borrador = BorradorCorreo.objects.filter(
+                pk=pk_borrador, oculto=False
+            ).first()
+            if borrador is None and BorradorCorreo.objects.filter(
+                pk=pk_borrador, oculto=True
+            ).exists():
+                messages.info(
+                    request,
+                    "Este borrador está oculto. Reactívalo desde el admin para editarlo.",
+                )
+                return redirect(
+                    f"{reverse('correo:bandeja')}?carpeta=borradores"
+                )
             if borrador:
                 if borrador.modo == "responder" and (
                     modo != "responder"
@@ -516,7 +545,24 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
     else:
         raw_id = (request.POST.get("draft_id") or "").strip()
         if raw_id.isdigit():
-            borrador = BorradorCorreo.objects.filter(pk=int(raw_id)).first()
+            pk_borrador = int(raw_id)
+            borrador = BorradorCorreo.objects.filter(
+                pk=pk_borrador, oculto=False
+            ).first()
+            if borrador is None and BorradorCorreo.objects.filter(
+                pk=pk_borrador, oculto=True
+            ).exists():
+                error_oculto = (
+                    "Este borrador está oculto. Reactívalo desde el admin para editarlo."
+                )
+                if request.headers.get("x-requested-with") == "fetch":
+                    return JsonResponse(
+                        {"ok": False, "error": error_oculto}, status=400
+                    )
+                messages.error(request, error_oculto)
+                return redirect(
+                    f"{reverse('correo:bandeja')}?carpeta=borradores"
+                )
 
     if not client.configured:
         return _config_pendiente(request)
@@ -670,7 +716,9 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
 @require_POST
 def descartar_borrador(request, draft_id):
     if str(draft_id).isdigit():
-        borrador = BorradorCorreo.objects.filter(pk=int(draft_id)).first()
+        borrador = BorradorCorreo.objects.filter(
+            pk=int(draft_id), oculto=False
+        ).first()
         if borrador:
             borradores.descartar_borrador(borrador, actor=request.user)
             messages.success(request, "Borrador descartado.")
@@ -678,6 +726,41 @@ def descartar_borrador(request, draft_id):
                 _next_url(request, reverse("correo:bandeja") + "?carpeta=borradores")
             )
     return redirect(_next_url(request, reverse("correo:bandeja")))
+
+
+@superuser_required
+@require_POST
+def ocultar_borrador(request, draft_id):
+    """Oculta un borrador de la carpeta Borradores sin borrar sus datos."""
+    borrador = get_object_or_404(BorradorCorreo, pk=draft_id, oculto=False)
+    borradores.ocultar_borrador(borrador, actor=request.user)
+    messages.success(
+        request,
+        "Borrador oculto. No se eliminó; puedes reactivarlo desde el admin.",
+    )
+    return redirect(
+        _next_url(request, reverse("correo:bandeja") + "?carpeta=borradores")
+    )
+
+
+@superuser_required
+@require_POST
+def ocultar_hilo_papelera(request, thread_id):
+    """Oculta un hilo de la carpeta Papelera sin borrarlo de Resend."""
+    ocultos.ocultar_hilo(
+        thread_id,
+        asunto=request.POST.get("asunto", ""),
+        remitente=request.POST.get("remitente", ""),
+        actor=request.user,
+        origen="panel",
+    )
+    messages.success(
+        request,
+        "Correo oculto de la papelera. No se eliminó; puedes reactivarlo desde el admin.",
+    )
+    return redirect(
+        _next_url(request, reverse("correo:bandeja") + "?carpeta=trash")
+    )
 
 
 # ---------------------------------------------------------------------------

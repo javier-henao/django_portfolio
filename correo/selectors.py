@@ -42,7 +42,7 @@ def contexto_hoy() -> dict:
 
 
 def borradores_para_lista(q: str = "") -> list[BorradorCorreo]:
-    qs = BorradorCorreo.objects.prefetch_related("adjuntos").all()
+    qs = BorradorCorreo.objects.filter(oculto=False).prefetch_related("adjuntos")
     if q:
         qs = qs.filter(
             Q(asunto__icontains=q) | Q(to_texto__icontains=q) | Q(html__icontains=q)
@@ -51,6 +51,10 @@ def borradores_para_lista(q: str = "") -> list[BorradorCorreo]:
     for borrador in borradores:
         borrador.actualizado_texto = fmt_dt(borrador.actualizado)
     return borradores
+
+
+def contar_borradores_ocultos() -> int:
+    return BorradorCorreo.objects.filter(oculto=True).count()
 
 
 def preparar_correos(thread_id, raw_emails) -> list[dict]:

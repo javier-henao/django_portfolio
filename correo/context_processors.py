@@ -31,7 +31,9 @@ def panel(request):
         try:
             from .models import BorradorCorreo
 
-            data["panel_borradores_count"] = BorradorCorreo.objects.count()
+            data["panel_borradores_count"] = BorradorCorreo.objects.filter(
+                oculto=False
+            ).count()
         except Exception:  # noqa: BLE001
             data["panel_borradores_count"] = 0
     return data

@@ -89,6 +89,12 @@
       {% if error %}
       <div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>
       {% endif %}
+      {% if carpeta == "trash" and ocultos_papelera %}
+      <p class="panel-muted panel-hidden-note">Hay {{ ocultos_papelera }} correo{{ ocultos_papelera|pluralize }} oculto{{ ocultos_papelera|pluralize }} en la papelera. No se eliminaron: <a href="{% url 'admin:correo_correooculto_changelist' %}?oculto__exact=1">reactívalos desde el admin</a>.</p>
+      {% endif %}
+      {% if es_borradores and borradores_ocultos %}
+      <p class="panel-muted panel-hidden-note">Hay {{ borradores_ocultos }} borrador{{ borradores_ocultos|pluralize:"es" }} oculto{{ borradores_ocultos|pluralize }}. No se eliminaron: <a href="{% url 'admin:correo_borradorcorreo_changelist' %}?oculto__exact=1">reactívalos desde el admin</a>.</p>
+      {% endif %}
 
       {% if es_borradores %}
         {% if borradores %}
@@ -111,6 +117,11 @@
               </span>
               <span class="draft-actions">
                 <a class="panel-link" href="{% if d.modo == 'responder' %}{% url 'correo:responder' d.thread_id d.email_id %}{% elif d.modo == 'reenviar' %}{% url 'correo:reenviar' d.thread_id d.email_id %}{% else %}{% url 'correo:redactar' %}{% endif %}?borrador={{ d.pk }}">Continuar editando</a>
+                <form method="post" action="{% url 'correo:ocultar_borrador' d.pk %}" data-confirm="¿Ocultar este borrador? No se elimina y podrás reactivarlo desde el admin.">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'correo:bandeja' %}?carpeta=borradores">
+                  <button type="submit" class="panel-link">Ocultar</button>
+                </form>
                 <form method="post" action="{% url 'correo:descartar_borrador' d.pk %}" data-confirm="¿Descartar este borrador?">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{% url 'correo:bandeja' %}?carpeta=borradores">
@@ -128,22 +139,33 @@
       <ul class="thread-rows">
         {% for t in threads %}
         <li class="thread-row{% if not t.read %} is-unread{% endif %}">
-          <a href="{% url 'correo:hilo' t.id %}" class="thread-row-link">
-            <span class="thread-row-top">
-              <strong class="thread-from">{{ t.from|default:"(Sin remitente)" }}</strong>
-              <time class="thread-date">{{ t.recibido_texto }}</time>
-            </span>
-            <span class="thread-subject">{{ t.subject|default:"(Sin asunto)" }}</span>
-            <span class="thread-row-meta">
-              {% if not t.read %}<span class="badge badge--accent">No leído</span>{% endif %}
-              {% if t.email_count > 1 %}<span class="badge">{{ t.email_count }} mensajes</span>{% endif %}
-              {% if t.has_attachment %}<span class="badge">Adjuntos</span>{% endif %}
-              {% if t.has_draft %}<span class="badge badge--muted">Borrador</span>{% endif %}
-              {% for label in t.labels %}
-              <span class="label-chip"><span class="label-dot" style="background: {{ label.color|default:'#E39A4C' }}" aria-hidden="true"></span>{{ label.name }}</span>
-              {% endfor %}
-            </span>
-          </a>
+          <div class="thread-row-shell">
+            <a href="{% url 'correo:hilo' t.id %}" class="thread-row-link">
+              <span class="thread-row-top">
+                <strong class="thread-from">{{ t.from|default:"(Sin remitente)" }}</strong>
+                <time class="thread-date">{{ t.recibido_texto }}</time>
+              </span>
+              <span class="thread-subject">{{ t.subject|default:"(Sin asunto)" }}</span>
+              <span class="thread-row-meta">
+                {% if not t.read %}<span class="badge badge--accent">No leído</span>{% endif %}
+                {% if t.email_count > 1 %}<span class="badge">{{ t.email_count }} mensajes</span>{% endif %}
+                {% if t.has_attachment %}<span class="badge">Adjuntos</span>{% endif %}
+                {% if t.has_draft %}<span class="badge badge--muted">Borrador</span>{% endif %}
+                {% for label in t.labels %}
+                <span class="label-chip"><span class="label-dot" style="background: {{ label.color|default:'#E39A4C' }}" aria-hidden="true"></span>{{ label.name }}</span>
+                {% endfor %}
+              </span>
+            </a>
+            {% if carpeta == "trash" %}
+            <form method="post" action="{% url 'correo:ocultar_hilo_papelera' t.id %}" class="thread-row-hide" data-confirm="¿Ocultar este correo de la papelera? No se elimina y podrás reactivarlo desde el admin.">
+              {% csrf_token %}
+              <input type="hidden" name="asunto" value="{{ t.subject|default:'' }}">
+              <input type="hidden" name="remitente" value="{{ t.from|default:'' }}">
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn--sm">Ocultar</button>
+            </form>
+            {% endif %}
+          </div>
         </li>
         {% endfor %}
       </ul>

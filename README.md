@@ -290,6 +290,17 @@ correos (los borradores se cuentan desde la base local).
   de lectura y contexto de respuesta/reenvío) o descartar; al enviar se limpia.
   Los adjuntos del borrador viven en `PRIVATE_MAIL_ROOT/drafts/` y se borran con
   el borrador.
+- **Ocultar sin eliminar (Papelera y Borradores):** en la carpeta **Papelera**,
+  el botón **Ocultar** (en la lista y dentro del hilo) guarda el hilo en
+  `CorreoOculto` sin borrarlo de Resend; en **Borradores**, **Ocultar** marca
+  `BorradorCorreo.oculto` conservando texto, metadatos y adjuntos en disco. Los
+  elementos ocultos desaparecen de la lista, de las búsquedas y de los
+  contadores (la papelera muestra cuántos hay ocultos) y no se pueden abrir ni
+  autoguardar desde el panel. Se vuelven a habilitar desde `/admin/`
+  (**Correos ocultos de la papelera** o **Borradores de correo**): casilla
+  `oculto` o acciones **Reactivar** / **Ocultar**. **Descartar** un borrador
+  sigue siendo la única acción que lo elimina definitivamente. Estas acciones
+  quedan registradas en `Auditoria`.
 - **Firma editable:** bloque centrado estilo pie de correo (copyright/título,
   ubicación, fila de enlaces con `|` —hasta 5— e iconos circulares PNG con
   glifos oficiales de LinkedIn, GitHub y WhatsApp y glifos tipo Material para
