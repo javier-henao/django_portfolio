@@ -10,14 +10,12 @@ def panel(request):
     authenticated = bool(user and user.is_authenticated)
     is_superuser = bool(authenticated and user.is_superuser)
     if not request.path.startswith("/panel/"):
-        # La burbuja de no leídos de la cabecera pública solo se muestra al
-        # superusuario autenticado; nunca se expone el contador a anónimos.
-        if is_superuser:
-            try:
-                return {"panel_unread": contadores.contar_no_leidos()}
-            except Exception:  # noqa: BLE001
-                return {"panel_unread": 0}
-        return {}
+        # Burbuja de no leídos de la cabecera pública (contador cacheado en BD
+        # y compartido entre workers; se invalida con webhooks y al leer).
+        try:
+            return {"panel_unread": contadores.contar_no_leidos()}
+        except Exception:  # noqa: BLE001
+            return {"panel_unread": 0}
     from django.conf import settings
 
     data = {

@@ -214,9 +214,9 @@ Rutas bajo `/panel/` (solo superusuario, `noindex`, `Disallow: /panel/` en
 cuenta y sesión que `/admin/`; el login propio está en `/panel/login/`. La
 cabecera pública incluye un botón **Acceso** (`Access` en inglés, icono de
 candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login. Cuando
-hay sesión de superusuario y correos sin leer en Resend, junto al botón aparece
-una burbuja con el número de no leídos (nunca se muestra a visitantes
-anónimos); el contador se cachea 45 s y se invalida al leer o mover correos.
+hay correos sin leer en Resend, junto al botón aparece una burbuja con el número
+de no leídos; el contador se cachea 45 s en base de datos (compartido entre
+workers) y se invalida al leer, mover, enviar o recibir correo.
 En la bandeja, cada carpeta de la barra lateral (**Recibidos**, **Borradores**,
 **Enviados**, **Archivo**, **Spam**, **Papelera**) muestra su cantidad de
 correos (los borradores se cuentan desde la base local).

@@ -489,6 +489,21 @@ class AdjuntoBorrador(models.Model):
         return self.nombre
 
 
+class ContadorCache(models.Model):
+    """Caché compartida entre workers para contadores de correo."""
+
+    clave = models.CharField(max_length=120, primary_key=True)
+    datos = models.JSONField(default=dict)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "caché de contador"
+        verbose_name_plural = "cachés de contadores"
+
+    def __str__(self):
+        return self.clave
+
+
 class EventoCuota(models.Model):
     TIPO_ENVIADO = "enviado"
     TIPO_RECIBIDO = "recibido"

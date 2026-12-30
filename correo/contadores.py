@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.conf import settings
-from django.core.cache import cache
+from django.utils import timezone
 
 from . import resend_client
-from .models import BorradorCorreo
+from .models import BorradorCorreo, ContadorCache
 
 CACHE_SECONDS = 45
 CARPETAS_REMOTAS = ("inbox", "sent", "archive", "spam", "trash")
@@ -14,6 +16,25 @@ CARPETAS_REMOTAS = ("inbox", "sent", "archive", "spam", "trash")
 
 def _cache_key() -> str:
     return f"correo:contadores:{settings.RESEND_INBOX_ID}"
+
+
+def _leer_cache(key: str):
+    try:
+        row = ContadorCache.objects.filter(clave=key).first()
+    except Exception:  # noqa: BLE001
+        return None
+    if not row:
+        return None
+    if timezone.now() - row.actualizado >= timedelta(seconds=CACHE_SECONDS):
+        return None
+    return row.datos
+
+
+def _guardar_cache(key: str, data: dict) -> None:
+    try:
+        ContadorCache.objects.update_or_create(clave=key, defaults={"datos": data})
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _base_vacia() -> dict:
@@ -50,7 +71,7 @@ def cargar(forzar: bool = False) -> dict:
         return _base_vacia()
     key = _cache_key()
     if not forzar:
-        cached = cache.get(key)
+        cached = _leer_cache(key)
         if cached is not None:
             return cached
     data = _base_vacia()
@@ -69,7 +90,7 @@ def cargar(forzar: bool = False) -> dict:
                 data["no_leidos"] = _contar_no_leidos_inbox(client, threads)
     except Exception:  # noqa: BLE001
         return _base_vacia()
-    cache.set(key, data, CACHE_SECONDS)
+    _guardar_cache(key, data)
     return data
 
 
@@ -85,4 +106,7 @@ def contar_no_leidos() -> int:
 
 
 def invalidar() -> None:
-    cache.delete(_cache_key())
+    try:
+        ContadorCache.objects.filter(clave=_cache_key()).delete()
+    except Exception:  # noqa: BLE001
+        pass
