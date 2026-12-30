@@ -1,0 +1,76 @@
+name: Respaldo diario PostgreSQL
+
+on:
+  schedule:
+    # 07:00 UTC = 02:00 America/Bogota
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-postgres
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: pg_dump + subida a S3/R2
+    runs-on: ubuntu-latest
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      BACKUP_S3_ENDPOINT_URL: ${{ secrets.BACKUP_S3_ENDPOINT_URL }}
+      BACKUP_S3_REGION: ${{ secrets.BACKUP_S3_REGION }}
+      BACKUP_S3_PREFIX: ${{ secrets.BACKUP_S3_PREFIX }}
+      BACKUP_RETENTION_DAYS: "30"
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Comprobar configuración de backups
+        id: config
+        run: |
+          if [ -n "$BACKUP_DATABASE_URL" ] && [ -n "$BACKUP_S3_BUCKET" ] && [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Respaldo omitido::Faltan secretos BACKUP_DATABASE_URL, BACKUP_S3_BUCKET, BACKUP_S3_ACCESS_KEY_ID o BACKUP_S3_SECRET_ACCESS_KEY. Ver docs/runbook-backups-postgres.md."
+          fi
+
+      - name: Crear dump con PostgreSQL 17 y verificarlo
+        id: dump
+        if: steps.config.outputs.configurado == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p backups
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          FILE="postgres_${STAMP}.dump"
+          URL="$BACKUP_DATABASE_URL"
+          case "$URL" in
+            *sslmode=*) ;;
+            *\?*) URL="${URL}&sslmode=require" ;;
+            *) URL="${URL}?sslmode=require" ;;
+          esac
+          docker run --rm \
+            -v "$PWD/backups:/backups" \
+            postgres:17-alpine \
+            pg_dump "$URL" --format=custom --no-owner --no-privileges --file "/backups/${FILE}"
+          docker run --rm \
+            -v "$PWD/backups:/backups" \
+            postgres:17-alpine \
+            pg_restore --list "/backups/${FILE}" > /dev/null
+          (cd backups && sha256sum "$FILE" > "${FILE}.sha256")
+          echo "archivo=backups/${FILE}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v7
+        if: steps.config.outputs.configurado == 'true'
+        with:
+          python-version: "3.13"
+
+      - name: Subir a S3/R2 y aplicar retención
+        if: steps.config.outputs.configurado == 'true'
+        run: |
+          python -m pip install --upgrade pip boto3
+          python scripts/upload_backup_s3.py "${{ steps.dump.outputs.archivo }}"

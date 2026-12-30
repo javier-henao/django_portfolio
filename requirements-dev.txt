@@ -1,0 +1,9 @@
+# Herramientas de desarrollo y CI (no se instalan en producción).
+-r requirements.txt
+
+pytest>=8.3,<10
+pytest-django>=4.9,<5
+pytest-cov>=6,<8
+hypothesis>=6.115,<7
+ruff>=0.9,<1
+pre-commit>=4,<5

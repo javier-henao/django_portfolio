@@ -1,12 +1,16 @@
 """Modelos del panel privado de correo, agenda, contactos y tareas."""
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F, Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 
 class Contacto(models.Model):
     nombre = models.CharField("nombre", max_length=120)
-    email = models.EmailField("correo", max_length=160, unique=True)
+    email = models.EmailField("correo", max_length=160)
     telefono = models.CharField("teléfono", max_length=40, blank=True, default="")
     organizacion = models.CharField(
         "organización", max_length=120, blank=True, default=""
@@ -27,9 +31,32 @@ class Contacto(models.Model):
         ordering = ["-favorito", "nombre"]
         verbose_name = "contacto"
         verbose_name_plural = "contactos"
+        constraints = [
+            # El correo es único sin distinguir mayúsculas ni espacios.
+            models.UniqueConstraint(
+                Lower("email"),
+                name="correo_contacto_email_ci_uniq",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombre} <{self.email}>"
+
+    def clean(self):
+        super().clean()
+        self.email = (self.email or "").strip().lower()
+        if self.email:
+            duplicados = Contacto.objects.filter(email=self.email)
+            if self.pk:
+                duplicados = duplicados.exclude(pk=self.pk)
+            if duplicados.exists():
+                raise ValidationError(
+                    {"email": "Ya existe un contacto con ese correo electrónico."}
+                )
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        return super().save(*args, **kwargs)
 
 
 class Tarea(models.Model):
@@ -107,9 +134,23 @@ class EventoCalendario(models.Model):
         ordering = ["inicio"]
         verbose_name = "evento de calendario"
         verbose_name_plural = "eventos de calendario"
+        indexes = [
+            models.Index(fields=["inicio"], name="correo_evento_inicio_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(fin__isnull=True) | Q(fin__gte=F("inicio")),
+                name="correo_evento_fin_gte_inicio",
+            ),
+        ]
 
     def __str__(self):
         return self.titulo
+
+    def clean(self):
+        super().clean()
+        if self.inicio and self.fin and self.fin < self.inicio:
+            raise ValidationError({"fin": "El fin debe ser posterior al inicio."})
 
     @property
     def fin_efectivo(self):
@@ -140,6 +181,20 @@ class MensajeEntrante(models.Model):
         ordering = ["-fecha", "-creado"]
         verbose_name = "mensaje entrante (copia local)"
         verbose_name_plural = "mensajes entrantes (copia local)"
+        constraints = [
+            # Idempotencia de la copia local del Worker: un mismo Message-ID
+            # para un mismo destinatario de sobre solo se guarda una vez.
+            models.UniqueConstraint(
+                fields=["message_id", "envelope_to"],
+                condition=~Q(message_id=""),
+                name="correo_entrante_msg_envio_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["huella", "envelope_to"],
+                condition=Q(message_id=""),
+                name="correo_entrante_huella_uniq",
+            ),
+        ]
 
     def __str__(self):
         return self.asunto or self.message_id or str(self.pk)
@@ -208,6 +263,10 @@ class EnvioCorreo(models.Model):
         ordering = ["-enviado_en", "-id"]
         verbose_name = "envío de correo"
         verbose_name_plural = "envíos de correo"
+        indexes = [
+            models.Index(fields=["estado", "enviado_en"], name="correo_envio_estado_idx"),
+            models.Index(fields=["thread_id", "enviado_en"], name="correo_envio_hilo_idx"),
+        ]
 
     def __str__(self):
         return f"{self.asunto or self.resend_email_id} ({self.estado})"
@@ -254,6 +313,11 @@ class EventoCorreo(models.Model):
 
     class Meta:
         ordering = ["ocurrido", "id"]
+        indexes = [
+            models.Index(fields=["envio", "ocurrido"], name="correo_evento_envio_idx"),
+            models.Index(fields=["thread_id", "ocurrido"], name="correo_evento_hilo_idx"),
+            models.Index(fields=["resend_email_id", "tipo"], name="correo_evento_email_idx"),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["externo_id", "tipo"],
@@ -545,3 +609,60 @@ class EventoWebhook(models.Model):
 
     def __str__(self):
         return f"{self.tipo} {self.event_id}"
+
+
+class AuditoriaQuerySet(models.QuerySet):
+    """Impide modificar o borrar eventos de auditoría desde el ORM."""
+
+    def update(self, **kwargs):
+        raise PermissionError("Los eventos de auditoría son inmutables.")
+
+    def delete(self):
+        raise PermissionError("Los eventos de auditoría son inmutables.")
+
+
+class Auditoria(models.Model):
+    """Bitácora append-only de acciones sensibles del panel.
+
+    La inmutabilidad se protege en tres capas: el modelo (save/delete), el
+    QuerySet (update/delete masivos) y un trigger de PostgreSQL que bloquea
+    UPDATE/DELETE incluso por SQL directo.
+    """
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="auditorias_correo",
+    )
+    accion = models.CharField("acción", max_length=80, db_index=True)
+    objeto_tipo = models.CharField("tipo de objeto", max_length=80)
+    objeto_id = models.CharField("ID de objeto", max_length=80)
+    resumen = models.CharField("resumen", max_length=255, blank=True, default="")
+    metadatos = models.JSONField("metadatos", default=dict, blank=True)
+    creado = models.DateTimeField("creado", auto_now_add=True, db_index=True)
+
+    objects = AuditoriaQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-creado", "-id"]
+        verbose_name = "evento de auditoría"
+        verbose_name_plural = "eventos de auditoría"
+        indexes = [
+            models.Index(
+                fields=["objeto_tipo", "objeto_id", "-creado"],
+                name="correo_auditoria_obj_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.accion} · {self.objeto_tipo}#{self.objeto_id}"
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValueError("Los eventos de auditoría son inmutables.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Los eventos de auditoría son inmutables.")

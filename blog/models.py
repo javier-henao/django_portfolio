@@ -1,6 +1,7 @@
 import datetime
+
 from django.db import models
-from django.db.models.fields import CharField, TextField, DateField
+from django.db.models.fields import CharField, DateField, TextField
 from django.db.models.fields.files import ImageField
 
 # Create your models here.

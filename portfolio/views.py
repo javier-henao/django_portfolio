@@ -19,13 +19,13 @@ from django.utils.html import escape
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 
-from .emails import send_contact_email
-from .forms import ContactForm
 from blog.models import Post
 
+from . import services as portfolio_services
+from .emails import send_contact_email
+from .forms import ContactForm
 from .models import (
     Certification,
-    ContactMessage,
     Education,
     Experience,
     Profile,
@@ -166,15 +166,15 @@ def contact(request):
             message = form.cleaned_data["message"]
             recipient = site.contact_email or settings.CONTACT_EMAIL
 
-            record = ContactMessage.objects.create(
-                name=name, email=email, message=message
+            # La vista solo orquesta: el servicio guarda la bitácora, envía
+            # fuera de la transacción y actualiza el resultado del envío.
+            _record, ok, _error = portfolio_services.registrar_y_enviar_contacto(
+                name=name,
+                email=email,
+                message=message,
+                recipient=recipient,
+                enviar_correo=send_contact_email,
             )
-            ok, error = send_contact_email(
-                name=name, email=email, message=message, recipient=recipient
-            )
-            record.email_sent = ok
-            record.error = "" if ok else error
-            record.save(update_fields=["email_sent", "error"])
 
             if ok:
                 request.session["contact_last"] = now
@@ -210,17 +210,23 @@ def training(request):
 
 @never_cache
 def healthz(request):
-    """Comprobación de salud usada por Railway/monitorización.
+    """Liveness check usado por Railway/monitorización.
 
-    Responde solo con el estado; no expone motor de base de datos ni detalles
-    de almacenamiento en el endpoint público.
+    No consulta la base de datos ni servicios lentos: solo confirma que el
+    proceso web está vivo. La disponibilidad de PostgreSQL se comprueba en
+    ``/readyz/``.
     """
+    return JsonResponse({"status": "ok"})
+
+
+@never_cache
+def readyz(request):
+    """Readiness check: confirma que la base de datos PostgreSQL responde."""
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
     except Exception:  # noqa: BLE001
         return JsonResponse({"status": "error"}, status=503)
-
     return JsonResponse({"status": "ok"})
 
 
@@ -277,8 +283,8 @@ def training_resource_download(request, slug, resource_id):
         raise Http404("Archivo no encontrado.")
     try:
         file_handle = resource.file.open("rb")
-    except Exception:  # noqa: BLE001 - archivo ausente o storage no disponible
-        raise Http404("Archivo no encontrado.")
+    except Exception as exc:  # noqa: BLE001 - archivo ausente o storage no disponible
+        raise Http404("Archivo no encontrado.") from exc
     response = FileResponse(
         file_handle,
         as_attachment=True,

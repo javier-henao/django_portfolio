@@ -1,5 +1,4 @@
-from datetime import date, datetime, timedelta
-from datetime import timezone as dt_timezone
+from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -129,7 +128,7 @@ class TasksTests(AgendaBase):
         hoy = timezone.localdate()
         pendiente = Tarea.objects.create(titulo="Futura XYZ", vence=hoy + timedelta(days=2))
         vencida = Tarea.objects.create(titulo="Vencida XYZ", vence=hoy - timedelta(days=1))
-        de_hoy = Tarea.objects.create(titulo="Hoy XYZ", vence=hoy)
+        Tarea.objects.create(titulo="Hoy XYZ", vence=hoy)
         completada = Tarea.objects.create(titulo="Hecha XYZ", completada=True)
         self.assertIsNotNone(completada.completada_en)
 
@@ -189,8 +188,8 @@ class CalendarTests(AgendaBase):
         ev = EventoCalendario.objects.get()
         self.assertEqual(ev.titulo, "Reunión con Ada")
         # 09:00 en America/Bogota (UTC-5) = 14:00 UTC
-        self.assertEqual(ev.inicio.astimezone(dt_timezone.utc).hour, 14)
-        self.assertEqual(ev.fin.astimezone(dt_timezone.utc).hour, 15)
+        self.assertEqual(ev.inicio.astimezone(UTC).hour, 14)
+        self.assertEqual(ev.fin.astimezone(UTC).hour, 15)
         month = self.client.get("/panel/calendario/?anio=2026&mes=12")
         self.assertEqual(month.status_code, 200)
         self.assertContains(month, "Diciembre 2026")

@@ -1,0 +1,45 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 110
+exclude = [
+    ".venv",
+    "staticfiles",
+    "**/migrations",
+    "correo/static/correo/editor.bundle.js",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "django_portfolio.settings"
+testpaths = ["blog", "correo", "portfolio", "django_portfolio"]
+python_files = ["tests.py", "test_*.py", "tests_*.py"]
+python_classes = ["Test*", "*Tests"]
+python_functions = ["test_*"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["blog", "correo", "django_portfolio", "portfolio"]
+omit = [
+    "*/migrations/*",
+    "*/apps.py",
+    "*/admin.py",
+    "*/__init__.py",
+    "*/tests*.py",
+    "*/wsgi.py",
+    "*/asgi.py",
+    "correo/_test_fakes.py",
+    "correo/static/*",
+]
+
+[tool.coverage.report]
+fail_under = 85
+skip_covered = true
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

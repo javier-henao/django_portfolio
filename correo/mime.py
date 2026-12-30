@@ -5,14 +5,16 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 import uuid
-from datetime import datetime, timezone as dt_timezone
+from datetime import UTC
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
 
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .models import AdjuntoEntrante, MensajeEntrante
@@ -73,7 +75,7 @@ def parse_raw_email(raw_bytes: bytes):
         try:
             fecha = parsedate_to_datetime(date_raw)
             if fecha and fecha.tzinfo is None:
-                fecha = fecha.replace(tzinfo=dt_timezone.utc)
+                fecha = fecha.replace(tzinfo=UTC)
         except Exception:  # noqa: BLE001
             fecha = None
 
@@ -172,75 +174,108 @@ def parse_raw_email(raw_bytes: bytes):
     }
 
 
+def _existente(parsed, huella: str, envelope_to: str):
+    """Busca una copia local ya guardada (misma clave que los constraints)."""
+    if parsed["message_id"]:
+        return MensajeEntrante.objects.filter(
+            message_id=parsed["message_id"][:255], envelope_to=envelope_to
+        ).first()
+    return MensajeEntrante.objects.filter(
+        message_id="", huella=huella, envelope_to=envelope_to
+    ).first()
+
+
+def _limpiar_carpeta(folder: str) -> None:
+    try:
+        shutil.rmtree(safe_join(folder), ignore_errors=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def guardar_entrante(raw_bytes: bytes, envelope_from="", envelope_to=""):
-    """Guarda una copia local deduplicada. Devuelve (mensaje, creado)."""
+    """Guarda una copia local deduplicada y atómica. Devuelve (mensaje, creado).
+
+    Los constraints únicos parciales de ``MensajeEntrante`` son la última
+    defensa ante dos entregas simultáneas del Worker: si una carrera choca con
+    la unicidad, se limpian los archivos recién escritos y se devuelve la copia
+    ya existente.
+    """
     huella = hashlib.sha256(raw_bytes).hexdigest()
     parsed = parse_raw_email(raw_bytes)
+    envelope_to_norm = (envelope_to or "")[:320]
+    envelope_from_norm = (envelope_from or "")[:320]
 
-    if parsed["message_id"]:
-        existing = MensajeEntrante.objects.filter(
-            message_id=parsed["message_id"], envelope_to=envelope_to or ""
-        ).first()
-        if existing:
-            return existing, False
-    else:
-        existing = MensajeEntrante.objects.filter(
-            huella=huella, envelope_to=envelope_to or ""
-        ).first()
-        if existing:
-            return existing, False
+    existing = _existente(parsed, huella, envelope_to_norm)
+    if existing:
+        return existing, False
 
     folder = f"inbound/{uuid.uuid4().hex}"
     base_dir = safe_join(folder)
     adj_dir = base_dir / "adjuntos"
-    adj_dir.mkdir(parents=True, exist_ok=True)
     raw_rel = f"{folder}/mensaje.eml"
-    (base_dir / "mensaje.eml").write_bytes(raw_bytes)
+    adjuntos_info = []
+    try:
+        adj_dir.mkdir(parents=True, exist_ok=True)
+        (base_dir / "mensaje.eml").write_bytes(raw_bytes)
+        for index, item in enumerate(parsed["attachments"], start=1):
+            data = item["data"] or b""
+            rel = f"{folder}/adjuntos/{index:02d}_{item['filename']}"
+            try:
+                target = safe_join(rel)
+                target.write_bytes(data)
+            except Exception:  # noqa: BLE001
+                rel = ""
+            adjuntos_info.append((item, data, rel))
+    except Exception:
+        _limpiar_carpeta(folder)
+        raise
 
     sent_date = parsed["fecha"] or timezone.now()
     if timezone.is_naive(sent_date):
-        sent_date = timezone.make_aware(sent_date, dt_timezone.utc)
+        sent_date = timezone.make_aware(sent_date, UTC)
 
-    mensaje = MensajeEntrante.objects.create(
-        message_id=parsed["message_id"][:255],
-        remitente=(parsed["from_header"] or parsed["from_email"])[:320],
-        destinatarios=parsed["destinatarios"],
-        asunto=parsed["subject"][:500],
-        fecha=sent_date,
-        tamano=len(raw_bytes),
-        cuerpo_texto=parsed["text_body"],
-        cuerpo_html=parsed["html_body"],
-        envelope_from=(envelope_from or "")[:320],
-        envelope_to=(envelope_to or "")[:320],
-        archivo_crudo=raw_rel,
-        huella=huella,
-        es_confirmacion_lectura=parsed["es_mdn"],
-        original_message_id=parsed["mdn_original_message_id"],
-        disposicion=parsed["mdn_disposicion"],
-    )
+    try:
+        with transaction.atomic():
+            mensaje = MensajeEntrante.objects.create(
+                message_id=parsed["message_id"][:255],
+                remitente=(parsed["from_header"] or parsed["from_email"])[:320],
+                destinatarios=parsed["destinatarios"],
+                asunto=parsed["subject"][:500],
+                fecha=sent_date,
+                tamano=len(raw_bytes),
+                cuerpo_texto=parsed["text_body"],
+                cuerpo_html=parsed["html_body"],
+                envelope_from=envelope_from_norm,
+                envelope_to=envelope_to_norm,
+                archivo_crudo=raw_rel,
+                huella=huella,
+                es_confirmacion_lectura=parsed["es_mdn"],
+                original_message_id=parsed["mdn_original_message_id"],
+                disposicion=parsed["mdn_disposicion"],
+            )
+            for item, data, rel in adjuntos_info:
+                AdjuntoEntrante.objects.create(
+                    mensaje=mensaje,
+                    nombre=item["filename"],
+                    content_type=(item["content_type"] or "")[:160],
+                    tamano=len(data),
+                    sha256=hashlib.sha256(data).hexdigest(),
+                    ruta=rel,
+                )
+    except IntegrityError:
+        _limpiar_carpeta(folder)
+        existing = _existente(parsed, huella, envelope_to_norm)
+        if existing:
+            return existing, False
+        raise
+    except Exception:
+        _limpiar_carpeta(folder)
+        raise
 
-    adjuntos_guardados = 0
-    for index, item in enumerate(parsed["attachments"], start=1):
-        data = item["data"] or b""
-        rel = f"{folder}/adjuntos/{index:02d}_{item['filename']}"
-        try:
-            target = safe_join(rel)
-            target.write_bytes(data)
-        except Exception:  # noqa: BLE001
-            rel = ""
-        AdjuntoEntrante.objects.create(
-            mensaje=mensaje,
-            nombre=item["filename"],
-            content_type=(item["content_type"] or "")[:160],
-            tamano=len(data),
-            sha256=hashlib.sha256(data).hexdigest(),
-            ruta=rel,
-        )
-        adjuntos_guardados += 1
     try:
         from . import tracking
 
-        tracking.registrar_copia_local(mensaje, adjuntos_guardados)
+        tracking.registrar_copia_local(mensaje, len(adjuntos_info))
     except Exception:  # noqa: BLE001
         pass
     return mensaje, True

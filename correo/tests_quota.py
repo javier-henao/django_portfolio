@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone as dt_timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -26,7 +26,7 @@ class QuotaLocalTests(TestCase):
         EventoCuota.objects.create(tipo="recibido", origen="resend", cantidad=1, ocurrido=ahora)
         EventoCuota.objects.create(tipo="enviado", origen="panel", cantidad=3, ocurrido=ahora)
         # Del mes pasado: solo cuenta al mensual si el mes actual no es el primero
-        primero_mes = ahora.astimezone(dt_timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        primero_mes = ahora.astimezone(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         mes_pasado = primero_mes - timedelta(days=2)
         EventoCuota.objects.create(tipo="enviado", origen="panel", cantidad=10, ocurrido=mes_pasado)
 
@@ -98,7 +98,7 @@ class QuotaResendTests(TestCase):
                 calls.append(kwargs)
                 return {"totals": {"sent": 1, "received": 0}}
 
-        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=dt_timezone.utc)
+        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=UTC)
         with patch("correo.resend_client.client", return_value=RecordingMetrics()):
             data = quota.resumen(now=fixed_now, use_cache=False)
         self.assertEqual(len(calls), 2)
@@ -128,7 +128,7 @@ class QuotaResendTests(TestCase):
                 return {"totals": {"sent": self.sent, "received": 0}}
 
         fake = MutableMetrics()
-        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=dt_timezone.utc)
+        fixed_now = datetime(2026, 12, 30, 0, 22, tzinfo=UTC)
         with patch("correo.resend_client.client", return_value=fake):
             first = quota.resumen(now=fixed_now)
             self.assertEqual(first["diaria"]["usado"], 1)

@@ -29,7 +29,7 @@ class CanonicalHostMiddleware:
             and canonical
             and host not in self.EXEMPT_HOSTS
             and host != canonical
-            and request.path != "/healthz/"
+            and request.path not in {"/healthz/", "/readyz/"}
         ):
             return HttpResponsePermanentRedirect(
                 f"https://{canonical}{request.get_full_path()}"

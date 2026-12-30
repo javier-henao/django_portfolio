@@ -354,9 +354,9 @@ class PanelMailViewsTests(PanelMailBase):
             "/panel/correo/etiquetas/", {"accion": "crear", "nombre": "Proveedores", "color": "#112233"}
         )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(any(l["name"] == "Proveedores" and l["color"] == "#112233" for l in self.fake.labels))
+        self.assertTrue(any(label["name"] == "Proveedores" and label["color"] == "#112233" for label in self.fake.labels))
         self.client.post("/panel/correo/etiquetas/", {"accion": "eliminar", "label_id": "lbl-1"})
-        self.assertFalse(any(l["id"] == "lbl-1" for l in self.fake.labels))
+        self.assertFalse(any(label["id"] == "lbl-1" for label in self.fake.labels))
 
     def test_dashboard_and_quota_json(self):
         response = self.client.get("/panel/")
@@ -382,7 +382,10 @@ class PanelMailViewsTests(PanelMailBase):
         response = self.client.get(f"/panel/correo/adjunto/{adj.pk}/descargar/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])
-        response.close()
+        # Consumir el streaming sin llamar a response.close(): en PostgreSQL de
+        # pruebas, cerrar la respuesta emite request_finished y cierra la conexión.
+        contenido = b"".join(response.streaming_content)
+        self.assertTrue(contenido.startswith(b"%PDF-1.4"))
 
     def test_remote_image_proxy_rejects_private_urls(self):
         for url in ("http://127.0.0.1/x.png", "http://169.254.169.254/latest", "file:///etc/passwd", "ftp://example.org/x"):
@@ -403,8 +406,8 @@ class PanelMailViewsTests(PanelMailBase):
             def read(self, n=-1):
                 return b"\x89PNG\r\n\x1a\n"
 
-        with patch("correo.views._url_publica", return_value=True), patch(
-            "correo.views.urllib.request.build_opener"
+        with patch("correo.services.imagenes.url_publica", return_value=True), patch(
+            "correo.services.imagenes.urllib.request.build_opener"
         ) as build:
             opener = build.return_value
             opener.open.return_value = FakeResponse()

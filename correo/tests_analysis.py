@@ -104,7 +104,7 @@ class AnalysisTests(TestCase):
         self.assertEqual(data["avisos"], [])
 
     def test_text_csv_table(self):
-        data = analysis.analyze_bytes("nombre,edad\nAda,36\nBob,40\n".encode(), "datos.csv", "text/csv")
+        data = analysis.analyze_bytes(b"nombre,edad\nAda,36\nBob,40\n", "datos.csv", "text/csv")
         self.assertEqual(data["categoria"], "texto tabular")
         self.assertEqual(data["metadatos"]["filas"], 3)
         self.assertEqual(data["vista_previa"]["tipo"], "tabla")

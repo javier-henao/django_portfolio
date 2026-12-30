@@ -1,6 +1,5 @@
 """Cabeceras privadas para el panel de correo."""
 
-from django.http import HttpResponse
 
 
 class PrivatePanelMiddleware:

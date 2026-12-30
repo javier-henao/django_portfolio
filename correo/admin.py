@@ -3,6 +3,7 @@ from django.contrib import admin
 from .models import (
     AdjuntoBorrador,
     AdjuntoEntrante,
+    Auditoria,
     BorradorCorreo,
     Contacto,
     EnvioCorreo,
@@ -95,3 +96,31 @@ class BorradorCorreoAdmin(admin.ModelAdmin):
     list_display = ("asunto", "modo", "to_texto", "actualizado")
     list_filter = ("modo",)
     inlines = [AdjuntoBorradorInline]
+
+
+@admin.register(Auditoria)
+class AuditoriaAdmin(admin.ModelAdmin):
+    """Vista de solo lectura: la auditoría es inmutable."""
+
+    list_display = ("creado", "actor", "accion", "objeto_tipo", "objeto_id", "resumen")
+    list_filter = ("accion", "objeto_tipo")
+    search_fields = ("accion", "objeto_tipo", "objeto_id", "resumen", "actor__username")
+    readonly_fields = (
+        "actor",
+        "accion",
+        "objeto_tipo",
+        "objeto_id",
+        "resumen",
+        "metadatos",
+        "creado",
+    )
+    date_hierarchy = "creado"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

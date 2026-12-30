@@ -4,10 +4,10 @@ Django settings for django_portfolio project.
 Configuración preparada para desarrollo local y despliegue en Railway.
 """
 
-from datetime import timedelta
-from pathlib import Path
 import os
 import sys
+from datetime import timedelta
+from pathlib import Path
 
 import dj_database_url
 from django.utils.csp import CSP
@@ -15,7 +15,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_RUNNING_TESTS = "test" in sys.argv
+_RUNNING_TESTS = (
+    "test" in sys.argv
+    or "pytest" in sys.modules
+    or "pytest" in Path(sys.argv[0]).name.lower()
+)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,12 +35,13 @@ def env_list(name: str) -> list[str]:
     return [item.strip() for item in os.getenv(name, "").split(",") if item.strip()]
 
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# En Railway define SECRET_KEY con un valor largo y aleatorio.
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "django-insecure-local-dev-only-of5r@jje-f!n@t08jr0fcn*d#_fct_&k*2t1_q1py",
-)
+# SECRET_KEY: obligatoria por entorno (Railway en producción, .env en local).
+# No hay valor inseguro embebido en el código.
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    raise RuntimeError(
+        "Define SECRET_KEY en las variables de entorno (o en .env para desarrollo local)."
+    )
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env_bool("DEBUG", False)
@@ -135,13 +140,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "django_portfolio.wsgi.application"
 
 
-# Database
-# Prioriza la URL privada de Railway (DATABASE_URL); DATABASE_PUBLIC_URL
-# queda como respaldo. Sin ninguna de las dos usa SQLite (desarrollo local o
-# despliegues pequeños sin PostgreSQL).
-
-# Directorio de datos: si Railway monta un volumen, la base SQLite y los
-# archivos subidos desde /admin viven ahí y sobreviven a los redeploys.
+# Database: PostgreSQL obligatorio en todos los entornos (local, tests,
+# CI y producción). DATABASE_URL es la única fuente de configuración;
+# DATABASE_PUBLIC_URL y las variables PGHOST/PGUSER… de Railway quedan como
+# respaldo. No hay fallback a SQLite.
+#
+# Directorio de datos: si Railway monta un volumen, los medios y archivos
+# privados viven ahí y sobreviven a los redeploys.
 DATA_DIR = Path(os.getenv("RAILWAY_VOLUME_MOUNT_PATH") or BASE_DIR)
 
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("DATABASE_PUBLIC_URL")
@@ -158,36 +163,34 @@ if not DATABASE_URL and os.getenv("PGHOST"):
         name=os.getenv("PGDATABASE", "railway"),
     )
 
-if DATABASE_URL:
-    _db_config = dj_database_url.parse(
-        DATABASE_URL,
-        conn_max_age=600,
-        conn_health_checks=True,
+if not DATABASE_URL:
+    raise RuntimeError(
+        "Define DATABASE_URL con una URL de PostgreSQL "
+        "(por ejemplo postgresql://usuario:clave@127.0.0.1:5432/django_portfolio)."
     )
 
-    # Railway exige TLS en la URL pública (proxy TCP). En la red interna
-    # (*.railway.internal) la conexión va sin TLS.
-    if DATABASE_URL.startswith(("postgres://", "postgresql://")):
-        _host = (_db_config.get("HOST") or "").split(":")[0]
-        _is_internal = _host.endswith(".railway.internal") or _host in {
-            "localhost",
-            "127.0.0.1",
-        }
-        _options = _db_config.setdefault("OPTIONS", {})
-        if not _is_internal and "sslmode" not in _options:
-            _options["sslmode"] = "require"
+if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+    raise RuntimeError("DATABASE_URL debe ser una URL de PostgreSQL.")
 
-    DATABASES = {"default": _db_config}
-else:
-    # Sin URL de base de datos (p. ej. Railway sin PostgreSQL conectado) la
-    # app usa SQLite. Con un volumen montado, la base se guarda en DATA_DIR
-    # y sobrevive a los redeploys.
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": DATA_DIR / "db.sqlite3",
-        }
-    }
+_db_config = dj_database_url.parse(
+    DATABASE_URL,
+    conn_max_age=600,
+    conn_health_checks=True,
+)
+
+# Railway exige TLS en la URL pública (proxy TCP). En la red interna
+# (*.railway.internal) o en local la conexión va sin TLS.
+_host = (_db_config.get("HOST") or "").split(":")[0]
+_is_internal = _host.endswith(".railway.internal") or _host in {
+    "localhost",
+    "127.0.0.1",
+    "::1",
+}
+_options = _db_config.setdefault("OPTIONS", {})
+if not _is_internal and "sslmode" not in _options:
+    _options["sslmode"] = "require"
+
+DATABASES = {"default": _db_config}
 
 
 # Password validation
@@ -318,8 +321,13 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool(
     "SECURE_SSL_REDIRECT", not DEBUG and not _RUNNING_TESTS
 )
+# En pruebas se usan los valores de producción aunque el .env local tenga
+# DEBUG=True, para que la suite verifique las cabeceras reales de seguridad.
 SECURE_HSTS_SECONDS = int(
-    os.getenv("SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000")
+    os.getenv(
+        "SECURE_HSTS_SECONDS",
+        "0" if (DEBUG and not _RUNNING_TESTS) else "31536000",
+    )
 )
 # No incluir subdominios: casin.javierhenao.com se sirve aparte.
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)

@@ -125,7 +125,7 @@ class FakeResend:
         return label
 
     def delete_label(self, label_id):
-        self.labels = [l for l in self.labels if l["id"] != label_id]
+        self.labels = [label for label in self.labels if label["id"] != label_id]
         return {"ok": True}
 
     def get_thread(self, thread_id):

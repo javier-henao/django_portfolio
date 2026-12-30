@@ -19,26 +19,55 @@ La navegación principal es el dock inferior de páginas; la cabecera superior e
 ## Stack
 
 - Python 3.13 + Django 6
-- PostgreSQL (Railway) o SQLite
+- PostgreSQL 17 obligatorio en local, tests, CI y producción (sin fallback a SQLite)
 - Gunicorn + WhiteNoise
+- Capas explícitas: vistas delgadas, servicios de aplicación, selectores de lectura, modelos y constraints de dominio
 - Tema claro y oscuro con preferencia guardada en el navegador
 
 ## Desarrollo local
 
+Requisitos: Python 3.13, [uv](https://docs.astral.sh/uv/) y PostgreSQL (17 recomendado;
+en macOS `brew install postgresql@17` o `docker compose up -d db`).
+
 ```bash
+# 1. Base de datos local (elige una opción)
+docker compose up -d db
+#   → DATABASE_URL=postgresql://app:app@127.0.0.1:5432/app
+# o con Homebrew:
+createdb django_portfolio
+#   → DATABASE_URL=postgresql://TU_USUARIO@127.0.0.1:5432/django_portfolio
+
+# 2. Entorno y dependencias
 uv venv --python 3.13
 source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install -r requirements-dev.txt   # incluye runtime + pytest, ruff, hypothesis, coverage
 
-cp .env.example .env          # ajusta SECRET_KEY y DEBUG=True
+# 3. Configuración y arranque
+cp .env.example .env          # ajusta SECRET_KEY, DEBUG=True y DATABASE_URL
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Sin `DATABASE_URL` la aplicación usa `db.sqlite3`, así que no necesitas
-PostgreSQL para trabajar localmente. Las migraciones de datos crean los
-proyectos y el primer post de ejemplo.
+`SECRET_KEY` y `DATABASE_URL` son obligatorias: la aplicación falla con un
+mensaje claro si faltan y no cae a SQLite. `DATABASE_URL` debe ser una URL de
+PostgreSQL (`postgresql://…`); en Railway se usa la URL interna del plugin.
+Las migraciones de datos crean los proyectos y el primer post de ejemplo.
+
+### Calidad y pruebas
+
+```bash
+ruff check .                              # lint (configuración en pyproject.toml)
+pytest --cov --cov-report=term-missing    # suite + cobertura mínima 85 %
+python manage.py makemigrations --check --dry-run
+python manage.py check
+pre-commit install                         # opcional: ruff y comprobaciones básicas antes de commit
+```
+
+Las pruebas usan PostgreSQL real (no SQLite) y cubren modelos/constraints,
+servicios, vistas, webhooks, auditoría y propiedades con Hypothesis. El
+umbral de cobertura y la configuración de `pytest`/`coverage` viven en
+[`pyproject.toml`](pyproject.toml).
 
 ## Despliegue en Railway
 
@@ -52,7 +81,7 @@ Variables de entorno recomendadas en el servicio:
 | ----------------------------- | ------------------------------------------------------------ |
 | `SECRET_KEY`                  | Clave larga y aleatoria (obligatoria)                        |
 | `DEBUG`                       | `False`                                                      |
-| `DATABASE_URL`                | Referencia `${{Postgres.DATABASE_URL}}` (recomendado)        |
+| `DATABASE_URL`                | Referencia `${{Postgres.DATABASE_URL}}` (obligatoria)        |
 | `DJANGO_SUPERUSER_USERNAME`   | Usuario del admin que se crea al arrancar                    |
 | `DJANGO_SUPERUSER_PASSWORD`   | Contraseña de ese usuario                                    |
 | `DJANGO_SUPERUSER_EMAIL`      | Correo del usuario                                           |
@@ -62,21 +91,22 @@ Variables de entorno recomendadas en el servicio:
 
 ### Persistencia de datos (importante)
 
-Si no hay PostgreSQL ni volumen, Railway usa un disco efímero y **lo que se
-edite en `/admin` se pierde en cada despliegue**. Hay dos formas de evitarlo:
+**PostgreSQL es la única base de datos** (Railway PostgreSQL 17). Conecta el
+servicio de Postgres y referencia `DATABASE_URL = ${{Postgres.DATABASE_URL}}`
+en el servicio web; sin esa variable la app no arranca. `DATABASE_PUBLIC_URL`
+y las variables `PGHOST`/`PGUSER`/… quedan como respaldo de configuración.
 
-1. **PostgreSQL** (recomendado): conecta el servicio de Postgres y referencia
-   `DATABASE_URL = ${{Postgres.DATABASE_URL}}` en las variables del servicio
-   web. Los datos quedan en la base.
-2. **Volumen de Railway**: añade un volumen al servicio con mount path
-   `/data`. Railway inyecta `RAILWAY_VOLUME_MOUNT_PATH`; la app guarda ahí
-   `db.sqlite3` y los medios. En el primer arranque copia las imágenes del
-   repositorio al volumen; los archivos subidos desde `/admin` se conservan.
+El volumen de Railway (`/data`) ya no guarda SQLite: se usa para los medios
+subidos desde `/admin` y para `PRIVATE_MAIL_ROOT/data/private_mail` (copias
+locales de correo y adjuntos). En el primer arranque `start.sh` copia las
+imágenes del repositorio al volumen.
 
-El proyecto usa PostgreSQL si existe `DATABASE_URL` (o `DATABASE_PUBLIC_URL`,
-o las variables `PGHOST`/`PGUSER`/…). En caso contrario cae en SQLite dentro
-de `RAILWAY_VOLUME_MOUNT_PATH` o, si no hay volumen, en el directorio de la
-app.
+**Backups:** configura los secretos `BACKUP_DATABASE_URL` (URL pública de
+PostgreSQL) y `BACKUP_S3_*` para activar el respaldo diario automático con
+retención de 30 días (`.github/workflows/backup-postgres.yml`). El runbook de
+respaldo, restauración y prueba de restauración está en
+[`docs/runbook-backups-postgres.md`](docs/runbook-backups-postgres.md).
+Railway también ofrece backups nativos como primera capa.
 
 Las imágenes y archivos subidos se sirven desde `/media/` con
 `django.views.static.serve` y caché corta. Para más tráfico conviene servir
@@ -411,7 +441,15 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   geolocalización, pagos y USB.
 - **Host canónico:** `CanonicalHostMiddleware` redirige con 301 el dominio
   `*.up.railway.app`, `www.javierhenao.com` y cualquier otro host a
-  `https://javierhenao.com` conservando ruta y query; `/healthz/` queda exento.
+  `https://javierhenao.com` conservando ruta y query; `/healthz/` y `/readyz/`
+  quedan exentos para los chequeos de la plataforma.
+- **Integridad y auditoría:** constraints en PostgreSQL (correo de contacto
+  único sin distinguir mayúsculas, `fin >= inicio` en eventos, idempotencia de
+  copias entrantes), transacciones con `select_for_update` en webhooks,
+  envíos, borradores y agenda, y bitácora `Auditoria` append-only protegida por
+  ORM y por un trigger PostgreSQL que bloquea `UPDATE`/`DELETE`. Se auditan
+  envíos, descartes de borrador, firma, movimiento/etiquetado de hilos,
+  descargas de adjuntos, copias entrantes y borrados de contactos/tareas/eventos.
 - **HTTPS:** `SECURE_SSL_REDIRECT` se activa por defecto fuera de tests y
   desarrollo (`DEBUG=True` o `SECURE_SSL_REDIRECT=False` lo desactivan).
 - **`SECRET_KEY`:** debe ser larga y aleatoria en Railway (variable ya
@@ -427,19 +465,28 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
 
 ### Diagnóstico
 
-`GET /healthz/` devuelve `{"status": "ok"}` (o `503` con `{"status": "error"}`
-si la base no responde). No expone motor de base de datos ni detalles de
-almacenamiento.
+- `GET /healthz/` es el **liveness** de Railway: devuelve `{"status": "ok"}` sin
+  consultar la base de datos ni servicios lentos.
+- `GET /readyz/` es el **readiness**: comprueba PostgreSQL con `SELECT 1` y
+  devuelve `200 {"status": "ok"}` o `503 {"status": "error"}`. Ninguno expone
+  motor de base de datos ni detalles de almacenamiento.
 
 ## Comprobaciones
 
 ```bash
+ruff check .
+python manage.py makemigrations --check --dry-run
 python manage.py check
 python manage.py check --deploy
-python manage.py test
-uvx pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
-uv run --with playwright python scripts/smoke_test.py http://127.0.0.1:8000
+pytest --cov --cov-report=term-missing
+pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
+playwright install chromium && python scripts/smoke_test.py http://127.0.0.1:8000
 ```
+
+`manage.py test` sigue funcionando como alternativa a `pytest` (ambos usan
+PostgreSQL real; define `DATABASE_URL` y `SECRET_KEY` en `.env` o en el
+entorno). El smoke test necesita el servidor levantado y haber ejecutado
+`migrate` y `collectstatic` antes.
 
 `pip-audit` ignora solo `CVE-2026-137940` (Pillow 13.0.0): todavía no existe
 una versión corregida publicada y afecta a `ImageMath`, que la app no usa.
@@ -453,5 +500,9 @@ tema persistente, la validación del correo de contacto y `/healthz/`; no envía
 correos ni modifica datos.
 
 El repositorio incluye CI en [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
-ejecuta `manage.py check`, las pruebas, `pip-audit` y el smoke test Playwright
-en cada push a `main` y en cada pull request.
+levanta PostgreSQL 17 como servicio y ejecuta `ruff check`,
+`makemigrations --check`, `manage.py check`, `pytest` con cobertura mínima del
+85 %, `pip-audit` y el smoke test Playwright en cada push a `main` y en cada
+pull request. El workflow
+[`.github/workflows/backup-postgres.yml`](.github/workflows/backup-postgres.yml)
+programa el respaldo diario cuando están configurados los secretos de backup.

@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -7,6 +8,7 @@ from django.middleware.csp import ContentSecurityPolicyMiddleware
 from django.test import RequestFactory, TestCase
 
 from django_portfolio import urls
+
 from . import views
 
 
@@ -102,6 +104,22 @@ class SecurityHeadersTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
         self.assertEqual(response["Cache-Control"], "max-age=0, no-cache, no-store, must-revalidate, private")
+
+    def test_readyz_checks_database_and_is_exempt_from_canonical_redirect(self):
+        response = self.client.get("/readyz/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        railway = self.client.get(
+            "/readyz/", HTTP_HOST="web-production-1ee9b.up.railway.app"
+        )
+        self.assertEqual(railway.status_code, 200)
+
+    def test_healthz_is_liveness_without_database_and_readyz_fails_sin_bd(self):
+        with patch("portfolio.views.connection.cursor", side_effect=RuntimeError("db caída")):
+            self.assertEqual(self.client.get("/healthz/").status_code, 200)
+            ready = self.client.get("/readyz/")
+        self.assertEqual(ready.status_code, 503)
+        self.assertEqual(ready.json(), {"status": "error"})
 
 
 class JsonLdLocalizationTests(TestCase):
@@ -239,7 +257,7 @@ class SearchPresentationTests(TestCase):
                 response = self.client.get(path)
                 body = response.content.decode()
                 self.assertIn(f"<title>{title}</title>", body)
-                self.assertIn(f'name="description" content="', body)
+                self.assertIn('name="description" content="', body)
                 self.assertIn(description, body)
                 self.assertNotIn("docente universitario", body)
                 self.assertNotIn("Docencia universitaria", body)

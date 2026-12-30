@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 import calendar
-from datetime import timedelta, timezone as dt_timezone
+from datetime import UTC, timedelta
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
 from . import resend_client
 from .models import EventoCuota
 
-UTC = dt_timezone.utc
+UTC = UTC
 CACHE_SECONDS = 300
 
 
@@ -209,16 +210,21 @@ def registrar_evento(tipo, origen="", cantidad=1, externo_id="", ocurrido=None):
     """Suma un evento al contador local; idempotente si externo_id está presente."""
     cantidad = max(1, int(cantidad or 1))
     if externo_id:
-        evento, _ = EventoCuota.objects.get_or_create(
-            externo_id=externo_id,
-            tipo=tipo,
-            defaults={
-                "origen": origen,
-                "cantidad": cantidad,
-                "ocurrido": ocurrido or timezone.now(),
-            },
-        )
-        return evento
+        clave = externo_id[:160]
+        try:
+            with transaction.atomic():
+                evento, _ = EventoCuota.objects.get_or_create(
+                    externo_id=clave,
+                    tipo=tipo,
+                    defaults={
+                        "origen": origen,
+                        "cantidad": cantidad,
+                        "ocurrido": ocurrido or timezone.now(),
+                    },
+                )
+            return evento
+        except IntegrityError:
+            return EventoCuota.objects.get(externo_id=clave, tipo=tipo)
     return EventoCuota.objects.create(
         tipo=tipo,
         origen=origen,

@@ -13,6 +13,15 @@ staticfiles
 db.sqlite3
 private_mail/
 
+# Herramientas de calidad y cobertura
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+backups/
+
 # macOS / editores
 .DS_Store
 .idea

@@ -2,23 +2,17 @@ import base64
 import hashlib
 import hmac
 import json
-import tempfile
 import time
 from datetime import timedelta
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formatdate
-from pathlib import Path
-from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
-from django.test import override_settings
 from django.utils import timezone
 
 from . import tracking
-from ._test_fakes import FakeResend
 from .models import EnvioCorreo, EventoCorreo, EventoCuota, MensajeEntrante
 from .tests_mail import INBOX_SETTINGS, PanelMailBase
 

@@ -5,16 +5,12 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-import json
 import mimetypes
 import os
-import re
 import zipfile
 from datetime import date, datetime
-from pathlib import Path
 
 import puremagic
-from django.conf import settings
 from django.utils import timezone
 
 from .mime import safe_join

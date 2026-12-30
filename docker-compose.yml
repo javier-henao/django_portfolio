@@ -1,0 +1,29 @@
+# PostgreSQL 17 para desarrollo local (misma versión mayor que Railway y CI).
+# Uso:
+#   docker compose up -d db
+#   DATABASE_URL=postgresql://app:app@127.0.0.1:5432/app
+#
+# Si ya tienes un PostgreSQL local ocupando el 5432, usa otro puerto:
+#   POSTGRES_PORT=5433 docker compose up -d db
+#   DATABASE_URL=postgresql://app:app@127.0.0.1:5433/app
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: django-portfolio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - portfolio_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  portfolio_pgdata:
