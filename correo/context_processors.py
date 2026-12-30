@@ -1,18 +1,28 @@
 """Contexto compartido del panel privado."""
 
-from . import quota
+from . import contadores, quota
 
 
 def panel(request):
-    if request is None or not request.path.startswith("/panel/"):
+    if request is None:
         return {}
     user = getattr(request, "user", None)
     authenticated = bool(user and user.is_authenticated)
+    is_superuser = bool(authenticated and user.is_superuser)
+    if not request.path.startswith("/panel/"):
+        # La burbuja de no leídos de la cabecera pública solo se muestra al
+        # superusuario autenticado; nunca se expone el contador a anónimos.
+        if is_superuser:
+            try:
+                return {"panel_unread": contadores.contar_no_leidos()}
+            except Exception:  # noqa: BLE001
+                return {"panel_unread": 0}
+        return {}
     data = {
         "panel_authenticated": authenticated,
-        "panel_is_superuser": bool(authenticated and user.is_superuser),
+        "panel_is_superuser": is_superuser,
     }
-    if authenticated and user.is_superuser:
+    if is_superuser:
         try:
             data["panel_quota"] = quota.resumen()
         except Exception:  # noqa: BLE001 - el panel no debe caerse por la cuota

@@ -467,6 +467,11 @@ msgstr "Access"
 msgid "Acceso al panel privado"
 msgstr "Access to private panel"
 
+#: portfolio/templates/partials/navbar.html
+#, python-format
+msgid "Acceso al panel privado (%(n)s sin leer)"
+msgstr "Access to private panel (%(n)s unread)"
+
 #: portfolio/templates/partials/video_card.html:24
 msgid "Práctica incluida"
 msgstr "Practice included"

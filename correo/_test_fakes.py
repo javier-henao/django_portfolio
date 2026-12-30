@@ -107,7 +107,10 @@ class FakeResend:
 
     def list_threads(self, folder="inbox", label="", read=None, limit=30, after=None, before=None):
         self.calls.append(("list_threads", {"folder": folder, "label": label, "read": read, "limit": limit}))
-        return {"object": "list", "data": copy.deepcopy(self.threads), "has_more": False}
+        data = copy.deepcopy(self.threads)
+        if folder:
+            data = [t for t in data if t.get("folder") == folder]
+        return {"object": "list", "data": data, "has_more": False}
 
     def search_threads(self, query="", folder="", label="", read=None, limit=30):
         self.calls.append(("search_threads", {"query": query, "folder": folder}))
@@ -138,6 +141,9 @@ class FakeResend:
         for thread in self.threads:
             if thread["id"] == thread_id:
                 thread.update(fields)
+                if "read" in fields:
+                    for email in self.emails.get(thread_id, []):
+                        email["read"] = fields["read"]
                 return copy.deepcopy(thread)
         return {}
 

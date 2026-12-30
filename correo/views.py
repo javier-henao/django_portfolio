@@ -48,7 +48,7 @@ from django.views.decorators.http import require_POST
 from portfolio.context_processors import DEFAULT_CV_EN, DEFAULT_CV_ES
 from portfolio.models import Profile
 
-from . import analysis, mime, quota, resend_client, sanitize, tracking
+from . import analysis, contadores, mime, quota, resend_client, sanitize, tracking
 from .forms import ContactoForm, EventoForm, TareaForm
 from .models import (
     AdjuntoBorrador,
@@ -75,6 +75,14 @@ CARPETAS = [
     ("trash", "Papelera"),
 ]
 CARPETAS_CLAVE = {clave for clave, _ in CARPETAS}
+
+
+def _menu_carpetas():
+    counts = contadores.contar_carpetas()
+    return [
+        {"clave": clave, "nombre": nombre, "count": counts.get(clave, 0)}
+        for clave, nombre in CARPETAS
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -368,6 +376,7 @@ def bandeja(request):
             sin_leer=False,
             error="",
             carpetas=CARPETAS,
+            carpetas_menu=_menu_carpetas(),
         )
     client = resend_client.client()
     if not client.configured:
@@ -375,6 +384,7 @@ def bandeja(request):
     error = ""
     threads = []
     labels = []
+    carpetas_menu = _menu_carpetas()
     try:
         labels = _labels_seguras(client.list_labels().get("data", []))
         if q:
@@ -410,6 +420,7 @@ def bandeja(request):
         sin_leer=sin_leer,
         error=error,
         carpetas=CARPETAS,
+        carpetas_menu=carpetas_menu,
         borradores=[],
         es_borradores=False,
     )
@@ -549,8 +560,11 @@ def hilo(request, thread_id):
                     "recibidos": "inbox",
                 }[accion]
                 client.update_thread(thread_id, folder=folder)
+                contadores.invalidar()
                 messages.success(request, "Conversación movida.")
                 return redirect(_next_url(request, reverse("correo:bandeja")))
+            if accion in {"no_leido", "leido"}:
+                contadores.invalidar()
         except ResendError as exc:
             messages.error(request, exc.message)
         return redirect("correo:hilo", thread_id=thread_id)
@@ -567,6 +581,7 @@ def hilo(request, thread_id):
             try:
                 client.update_thread(thread_id, read=True)
                 thread["read"] = True
+                contadores.invalidar()
                 ahora_lectura = timezone.now()
                 for item in raw_emails:
                     if (item.get("direction") or "") == "inbound" and not item.get("read"):
@@ -1220,6 +1235,7 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                         ),
                     )
                     _eliminar_borrador(borrador)
+                    contadores.invalidar()
                     messages.success(request, "Correo reenviado.")
                     return redirect("correo:hilo", thread_id=thread_id)
                 except ResendError as exc:
@@ -1278,6 +1294,7 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
             except Exception:  # noqa: BLE001
                 pass
             _eliminar_borrador(borrador)
+            contadores.invalidar()
             messages.success(request, "Correo enviado.")
             if modo == "responder":
                 return redirect("correo:hilo", thread_id=thread_id)
@@ -1656,6 +1673,8 @@ def webhook_resend(request):
             tracking.procesar_evento_resend(payload, event_id)
         except Exception:  # noqa: BLE001
             pass
+        if event.tipo.startswith("inbox."):
+            contadores.invalidar()
     return JsonResponse({"ok": True})
 
 

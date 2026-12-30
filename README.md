@@ -213,7 +213,13 @@ Rutas bajo `/panel/` (solo superusuario, `noindex`, `Disallow: /panel/` en
 `robots.txt` y cabecera `Cache-Control: private, no-store`). Usa la misma
 cuenta y sesión que `/admin/`; el login propio está en `/panel/login/`. La
 cabecera pública incluye un botón **Acceso** (`Access` en inglés, icono de
-candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login.
+candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login. Cuando
+hay sesión de superusuario y correos sin leer en Resend, junto al botón aparece
+una burbuja con el número de no leídos (nunca se muestra a visitantes
+anónimos); el contador se cachea 45 s y se invalida al leer o mover correos.
+En la bandeja, cada carpeta de la barra lateral (**Recibidos**, **Borradores**,
+**Enviados**, **Archivo**, **Spam**, **Papelera**) muestra su cantidad de
+correos (los borradores se cuentan desde la base local).
 
 - **Límite de intentos:** `django-axes` bloquea 5 minutos tras 5 fallos por
   usuario + IP (configurable con `AXES_FAILURE_LIMIT`, `AXES_COOLOFF_MINUTES`),

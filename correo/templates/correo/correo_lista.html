@@ -16,11 +16,11 @@
     <aside class="panel-sidebar">
       <nav class="panel-card panel-folders" aria-label="Carpetas">
         <ul>
-          {% for clave, nombre in carpetas %}
+          {% for item in carpetas_menu %}
           <li>
-            <a href="{% url 'correo:bandeja' %}?carpeta={{ clave }}{% if clave != 'borradores' and sin_leer %}&sin_leer=1{% endif %}" class="{% if carpeta == clave and clave == 'borradores' or carpeta == clave and not etiqueta %}is-active{% endif %}"{% if carpeta == clave and clave == 'borradores' or carpeta == clave and not etiqueta %} aria-current="page"{% endif %}>
-              {{ nombre }}
-              {% if clave == "borradores" %}<span class="panel-tab-count">{{ panel_borradores_count }}</span>{% endif %}
+            <a href="{% url 'correo:bandeja' %}?carpeta={{ item.clave }}{% if item.clave != 'borradores' and sin_leer %}&sin_leer=1{% endif %}" class="{% if carpeta == item.clave and item.clave == 'borradores' or carpeta == item.clave and not etiqueta %}is-active{% endif %}"{% if carpeta == item.clave and item.clave == 'borradores' or carpeta == item.clave and not etiqueta %} aria-current="page"{% endif %}>
+              <span class="panel-folder-name">{{ item.nombre }}</span>
+              <span class="panel-tab-count" aria-label="{{ item.count }} correo{{ item.count|pluralize }}">{{ item.count }}</span>
             </a>
           </li>
           {% endfor %}
