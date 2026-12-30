@@ -11,12 +11,19 @@
     </div>
     <div class="panel-actions">
       <a class="btn" href="{% if modo == 'responder' or modo == 'reenviar' %}{% url 'correo:hilo' thread_id %}{% else %}{% url 'correo:bandeja' %}{% endif %}">Volver</a>
+      {% if draft_id %}
+      <form method="post" action="{% url 'correo:descartar_borrador' draft_id %}" data-confirm="¿Descartar este borrador?">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% if modo == 'responder' or modo == 'reenviar' %}{% url 'correo:hilo' thread_id %}{% else %}{% url 'correo:bandeja' %}?carpeta=borradores{% endif %}">
+        <button type="submit" class="btn">Descartar borrador</button>
+      </form>
+      {% endif %}
     </div>
   </header>
 
   {% if error %}<div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>{% endif %}
 
-  <form method="post" enctype="multipart/form-data" class="panel-card panel-form compose-form" data-compose-form data-modo="{{ modo }}" data-autosave="{{ autosave|yesno:'1,0' }}" novalidate>
+  <form method="post" enctype="multipart/form-data" class="panel-card panel-form compose-form" data-compose-form data-modo="{{ modo }}" data-autosave="1" novalidate>
     {% csrf_token %}
     <input type="hidden" name="draft_id" value="{{ draft_id }}" data-draft-id>
     <input type="hidden" name="html" value="{{ html_value }}" data-editor-html>
@@ -56,7 +63,7 @@
     </div>
 
     <div class="panel-field panel-field--check">
-      <label class="panel-check"><input type="checkbox" name="solicitar_lectura" value="1"{% if request.POST.solicitar_lectura %} checked{% endif %}> Solicitar confirmación de lectura</label>
+      <label class="panel-check"><input type="checkbox" name="solicitar_lectura" value="1"{% if solicitar_lectura %} checked{% endif %}> Solicitar confirmación de lectura</label>
       <p class="panel-muted">Pide al cliente del destinatario un recibo al abrir el mensaje. Depende de su cliente y de que acepte enviarlo (Gmail normalmente no lo envía). La confirmación de entrega es automática.</p>
     </div>
 
@@ -126,6 +133,19 @@
       <p class="panel-muted">Fuentes seguras para correo: Arial, Georgia, Verdana, Tahoma, Times New Roman y Courier New. Algunos clientes (Outlook/Gmail) pueden sustituir fuentes o eliminar estilos.</p>
     </div>
 
+    <div class="signature-box">
+      <div class="signature-head">
+        <div>
+          <span class="panel-label">Firma</span>
+          <label class="panel-check"><input type="checkbox" name="incluir_firma" value="1" data-signature-toggle{% if incluir_firma %} checked{% endif %}> Incluir firma al final del correo</label>
+        </div>
+        <button type="button" class="btn btn--sm" data-signature-edit>Editar firma</button>
+      </div>
+      <div class="signature-preview" data-signature-preview{% if not incluir_firma %} hidden{% endif %}>
+        <div class="signature-canvas" data-signature-html>{{ firma_preview_html|safe }}</div>
+      </div>
+    </div>
+
     <fieldset class="attach-box">
       <legend>Adjuntos</legend>
       <div class="attach-cv">
@@ -137,6 +157,18 @@
         <input id="compose-files" type="file" name="archivos" multiple data-file-input>
         <p class="panel-muted">Hasta 25 MB en total. No se permiten ejecutables ni scripts. <span data-file-list></span></p>
       </div>
+      <div class="draft-attachments" data-draft-attachments{% if not borrador_adjuntos %} hidden{% endif %}>
+        <p class="panel-label">Adjuntos guardados en el borrador</p>
+        <ul class="attachment-list">
+          {% for adj in borrador_adjuntos %}
+          <li class="attachment-item">
+            <span class="attachment-name">{{ adj.nombre }}</span>
+            <span class="panel-muted">{{ adj.tamano|filesizeformat }}</span>
+            <label class="panel-check"><input type="checkbox" name="quitar_adjuntos" value="{{ adj.pk }}"> Quitar</label>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
       {% if forward_attachments %}
       <p class="panel-muted">Se reenviarán también los adjuntos originales: {% for a in forward_attachments %}{{ a.filename }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
       {% endif %}
@@ -144,13 +176,63 @@
 
     <div class="compose-actions">
       <button type="submit" name="accion" value="enviar" class="btn btn--primary" data-send-button>{% if modo == "reenviar" %}Reenviar correo{% elif modo == "responder" %}Enviar respuesta{% else %}Enviar mensaje{% endif %}</button>
-      {% if autosave %}
       <button type="submit" name="accion" value="borrador" class="btn" data-save-draft>Guardar borrador</button>
-      {% endif %}
       <span class="panel-muted compose-send-hint" data-send-hint role="status" aria-live="polite"></span>
-      {% if autosave %}<span class="panel-muted compose-status" data-save-status role="status" aria-live="polite"></span>{% endif %}
+      <span class="panel-muted compose-status" data-save-status role="status" aria-live="polite"></span>
     </div>
   </form>
+
+  <dialog class="panel-dialog" data-signature-dialog aria-labelledby="firma-dialog-title">
+    <form method="post" action="{% url 'correo:firma' %}" class="panel-form" data-signature-form>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="panel-card-head">
+        <h2 id="firma-dialog-title">Editar firma</h2>
+        <button type="button" class="panel-link-btn" data-signature-cancel aria-label="Cerrar">Cerrar</button>
+      </div>
+      <div class="panel-field">
+        <label for="firma-linea1">Línea 1 (copyright / título)</label>
+        <input id="firma-linea1" type="text" name="linea1" maxlength="200" value="{{ firma.linea1 }}">
+      </div>
+      <div class="panel-field">
+        <label for="firma-linea2">Línea 2 (ubicación)</label>
+        <input id="firma-linea2" type="text" name="linea2" maxlength="200" value="{{ firma.linea2 }}">
+      </div>
+      <fieldset class="firma-links">
+        <legend>Enlaces (hasta 4; deja vacío para quitar)</legend>
+        {% for enlace in firma_links %}
+        <div class="compose-row-2">
+          <div class="panel-field">
+            <label for="firma-enlace{{ forloop.counter }}-texto">Enlace {{ forloop.counter }}: texto</label>
+            <input id="firma-enlace{{ forloop.counter }}-texto" type="text" name="enlace{{ forloop.counter }}_texto" maxlength="80" value="{{ enlace.texto }}">
+          </div>
+          <div class="panel-field">
+            <label for="firma-enlace{{ forloop.counter }}-url">Enlace {{ forloop.counter }}: URL</label>
+            <input id="firma-enlace{{ forloop.counter }}-url" type="text" name="enlace{{ forloop.counter }}_url" maxlength="500" value="{{ enlace.url }}" placeholder="https://… o mailto:…">
+          </div>
+        </div>
+        {% endfor %}
+      </fieldset>
+      <fieldset class="firma-icons">
+        <legend>Iconos circulares</legend>
+        <div class="firma-icons-row">
+          <label class="panel-check"><input type="checkbox" name="icono_linkedin" value="1"{% if firma.icono_linkedin %} checked{% endif %}> LinkedIn</label>
+          <label class="panel-check"><input type="checkbox" name="icono_github" value="1"{% if firma.icono_github %} checked{% endif %}> GitHub</label>
+          <label class="panel-check"><input type="checkbox" name="icono_web" value="1"{% if firma.icono_web %} checked{% endif %}> Web</label>
+          <label class="panel-check"><input type="checkbox" name="icono_email" value="1"{% if firma.icono_email %} checked{% endif %}> Correo</label>
+        </div>
+      </fieldset>
+      <div class="signature-preview signature-preview--dialog">
+        <p class="panel-eyebrow">Vista previa</p>
+        <div class="signature-canvas" data-signature-dialog-preview>{{ firma_preview_html|safe }}</div>
+      </div>
+      <p class="panel-error" data-signature-error role="alert" hidden></p>
+      <div class="panel-actions">
+        <button type="submit" class="btn btn--primary" data-signature-save>Guardar firma</button>
+        <button type="button" class="btn" data-signature-cancel>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 </div>
 {% endblock %}
 {% block extra_scripts %}

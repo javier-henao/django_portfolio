@@ -16,6 +16,7 @@ import socket
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import date, datetime, time, timedelta, timezone as dt_timezone
 from email.utils import parseaddr
 from functools import wraps
@@ -50,13 +51,16 @@ from portfolio.models import Profile
 from . import analysis, mime, quota, resend_client, sanitize, tracking
 from .forms import ContactoForm, EventoForm, TareaForm
 from .models import (
+    AdjuntoBorrador,
     AdjuntoEntrante,
+    BorradorCorreo,
     Contacto,
     EnvioCorreo,
     EventoCalendario,
     EventoCorreo,
     EventoCuota,
     EventoWebhook,
+    FirmaCorreo,
     MensajeEntrante,
     Tarea,
 )
@@ -64,6 +68,7 @@ from .resend_client import ResendError
 
 CARPETAS = [
     ("inbox", "Recibidos"),
+    ("borradores", "Borradores"),
     ("sent", "Enviados"),
     ("archive", "Archivo"),
     ("spam", "Spam"),
@@ -334,15 +339,39 @@ def hoy(request):
 
 @superuser_required
 def bandeja(request):
-    client = resend_client.client()
-    if not client.configured:
-        return _config_pendiente(request)
     carpeta = request.GET.get("carpeta", "inbox")
     if carpeta not in CARPETAS_CLAVE:
         carpeta = "inbox"
     etiqueta = request.GET.get("etiqueta", "").strip()
     q = request.GET.get("q", "").strip()
     sin_leer = request.GET.get("sin_leer") == "1"
+    if carpeta == "borradores":
+        qs = BorradorCorreo.objects.prefetch_related("adjuntos").all()
+        if q:
+            qs = qs.filter(
+                Q(asunto__icontains=q) | Q(to_texto__icontains=q) | Q(html__icontains=q)
+            )
+        borradores = list(qs)
+        for borrador in borradores:
+            borrador.actualizado_texto = _fmt_dt(borrador.actualizado)
+        return _panel(
+            request,
+            "correo/correo_lista.html",
+            "correo",
+            threads=[],
+            borradores=borradores,
+            es_borradores=True,
+            labels=[],
+            carpeta=carpeta,
+            etiqueta="",
+            q=q,
+            sin_leer=False,
+            error="",
+            carpetas=CARPETAS,
+        )
+    client = resend_client.client()
+    if not client.configured:
+        return _config_pendiente(request)
     error = ""
     threads = []
     labels = []
@@ -381,6 +410,8 @@ def bandeja(request):
         sin_leer=sin_leer,
         error=error,
         carpetas=CARPETAS,
+        borradores=[],
+        es_borradores=False,
     )
 
 
@@ -659,7 +690,176 @@ def _adjuntos_de_request(request):
     return attachments, ""
 
 
-def _recopilar_correo(request, modo):
+LIMITE_ADJUNTOS = 25 * 1024 * 1024
+
+
+def _verdadero(value) -> bool:
+    return str(value or "").strip().lower() in {"1", "on", "true", "si", "sí"}
+
+
+def _incluir_firma(request) -> bool:
+    return _verdadero(request.POST.get("incluir_firma"))
+
+
+def _firma_contexto():
+    firma = FirmaCorreo.load()
+    enlaces = firma.enlaces_validos()
+    enlaces = (enlaces + [{"texto": "", "url": ""}] * 4)[:4]
+    return {
+        "firma": firma,
+        "firma_links": enlaces,
+        "firma_preview_html": firma.render_html(absolute=False),
+    }
+
+
+def _eliminar_archivo_privado(rel):
+    if not rel:
+        return
+    try:
+        path = mime.safe_join(rel)
+        if path.is_file():
+            path.unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _eliminar_borrador(borrador):
+    if borrador is None:
+        return
+    for adj in borrador.adjuntos.all():
+        _eliminar_archivo_privado(adj.ruta)
+    borrador.delete()
+
+
+def _adjuntos_borrador(borrador, quitar_ids=None):
+    quitar = {int(x) for x in (quitar_ids or []) if str(x).isdigit()}
+    resultado = []
+    total = 0
+    if borrador is None:
+        return resultado, total
+    for adj in borrador.adjuntos.exclude(pk__in=quitar):
+        if not adj.ruta:
+            continue
+        try:
+            data = mime.safe_join(adj.ruta).read_bytes()
+        except Exception:  # noqa: BLE001
+            continue
+        total += len(data)
+        resultado.append(
+            {
+                "filename": adj.nombre,
+                "content": base64.b64encode(data).decode("ascii"),
+                "content_type": adj.content_type or "application/octet-stream",
+            }
+        )
+    return resultado, total
+
+
+def _guardar_draft_local(request, modo, thread_id, email_id):
+    """Guarda un borrador local aunque esté incompleto. Devuelve (borrador, error, skipped)."""
+    draft_raw = (request.POST.get("draft_id") or "").strip()
+    borrador = None
+    if draft_raw.isdigit():
+        borrador = BorradorCorreo.objects.filter(pk=int(draft_raw)).first()
+    if borrador is None:
+        borrador = BorradorCorreo(
+            modo=modo if modo in {"nuevo", "responder", "reenviar"} else "nuevo",
+            thread_id=(thread_id or "")[:80],
+            email_id=(email_id or "")[:80],
+        )
+
+    to_texto = request.POST.get("to", "").strip()[:2000]
+    cc_texto = request.POST.get("cc", "").strip()[:2000]
+    bcc_texto = request.POST.get("bcc", "").strip()[:2000]
+    asunto = request.POST.get("subject", "").strip()[:300]
+    html_raw = request.POST.get("html", "")
+    text_raw = request.POST.get("text", "")
+    cv_es = _verdadero(request.POST.get("cv_es"))
+    cv_en = _verdadero(request.POST.get("cv_en"))
+    incluir_firma = _incluir_firma(request)
+    solicitar_lectura = _lectura_solicitada(request)
+    archivos = [f for f in request.FILES.getlist("archivos") if f.size > 0]
+
+    if borrador.pk is None and not any(
+        [
+            to_texto,
+            cc_texto,
+            bcc_texto,
+            asunto,
+            html_raw.strip(),
+            text_raw.strip(),
+            archivos,
+            cv_es,
+            cv_en,
+            solicitar_lectura,
+        ]
+    ):
+        return None, "", True
+
+    quitar_ids = [
+        int(x) for x in request.POST.getlist("quitar_adjuntos") if str(x).isdigit()
+    ]
+    existentes_total = 0
+    if borrador.pk is not None:
+        existentes_total = sum(
+            borrador.adjuntos.exclude(pk__in=quitar_ids).values_list("tamano", flat=True)
+        )
+    total_nuevo = sum(f.size for f in archivos)
+    if existentes_total + total_nuevo > LIMITE_ADJUNTOS:
+        return None, "Los adjuntos superan el límite total de 25 MB.", False
+
+    nuevos = []
+    for uploaded in archivos:
+        nombre = mime.safe_filename(uploaded.name)
+        ext = os.path.splitext(nombre)[1].lower().lstrip(".")
+        if ext in analysis.EXTENSIONES_PELIGROSAS:
+            return None, f"Por seguridad no se permite adjuntar «.{ext}» ({nombre}).", False
+        data = uploaded.read()
+        content_type = (
+            getattr(uploaded, "content_type", "")
+            or mimetypes.guess_type(nombre)[0]
+            or "application/octet-stream"
+        )
+        nuevos.append((nombre, content_type, data))
+
+    borrador.to_texto = to_texto
+    borrador.cc_texto = cc_texto
+    borrador.bcc_texto = bcc_texto
+    borrador.asunto = asunto
+    borrador.html = html_raw
+    borrador.text = text_raw
+    borrador.cv_es = cv_es
+    borrador.cv_en = cv_en
+    borrador.incluir_firma = incluir_firma
+    borrador.solicitar_lectura = solicitar_lectura
+    borrador.save()
+
+    if borrador.adjuntos.filter(pk__in=quitar_ids).exists():
+        for adj in borrador.adjuntos.filter(pk__in=quitar_ids):
+            _eliminar_archivo_privado(adj.ruta)
+            adj.delete()
+
+    if nuevos:
+        folder = f"drafts/{uuid.uuid4().hex}"
+        for index, (nombre, content_type, data) in enumerate(nuevos, start=1):
+            rel = f"{folder}/{index:02d}_{nombre}"
+            try:
+                target = mime.safe_join(rel)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            except Exception:  # noqa: BLE001
+                continue
+            AdjuntoBorrador.objects.create(
+                borrador=borrador,
+                nombre=nombre,
+                content_type=content_type[:160],
+                tamano=len(data),
+                ruta=rel,
+            )
+    return borrador, "", False
+
+
+def _recopilar_correo(request, modo, borrador=None):
     try:
         to = _parse_addresses(request.POST.get("to", ""))
         cc = _parse_addresses(request.POST.get("cc", ""))
@@ -679,6 +879,24 @@ def _recopilar_correo(request, modo):
     attachments, att_error = _adjuntos_de_request(request)
     if att_error:
         return None, att_error
+    if borrador is not None:
+        existentes, total_existentes = _adjuntos_borrador(
+            borrador, request.POST.getlist("quitar_adjuntos")
+        )
+        total_actual = sum(
+            len(base64.b64decode(a["content"])) for a in attachments
+        )
+        if total_actual + total_existentes > LIMITE_ADJUNTOS:
+            return None, "Los adjuntos superan el límite total de 25 MB."
+        attachments = existentes + attachments
+    if _incluir_firma(request):
+        firma = FirmaCorreo.load()
+        firma_html = firma.render_html()
+        firma_text = firma.render_text()
+        if sanitized and firma_html:
+            sanitized = sanitized + "\n" + firma_html
+        if text and firma_text:
+            text = text.rstrip() + "\n\n-- \n" + firma_text
     error = ""
     if modo == "nuevo" and not to:
         error = "Escribe al menos un destinatario."
@@ -696,28 +914,14 @@ def _recopilar_correo(request, modo):
     }, ""
 
 
-def _guardar_borrador(client, request, modo, thread_id, email_id):
-    data, error = _recopilar_correo(request, modo)
+def _guardar_borrador(client, request, modo, thread_id, email_id, borrador=None):
+    data, error = _recopilar_correo(request, modo, borrador=borrador)
     if error:
         return None, error
-    accion = request.POST.get("accion", "borrador")
     if (modo == "nuevo" and data["error"]) or (not data["html"] and not data["text"]):
-        if accion == "borrador":
-            return {"skipped": True}, ""
         return None, data["error"] or "Escribe el mensaje antes de enviar."
-    draft_id = (request.POST.get("draft_id") or "").strip()
 
     if modo == "responder":
-        if draft_id:
-            client.update_draft(
-                draft_id,
-                html=data["html"] or None,
-                text=data["text"] or None,
-                cc=data["cc"],
-                bcc=data["bcc"],
-                attachments=data["attachments"],
-            )
-            return {"draft_id": draft_id, "data": data}, ""
         created = client.create_draft(
             thread_id=thread_id,
             reply_to_email_id=email_id,
@@ -746,9 +950,6 @@ def _guardar_borrador(client, request, modo, thread_id, email_id):
         "text": data["text"] or None,
         "attachments": data["attachments"],
     }
-    if draft_id:
-        client.update_draft(draft_id, **fields)
-        return {"draft_id": draft_id, "data": data}, ""
     created = client.create_draft(
         **{k: v for k, v in fields.items() if v not in (None, "", [])}
     )
@@ -759,7 +960,7 @@ def _guardar_borrador(client, request, modo, thread_id, email_id):
 
 
 def _lectura_solicitada(request) -> bool:
-    return request.POST.get("solicitar_lectura") in {"1", "on", "true", "si", "sí"}
+    return _verdadero(request.POST.get("solicitar_lectura"))
 
 
 def _cabeceras_lectura(solicitada: bool):
@@ -776,6 +977,59 @@ def _reply_subject(subject: str) -> str:
 def _forward_subject(subject: str) -> str:
     base = (subject or "").strip()
     return base if re.match(r"^(fwd?|rv):", base, re.I) else f"Fw: {base}".strip()
+
+
+@superuser_required
+def firma_correo(request):
+    if request.method != "POST":
+        return redirect(_next_url(request, reverse("correo:redactar")))
+    firma = FirmaCorreo.load()
+    is_fetch = request.headers.get("x-requested-with") == "fetch"
+    errores = []
+    linea1 = request.POST.get("linea1", "").strip()[:200]
+    linea2 = request.POST.get("linea2", "").strip()[:200]
+    enlaces = []
+    for i in range(1, 5):
+        texto = request.POST.get(f"enlace{i}_texto", "").strip()[:80]
+        url = request.POST.get(f"enlace{i}_url", "").strip()
+        if not texto and not url:
+            continue
+        if not texto or not url:
+            errores.append(f"Enlace {i}: completa texto y URL.")
+            continue
+        if not url.startswith(("https://", "http://", "mailto:")):
+            errores.append(f"Enlace {i}: usa http://, https:// o mailto:.")
+            continue
+        enlaces.append({"texto": texto, "url": url[:500]})
+    if errores:
+        mensaje = " ".join(errores)
+        if is_fetch:
+            return JsonResponse({"ok": False, "error": mensaje}, status=400)
+        messages.error(request, mensaje)
+        return redirect(_next_url(request, reverse("correo:redactar")))
+    firma.linea1 = linea1
+    firma.linea2 = linea2
+    firma.enlaces = enlaces
+    firma.icono_linkedin = _verdadero(request.POST.get("icono_linkedin"))
+    firma.icono_github = _verdadero(request.POST.get("icono_github"))
+    firma.icono_web = _verdadero(request.POST.get("icono_web"))
+    firma.icono_email = _verdadero(request.POST.get("icono_email"))
+    accion = request.POST.get("accion", "guardar")
+    if accion != "preview":
+        firma.save()
+    html_firma = firma.render_html(absolute=False)
+    texto_firma = firma.render_text()
+    if is_fetch:
+        return JsonResponse(
+            {
+                "ok": True,
+                "html": html_firma,
+                "texto": texto_firma,
+                "guardado": accion != "preview",
+            }
+        )
+    messages.success(request, "Firma guardada.")
+    return redirect(_next_url(request, reverse("correo:redactar")))
 
 
 def _plantilla_redactar(request, modo, thread_id=None, email_id=None, original=None, **extra):
@@ -795,24 +1049,52 @@ def _plantilla_redactar(request, modo, thread_id=None, email_id=None, original=N
         "reply_to_display": "",
         "cv_es_checked": False,
         "cv_en_checked": False,
+        "incluir_firma": True,
+        "solicitar_lectura": False,
         "forward_attachments": [],
-        "autosave": modo != "reenviar",
+        "borrador_adjuntos": [],
+        "autosave": True,
         "titulo_pagina": {
             "nuevo": "Nuevo correo",
             "responder": "Responder",
             "reenviar": "Reenviar",
         }.get(modo, "Redactar"),
     }
+    ctx.update(_firma_contexto())
+    if request.method == "POST":
+        if "to" in request.POST:
+            ctx["to_value"] = request.POST.get("to", "")
+        if "cc" in request.POST:
+            ctx["cc_value"] = request.POST.get("cc", "")
+        if "bcc" in request.POST:
+            ctx["bcc_value"] = request.POST.get("bcc", "")
+        if "subject" in request.POST:
+            ctx["subject_value"] = request.POST.get("subject", "")
+        if "html" in request.POST:
+            ctx["html_value"] = request.POST.get("html", "")
+        if "text" in request.POST:
+            ctx["text_value"] = request.POST.get("text", "")
+        ctx["incluir_firma"] = _incluir_firma(request)
+        ctx["solicitar_lectura"] = _lectura_solicitada(request)
+        ctx["cv_es_checked"] = _verdadero(request.POST.get("cv_es"))
+        ctx["cv_en_checked"] = _verdadero(request.POST.get("cv_en"))
     if original and modo == "responder":
         destinatarios = original.get("reply_to") or [original.get("from") or ""]
         ctx["reply_to_display"] = ", ".join(d for d in destinatarios if d)
         ctx["to_readonly"] = True
-        if not extra.get("subject_value"):
+        if not ctx["subject_value"] and not extra.get("subject_value"):
             ctx["subject_value"] = _reply_subject(original.get("subject") or "")
     elif original and modo == "reenviar":
         ctx["forward_attachments"] = original.get("attachments") or []
-        if not extra.get("subject_value"):
+        if not ctx["subject_value"] and not extra.get("subject_value"):
             ctx["subject_value"] = _forward_subject(original.get("subject") or "")
+    draft_raw = str(extra.get("draft_id") or ctx.get("draft_id") or "").strip()
+    if draft_raw.isdigit():
+        borrador = BorradorCorreo.objects.filter(pk=int(draft_raw)).first()
+        if borrador:
+            ctx["draft_id"] = str(borrador.pk)
+            if not extra.get("borrador_adjuntos"):
+                ctx["borrador_adjuntos"] = list(borrador.adjuntos.all())
     ctx.update(extra)
     return _panel(request, "correo/correo_redactar.html", "correo", **ctx)
 
@@ -820,6 +1102,36 @@ def _plantilla_redactar(request, modo, thread_id=None, email_id=None, original=N
 @superuser_required
 def componer(request, modo="nuevo", thread_id=None, email_id=None):
     client = resend_client.client()
+
+    borrador = None
+    if request.method == "GET":
+        borrador_raw = (request.GET.get("borrador") or "").strip()
+        if borrador_raw.isdigit():
+            borrador = BorradorCorreo.objects.filter(pk=int(borrador_raw)).first()
+            if borrador:
+                if borrador.modo == "responder" and (
+                    modo != "responder"
+                    or thread_id != borrador.thread_id
+                    or email_id != borrador.email_id
+                ):
+                    return redirect(
+                        f"{reverse('correo:responder', args=[borrador.thread_id, borrador.email_id])}?borrador={borrador.pk}"
+                    )
+                if borrador.modo == "reenviar" and (
+                    modo != "reenviar"
+                    or thread_id != borrador.thread_id
+                    or email_id != borrador.email_id
+                ):
+                    return redirect(
+                        f"{reverse('correo:reenviar', args=[borrador.thread_id, borrador.email_id])}?borrador={borrador.pk}"
+                    )
+                if borrador.modo == "nuevo" and modo != "nuevo":
+                    return redirect(f"{reverse('correo:redactar')}?borrador={borrador.pk}")
+    else:
+        raw_id = (request.POST.get("draft_id") or "").strip()
+        if raw_id.isdigit():
+            borrador = BorradorCorreo.objects.filter(pk=int(raw_id)).first()
+
     if not client.configured:
         return _config_pendiente(request)
 
@@ -832,8 +1144,43 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
             return redirect("correo:hilo", thread_id=thread_id)
 
     if request.method == "POST":
+        accion = request.POST.get("accion", "enviar")
+        is_fetch = request.headers.get("x-requested-with") == "fetch"
+
+        if accion == "borrador":
+            saved, error, skipped = _guardar_draft_local(
+                request, modo, thread_id, email_id
+            )
+            if is_fetch:
+                if error:
+                    return JsonResponse({"ok": False, "error": error}, status=400)
+                if skipped:
+                    return JsonResponse({"ok": True, "skipped": True})
+                return JsonResponse(
+                    {
+                        "ok": True,
+                        "draft_id": str(saved.pk),
+                        "adjuntos": [
+                            {
+                                "id": adj.pk,
+                                "nombre": adj.nombre,
+                                "tamano": analysis.tamano_legible(adj.tamano),
+                            }
+                            for adj in saved.adjuntos.all()
+                        ],
+                    }
+                )
+            if error:
+                messages.error(request, error)
+                return redirect(request.get_full_path())
+            if skipped:
+                messages.info(request, "Aún no hay contenido para guardar.")
+                return redirect(request.get_full_path())
+            messages.success(request, "Borrador guardado.")
+            return redirect(f"{request.path}?borrador={saved.pk}")
+
         if modo == "reenviar":
-            data, error = _recopilar_correo(request, modo)
+            data, error = _recopilar_correo(request, modo, borrador=borrador)
             if not error and data["error"]:
                 error = data["error"]
             if not error and not data["to"]:
@@ -868,103 +1215,38 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                     quota.registrar_evento(
                         EventoCuota.TIPO_ENVIADO,
                         origen="panel",
-                        cantidad=max(1, len(data["to"]) + len(data["cc"]) + len(data["bcc"])),
+                        cantidad=max(
+                            1, len(data["to"]) + len(data["cc"]) + len(data["bcc"])
+                        ),
                     )
+                    _eliminar_borrador(borrador)
                     messages.success(request, "Correo reenviado.")
                     return redirect("correo:hilo", thread_id=thread_id)
                 except ResendError as exc:
                     error = exc.message
+            extra_error = {
+                "error": error,
+                "forward_attachments": original.get("attachments") or [] if original else [],
+            }
+            if borrador is not None:
+                extra_error["draft_id"] = str(borrador.pk)
+                extra_error["borrador_adjuntos"] = list(borrador.adjuntos.all())
             return _plantilla_redactar(
-                request,
-                modo,
-                thread_id,
-                email_id,
-                original=original,
-                to_value=request.POST.get("to", ""),
-                cc_value=request.POST.get("cc", ""),
-                bcc_value=request.POST.get("bcc", ""),
-                subject_value=request.POST.get("subject", ""),
-                html_value=request.POST.get("html", ""),
-                text_value=request.POST.get("text", ""),
-                error=error,
-                forward_attachments=original.get("attachments") or [] if original else [],
+                request, modo, thread_id, email_id, original=original, **extra_error
             )
 
-        accion = request.POST.get("accion", "enviar")
-        if accion == "borrador" and request.headers.get("x-requested-with") == "fetch":
-            try:
-                result, error = _guardar_borrador(client, request, modo, thread_id, email_id)
-                if error:
-                    return JsonResponse({"ok": False, "error": error}, status=400)
-                if result.get("skipped"):
-                    return JsonResponse({"ok": True, "skipped": True})
-                return JsonResponse({"ok": True, "draft_id": result["draft_id"]})
-            except ResendError as exc:
-                return JsonResponse({"ok": False, "error": exc.message}, status=502)
-
-        if accion == "borrador":
-            try:
-                result, error = _guardar_borrador(client, request, modo, thread_id, email_id)
-                if result and result.get("draft_id"):
-                    messages.success(request, "Borrador guardado.")
-                    if modo == "responder":
-                        return redirect("correo:hilo", thread_id=thread_id)
-                    return redirect("correo:redactar")
-                if result and result.get("skipped"):
-                    messages.info(request, "Aún no hay contenido para guardar.")
-                else:
-                    messages.error(request, error)
-            except ResendError as exc:
-                messages.error(request, exc.message)
-            return _plantilla_redactar(
-                request,
-                modo,
-                thread_id,
-                email_id,
-                original=original,
-                draft_id=request.POST.get("draft_id", ""),
-                to_value=request.POST.get("to", ""),
-                cc_value=request.POST.get("cc", ""),
-                bcc_value=request.POST.get("bcc", ""),
-                subject_value=request.POST.get("subject", ""),
-                html_value=request.POST.get("html", ""),
-                text_value=request.POST.get("text", ""),
-                error="",
-            )
-
-        # Enviar
+        # Nuevo o responder: guardar borrador de Resend y enviar
         try:
-            result, error = _guardar_borrador(client, request, modo, thread_id, email_id)
+            result, error = _guardar_borrador(
+                client, request, modo, thread_id, email_id, borrador=borrador
+            )
             if error or not result:
+                extra_error = {"error": error or "No se pudo preparar el envío."}
+                if borrador is not None:
+                    extra_error["draft_id"] = str(borrador.pk)
+                    extra_error["borrador_adjuntos"] = list(borrador.adjuntos.all())
                 return _plantilla_redactar(
-                    request,
-                    modo,
-                    thread_id,
-                    email_id,
-                original=original,
-                    draft_id=request.POST.get("draft_id", ""),
-                    to_value=request.POST.get("to", ""),
-                    cc_value=request.POST.get("cc", ""),
-                    bcc_value=request.POST.get("bcc", ""),
-                    subject_value=request.POST.get("subject", ""),
-                    html_value=request.POST.get("html", ""),
-                    text_value=request.POST.get("text", ""),
-                    error=error or "No se pudo preparar el envío.",
-                )
-            if result.get("skipped"):
-                return _plantilla_redactar(
-                    request,
-                    modo,
-                    thread_id,
-                    email_id,
-                original=original,
-                    to_value=request.POST.get("to", ""),
-                    cc_value=request.POST.get("cc", ""),
-                    bcc_value=request.POST.get("bcc", ""),
-                    subject_value=request.POST.get("subject", ""),
-                    html_value=request.POST.get("html", ""),
-                    text_value=request.POST.get("text", ""),
-                    error="Escribe el mensaje antes de enviar.",
+                    request, modo, thread_id, email_id, original=original, **extra_error
                 )
             draft_id = result["draft_id"]
             data = result["data"]
@@ -995,25 +1277,18 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
                 )
             except Exception:  # noqa: BLE001
                 pass
+            _eliminar_borrador(borrador)
             messages.success(request, "Correo enviado.")
             if modo == "responder":
                 return redirect("correo:hilo", thread_id=thread_id)
             return redirect("correo:bandeja")
         except ResendError as exc:
+            extra_error = {"error": exc.message}
+            if borrador is not None:
+                extra_error["draft_id"] = str(borrador.pk)
+                extra_error["borrador_adjuntos"] = list(borrador.adjuntos.all())
             return _plantilla_redactar(
-                request,
-                modo,
-                thread_id,
-                email_id,
-                original=original,
-                draft_id=request.POST.get("draft_id", ""),
-                to_value=request.POST.get("to", ""),
-                cc_value=request.POST.get("cc", ""),
-                bcc_value=request.POST.get("bcc", ""),
-                subject_value=request.POST.get("subject", ""),
-                html_value=request.POST.get("html", ""),
-                text_value=request.POST.get("text", ""),
-                error=exc.message,
+                request, modo, thread_id, email_id, original=original, **extra_error
             )
 
     # GET
@@ -1021,35 +1296,57 @@ def componer(request, modo="nuevo", thread_id=None, email_id=None):
         "to_value": request.GET.get("para", ""),
         "subject_value": request.GET.get("asunto", ""),
     }
+    if borrador:
+        extra.update(
+            {
+                "draft_id": str(borrador.pk),
+                "to_value": borrador.to_texto,
+                "cc_value": borrador.cc_texto,
+                "bcc_value": borrador.bcc_texto,
+                "subject_value": borrador.asunto,
+                "html_value": borrador.html,
+                "text_value": borrador.text,
+                "incluir_firma": borrador.incluir_firma,
+                "solicitar_lectura": borrador.solicitar_lectura,
+                "cv_es_checked": borrador.cv_es,
+                "cv_en_checked": borrador.cv_en,
+                "borrador_adjuntos": list(borrador.adjuntos.all()),
+            }
+        )
     if modo == "responder" and original:
         destinatarios = original.get("reply_to") or [original.get("from") or ""]
         extra.update(
             {
                 "reply_to_display": ", ".join(d for d in destinatarios if d),
                 "to_readonly": True,
-                "subject_value": _reply_subject(original.get("subject") or ""),
             }
         )
+        if not borrador or not borrador.asunto:
+            extra["subject_value"] = _reply_subject(original.get("subject") or "")
     elif modo == "reenviar" and original:
         extra.update(
             {
-                "subject_value": _forward_subject(original.get("subject") or ""),
                 "forward_attachments": original.get("attachments") or [],
             }
         )
-    return _plantilla_redactar(request, modo, thread_id, email_id, **extra)
+        if not borrador or not borrador.asunto:
+            extra["subject_value"] = _forward_subject(original.get("subject") or "")
+    return _plantilla_redactar(
+        request, modo, thread_id, email_id, original=original, **extra
+    )
 
 
 @superuser_required
 @require_POST
 def descartar_borrador(request, draft_id):
-    client = resend_client.client()
-    if client.configured:
-        try:
-            client.delete_draft(draft_id)
+    if str(draft_id).isdigit():
+        borrador = BorradorCorreo.objects.filter(pk=int(draft_id)).first()
+        if borrador:
+            _eliminar_borrador(borrador)
             messages.success(request, "Borrador descartado.")
-        except ResendError as exc:
-            messages.error(request, exc.message)
+            return redirect(
+                _next_url(request, reverse("correo:bandeja") + "?carpeta=borradores")
+            )
     return redirect(_next_url(request, reverse("correo:bandeja")))
 
 

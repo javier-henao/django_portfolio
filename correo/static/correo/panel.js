@@ -309,18 +309,72 @@
       });
     });
 
+    function hasDraftContent() {
+      if (hasBody()) return true;
+      if (draftInput && draftInput.value) return true;
+      var names = ["to", "cc", "bcc", "subject"];
+      for (var i = 0; i < names.length; i++) {
+        var field = form.elements[names[i]];
+        if (field && String(field.value || "").trim()) return true;
+      }
+      if (fileInput && fileInput.files && fileInput.files.length) return true;
+      if (form.querySelector('input[name="cv_es"]:checked, input[name="cv_en"]:checked, input[name="solicitar_lectura"]:checked')) return true;
+      return false;
+    }
+
+    function renderDraftAttachments(items) {
+      var container = $("[data-draft-attachments]", form);
+      if (!container) return;
+      container.innerHTML = "";
+      if (!items || !items.length) {
+        container.hidden = true;
+        return;
+      }
+      container.hidden = false;
+      var title = document.createElement("p");
+      title.className = "panel-label";
+      title.textContent = "Adjuntos guardados en el borrador";
+      container.appendChild(title);
+      var list = document.createElement("ul");
+      list.className = "attachment-list";
+      items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.className = "attachment-item";
+        var nombre = document.createElement("span");
+        nombre.className = "attachment-name";
+        nombre.textContent = item.nombre;
+        var tamano = document.createElement("span");
+        tamano.className = "panel-muted";
+        tamano.textContent = item.tamano || "";
+        var label = document.createElement("label");
+        label.className = "panel-check";
+        var checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "quitar_adjuntos";
+        checkbox.value = String(item.id);
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(" Quitar"));
+        li.appendChild(nombre);
+        li.appendChild(tamano);
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+      container.appendChild(list);
+    }
+
     function scheduleSave() {
       if (!autosave) return;
       dirty = true;
       setStatus("Cambios sin guardar…");
       window.clearTimeout(timer);
-      timer = window.setTimeout(saveDraft, 1600);
+      timer = window.setTimeout(saveDraft, 1000);
     }
 
-    function saveDraft() {
+    function saveDraft(options) {
+      options = options || {};
       if (!autosave || saving || submitIntent) return;
-      if (!hasBody()) {
-        setStatus("Escribe el mensaje para guardar el borrador.");
+      if (!hasDraftContent()) {
+        if (!options.keepalive) setStatus("Escribe algo para guardar el borrador.");
         return;
       }
       saving = true;
@@ -332,12 +386,13 @@
       };
       var token = csrfToken();
       if (token) headers["X-CSRFToken"] = token;
-      setStatus("Guardando borrador…");
+      if (!options.keepalive) setStatus("Guardando borrador…");
       fetch(window.location.href, {
         method: "POST",
         body: data,
         headers: headers,
         credentials: "same-origin",
+        keepalive: Boolean(options.keepalive),
       })
         .then(function (res) {
           return res.json().catch(function () { return { ok: false, error: "Respuesta inesperada del servidor." }; }).then(function (payload) {
@@ -355,11 +410,20 @@
             return;
           }
           if (result.payload.skipped) {
-            setStatus("Escribe el mensaje para guardar el borrador.");
+            setStatus("Escribe algo para guardar el borrador.");
             return;
           }
           if (result.payload.draft_id && draftInput) {
             draftInput.value = result.payload.draft_id;
+          }
+          if (Array.isArray(result.payload.adjuntos)) {
+            renderDraftAttachments(result.payload.adjuntos);
+            if (fileInput && fileInput.files && fileInput.files.length) {
+              try {
+                fileInput.value = "";
+              } catch (e) {}
+              refreshFileList();
+            }
           }
           dirty = false;
           var now = new Date();
@@ -372,6 +436,18 @@
           setStatus("No se pudo guardar el borrador (sin conexión).");
         });
     }
+
+    function flushDraft() {
+      if (!autosave || submitIntent || !dirty || saving || !hasDraftContent()) return;
+      window.clearTimeout(timer);
+      dirty = false;
+      saveDraft({ keepalive: true });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flushDraft();
+    });
+    window.addEventListener("pagehide", flushDraft);
+    window.addEventListener("beforeunload", flushDraft);
 
     form.addEventListener("input", function (event) {
       if (event.target.closest && event.target.closest("[data-editor]")) return;
@@ -428,10 +504,122 @@
       dirty = false;
     });
     if (statusEl && autosave) {
-      setStatus("Los cambios se guardan como borrador automáticamente.");
+      setStatus("Los cambios se guardan en Borradores automáticamente.");
     }
     refreshFileList();
     updateSendState();
+  }
+
+  /* Firma editable con vista previa en vivo */
+  function initSignatureDialog() {
+    var dialog = $("[data-signature-dialog]");
+    if (!dialog) return;
+    var form = $("[data-signature-form]", dialog);
+    var openBtn = $("[data-signature-edit]");
+    var toggle = $("[data-signature-toggle]");
+    var preview = $("[data-signature-preview]");
+    var previewHtml = $("[data-signature-html]");
+    var dialogPreview = $("[data-signature-dialog-preview]", dialog);
+    var errorEl = $("[data-signature-error]", dialog);
+    var saveBtn = $("[data-signature-save]", dialog);
+    var previewTimer = null;
+
+    function showDialog() {
+      if (dialogPreview && previewHtml) dialogPreview.innerHTML = previewHtml.innerHTML;
+      if (errorEl) {
+        errorEl.textContent = "";
+        errorEl.hidden = true;
+      }
+      if (typeof dialog.showModal === "function") {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    }
+    function closeDialog() {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+    function token() {
+      var input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      return input ? input.value : "";
+    }
+    function postSignature(accion) {
+      var data = new FormData(form);
+      data.set("accion", accion);
+      return fetch(form.getAttribute("action") || "/panel/correo/firma/", {
+        method: "POST",
+        body: data,
+        headers: {
+          "X-Requested-With": "fetch",
+          "Accept": "application/json",
+          "X-CSRFToken": token(),
+        },
+        credentials: "same-origin",
+      }).then(function (res) {
+        return res.json().catch(function () {
+          return { ok: false, error: "Respuesta inesperada del servidor." };
+        }).then(function (payload) {
+          return { ok: res.ok && payload.ok, payload: payload };
+        });
+      });
+    }
+    function updatePreview() {
+      postSignature("preview").then(function (result) {
+        if (result.ok && dialogPreview) dialogPreview.innerHTML = result.payload.html || "";
+      }).catch(function () {});
+    }
+    if (toggle && preview) {
+      toggle.addEventListener("change", function () {
+        preview.hidden = !toggle.checked;
+      });
+    }
+    if (openBtn) openBtn.addEventListener("click", showDialog);
+    $$("[data-signature-cancel]", dialog).forEach(function (button) {
+      button.addEventListener("click", closeDialog);
+    });
+    if (typeof dialog.addEventListener === "function") {
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) closeDialog();
+      });
+    }
+    form.addEventListener("input", function () {
+      if (errorEl) errorEl.hidden = true;
+      window.clearTimeout(previewTimer);
+      previewTimer = window.setTimeout(updatePreview, 450);
+    });
+    form.addEventListener("change", function () {
+      window.clearTimeout(previewTimer);
+      previewTimer = window.setTimeout(updatePreview, 200);
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (saveBtn) saveBtn.disabled = true;
+      if (errorEl) errorEl.hidden = true;
+      postSignature("guardar")
+        .then(function (result) {
+          if (!result.ok) {
+            if (errorEl) {
+              errorEl.textContent = result.payload.error || "No se pudo guardar la firma.";
+              errorEl.hidden = false;
+            }
+            return;
+          }
+          if (previewHtml) previewHtml.innerHTML = result.payload.html || "";
+          if (dialogPreview) dialogPreview.innerHTML = result.payload.html || "";
+          if (toggle && preview) preview.hidden = !toggle.checked;
+          closeDialog();
+        })
+        .catch(function () {
+          if (errorEl) {
+            errorEl.textContent = "No se pudo guardar la firma (sin conexión).";
+            errorEl.hidden = false;
+          }
+        })
+        .then(function () {
+          if (saveBtn) saveBtn.disabled = false;
+        });
+    });
   }
 
   function initAll() {
@@ -440,6 +628,7 @@
     initRemoteImages();
     initQuota();
     initCompose();
+    initSignatureDialog();
   }
 
   if (document.readyState === "loading") {

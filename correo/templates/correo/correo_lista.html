@@ -18,10 +18,14 @@
         <ul>
           {% for clave, nombre in carpetas %}
           <li>
-            <a href="{% url 'correo:bandeja' %}?carpeta={{ clave }}{% if sin_leer %}&sin_leer=1{% endif %}" class="{% if carpeta == clave and not etiqueta %}is-active{% endif %}"{% if carpeta == clave and not etiqueta %} aria-current="page"{% endif %}>{{ nombre }}</a>
+            <a href="{% url 'correo:bandeja' %}?carpeta={{ clave }}{% if clave != 'borradores' and sin_leer %}&sin_leer=1{% endif %}" class="{% if carpeta == clave and clave == 'borradores' or carpeta == clave and not etiqueta %}is-active{% endif %}"{% if carpeta == clave and clave == 'borradores' or carpeta == clave and not etiqueta %} aria-current="page"{% endif %}>
+              {{ nombre }}
+              {% if clave == "borradores" %}<span class="panel-tab-count">{{ panel_borradores_count }}</span>{% endif %}
+            </a>
           </li>
           {% endfor %}
         </ul>
+        {% if carpeta != "borradores" %}
         <form method="get" action="{% url 'correo:bandeja' %}" class="panel-search-form">
           <input type="hidden" name="carpeta" value="{{ carpeta }}">
           {% if etiqueta %}<input type="hidden" name="etiqueta" value="{{ etiqueta }}">{% endif %}
@@ -30,8 +34,17 @@
           <label class="panel-check"><input type="checkbox" name="sin_leer" value="1"{% if sin_leer %} checked{% endif %}> Solo no leídos</label>
           <button type="submit" class="btn btn--sm">Buscar</button>
         </form>
+        {% else %}
+        <form method="get" action="{% url 'correo:bandeja' %}" class="panel-search-form">
+          <input type="hidden" name="carpeta" value="borradores">
+          <label for="correo-q" class="visually-hidden">Buscar borradores</label>
+          <input id="correo-q" type="search" name="q" value="{{ q }}" placeholder="Buscar borradores…">
+          <button type="submit" class="btn btn--sm">Buscar</button>
+        </form>
+        {% endif %}
       </nav>
 
+      {% if carpeta != "borradores" %}
       <nav class="panel-card panel-labels" aria-label="Etiquetas">
         <div class="panel-card-head">
           <h2>Etiquetas</h2>
@@ -55,6 +68,7 @@
         <p class="panel-muted"><a href="{% url 'correo:bandeja' %}?carpeta={{ carpeta }}">Quitar filtro de etiqueta</a></p>
         {% endif %}
       </nav>
+      {% endif %}
 
       {% if panel_quota %}{% include "correo/_cuota.html" %}{% endif %}
     </aside>
@@ -64,14 +78,53 @@
         <h2 id="lista-titulo">
           {% for clave, nombre in carpetas %}{% if clave == carpeta %}{{ nombre }}{% endif %}{% endfor %}
           {% if q %} · «{{ q }}»{% endif %}
-          {% if sin_leer %} · no leídos{% endif %}
+          {% if sin_leer and not es_borradores %} · no leídos{% endif %}
         </h2>
+        {% if es_borradores %}
+        <span class="panel-muted">{{ borradores|length }} borrador{{ borradores|length|pluralize:"es" }}</span>
+        {% else %}
         <span class="panel-muted">{{ threads|length }} conversación{{ threads|length|pluralize:"es" }}</span>
+        {% endif %}
       </div>
       {% if error %}
       <div class="panel-alert panel-alert--error" role="alert">{{ error }}</div>
       {% endif %}
-      {% if threads %}
+
+      {% if es_borradores %}
+        {% if borradores %}
+        <ul class="thread-rows">
+          {% for d in borradores %}
+          <li class="thread-row draft-row">
+            <div class="thread-row-link draft-row-inner">
+              <span class="thread-row-top">
+                <strong class="thread-from">{{ d.asunto|default:"(Sin asunto)" }}</strong>
+                <time class="thread-date">{{ d.actualizado_texto }}</time>
+              </span>
+              <span class="thread-subject">Para: {{ d.to_texto|default:"(Sin destinatario)" }}</span>
+              <span class="thread-row-meta">
+                {% if d.get_modo_display == "Responder" %}<span class="badge">Respuesta</span>{% endif %}
+                {% if d.get_modo_display == "Reenviar" %}<span class="badge">Reenvío</span>{% endif %}
+                {% if d.adjuntos.all %}<span class="badge">Adjuntos</span>{% endif %}
+                {% if d.cv_es or d.cv_en %}<span class="badge">CV</span>{% endif %}
+                {% if d.incluir_firma %}<span class="badge badge--muted">Firma</span>{% endif %}
+                {% if d.solicitar_lectura %}<span class="badge badge--muted">Confirmación de lectura</span>{% endif %}
+              </span>
+              <span class="draft-actions">
+                <a class="panel-link" href="{% if d.modo == 'responder' %}{% url 'correo:responder' d.thread_id d.email_id %}{% elif d.modo == 'reenviar' %}{% url 'correo:reenviar' d.thread_id d.email_id %}{% else %}{% url 'correo:redactar' %}{% endif %}?borrador={{ d.pk }}">Continuar editando</a>
+                <form method="post" action="{% url 'correo:descartar_borrador' d.pk %}" data-confirm="¿Descartar este borrador?">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'correo:bandeja' %}?carpeta=borradores">
+                  <button type="submit" class="panel-link panel-link--danger">Descartar</button>
+                </form>
+              </span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="panel-muted panel-empty">No hay borradores guardados. Lo que escribas en el compositor se guarda aquí automáticamente.</p>
+        {% endif %}
+      {% elif threads %}
       <ul class="thread-rows">
         {% for t in threads %}
         <li class="thread-row{% if not t.read %} is-unread{% endif %}">

@@ -29,6 +29,7 @@ urlpatterns = [
         name="descartar_borrador",
     ),
     path("correo/etiquetas/", views.etiquetas, name="etiquetas"),
+    path("correo/firma/", views.firma_correo, name="firma"),
     path("correo/cuota/", views.cuota_json, name="cuota"),
     path("correo/imagen/", views.imagen_remota, name="imagen_remota"),
     path(

@@ -14,7 +14,13 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
 from ._test_fakes import FakeResend
-from .models import AdjuntoEntrante, EventoCuota, EventoWebhook, MensajeEntrante
+from .models import (
+    AdjuntoEntrante,
+    BorradorCorreo,
+    EventoCuota,
+    EventoWebhook,
+    MensajeEntrante,
+)
 
 User = get_user_model()
 INBOX_SETTINGS = {
@@ -248,39 +254,69 @@ class PanelMailViewsTests(PanelMailBase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertTrue(payload["ok"])
-        self.assertEqual(payload["draft_id"], "draft-1")
-        create_call = [c for c in self.fake.calls if c[0] == "create_draft"][0][1]
-        self.assertEqual(create_call["thread_id"], "th-1")
-        self.assertEqual(create_call["reply_to_email_id"], "em-1")
+        self.assertTrue(str(payload["draft_id"]).isdigit())
+        borrador = BorradorCorreo.objects.get(pk=int(payload["draft_id"]))
+        self.assertEqual(borrador.modo, "responder")
+        self.assertEqual(borrador.thread_id, "th-1")
+        self.assertEqual(borrador.email_id, "em-1")
+        # El autosave es local: todavía no se llama a Resend
+        self.assertEqual(len([c for c in self.fake.calls if c[0] == "create_draft"]), 0)
 
         response = self.client.post(
             "/panel/correo/responder/th-1/em-1/",
-            {"accion": "borrador", "html": "<p>Segunda versión</p>", "draft_id": "draft-1"},
+            {
+                "accion": "borrador",
+                "html": "<p>Segunda versión</p>",
+                "draft_id": str(borrador.pk),
+            },
             HTTP_X_REQUESTED_WITH="fetch",
         )
-        self.assertEqual(response.json()["draft_id"], "draft-1")
-        updates = [c for c in self.fake.calls if c[0] == "update_draft"]
-        self.assertTrue(any("Segunda versión" in str(c[1].get("html", "")) for c in updates))
+        self.assertEqual(response.json()["draft_id"], str(borrador.pk))
+        borrador.refresh_from_db()
+        self.assertIn("Segunda versión", borrador.html)
 
         response = self.client.post(
             "/panel/correo/responder/th-1/em-1/",
-            {"accion": "enviar", "html": "<p>Respuesta final</p>", "draft_id": "draft-1"},
+            {
+                "accion": "enviar",
+                "html": "<p>Respuesta final</p>",
+                "draft_id": str(borrador.pk),
+            },
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/panel/correo/hilo/th-1/")
         self.assertEqual(len(self.fake.sent), 1)
         self.assertEqual(self.fake.sent[0][0], "draft-1")
+        create_call = [c for c in self.fake.calls if c[0] == "create_draft"][0][1]
+        self.assertEqual(create_call["thread_id"], "th-1")
+        self.assertEqual(create_call["reply_to_email_id"], "em-1")
         self.assertEqual(EventoCuota.objects.get(tipo="enviado").cantidad, 1)
+        self.assertEqual(BorradorCorreo.objects.count(), 0)
 
-    def test_compose_autosave_skips_empty(self):
+    def test_compose_autosave_saves_partial_draft_without_body(self):
         response = self.client.post(
             "/panel/correo/redactar/",
             {"accion": "borrador", "html": "", "to": "ada@example.org"},
             HTTP_X_REQUESTED_WITH="fetch",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"ok": True, "skipped": True})
+        payload = response.json()
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["draft_id"].isdigit())
+        borrador = BorradorCorreo.objects.get(pk=int(payload["draft_id"]))
+        self.assertEqual(borrador.to_texto, "ada@example.org")
+        self.assertEqual(borrador.html, "")
         self.assertEqual(len([c for c in self.fake.calls if c[0] == "create_draft"]), 0)
+
+    def test_compose_autosave_skips_completely_empty(self):
+        response = self.client.post(
+            "/panel/correo/redactar/",
+            {"accion": "borrador", "html": ""},
+            HTTP_X_REQUESTED_WITH="fetch",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "skipped": True})
+        self.assertEqual(BorradorCorreo.objects.count(), 0)
 
     def test_compose_forward_endpoint(self):
         response = self.client.get("/panel/correo/reenviar/th-1/em-1/")

@@ -1,13 +1,16 @@
 from django.contrib import admin
 
 from .models import (
+    AdjuntoBorrador,
     AdjuntoEntrante,
+    BorradorCorreo,
     Contacto,
     EnvioCorreo,
     EventoCalendario,
     EventoCorreo,
     EventoCuota,
     EventoWebhook,
+    FirmaCorreo,
     MensajeEntrante,
     Tarea,
 )
@@ -74,3 +77,21 @@ class EnvioCorreoAdmin(admin.ModelAdmin):
 class EventoCorreoAdmin(admin.ModelAdmin):
     list_display = ("tipo", "direccion", "ocurrido", "detalle", "origen")
     list_filter = ("tipo", "direccion", "origen")
+
+
+@admin.register(FirmaCorreo)
+class FirmaCorreoAdmin(admin.ModelAdmin):
+    list_display = ("linea1", "linea2", "actualizado")
+
+
+class AdjuntoBorradorInline(admin.TabularInline):
+    model = AdjuntoBorrador
+    extra = 0
+    readonly_fields = ("nombre", "content_type", "tamano", "creado")
+
+
+@admin.register(BorradorCorreo)
+class BorradorCorreoAdmin(admin.ModelAdmin):
+    list_display = ("asunto", "modo", "to_texto", "actualizado")
+    list_filter = ("modo",)
+    inlines = [AdjuntoBorradorInline]

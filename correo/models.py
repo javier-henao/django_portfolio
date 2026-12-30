@@ -268,6 +268,227 @@ class EventoCorreo(models.Model):
         return f"{self.get_tipo_display()} {self.ocurrido:%Y-%m-%d %H:%M}"
 
 
+class FirmaCorreo(models.Model):
+    """Firma editable que se añade al final de los correos salientes."""
+
+    linea1 = models.CharField("línea 1", max_length=200, blank=True, default="")
+    linea2 = models.CharField("línea 2", max_length=200, blank=True, default="")
+    enlaces = models.JSONField("enlaces", default=list, blank=True)
+    icono_linkedin = models.BooleanField(default=True)
+    icono_github = models.BooleanField(default=True)
+    icono_web = models.BooleanField(default=True)
+    icono_email = models.BooleanField(default=True)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "firma de correo"
+        verbose_name_plural = "firmas de correo"
+
+    def __str__(self):
+        return self.linea1 or "Firma de correo"
+
+    @classmethod
+    def load(cls):
+        existing = cls.objects.first()
+        if existing:
+            return existing
+        from django.conf import settings as dj_settings
+
+        from portfolio.models import Profile
+
+        site = Profile.load()
+        host = getattr(dj_settings, "CANONICAL_HOST", "javierhenao.com") or "javierhenao.com"
+        anio = timezone.localdate().year
+        linea1 = f"© {anio} {site.name}"
+        if site.role:
+            linea1 += f" · {site.role}"
+        enlaces = [{"texto": host, "url": f"https://{host}"}]
+        if site.github_url:
+            enlaces.append({"texto": "GitHub", "url": site.github_url})
+        if site.linkedin_url:
+            enlaces.append({"texto": "LinkedIn", "url": site.linkedin_url})
+        if site.contact_email:
+            enlaces.append({"texto": "Contacto", "url": f"mailto:{site.contact_email}"})
+        return cls(
+            pk=1,
+            linea1=linea1[:200],
+            linea2=(site.location or "El Cerrito, Valle del Cauca · Colombia")[:200],
+            enlaces=enlaces,
+            icono_linkedin=bool(site.linkedin_url),
+            icono_github=bool(site.github_url),
+            icono_web=True,
+            icono_email=bool(site.contact_email),
+        )
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def enlaces_validos(self):
+        validos = []
+        for item in self.enlaces or []:
+            if not isinstance(item, dict):
+                continue
+            texto = str(item.get("texto") or "").strip()[:80]
+            url = str(item.get("url") or "").strip()
+            if not texto or not url:
+                continue
+            if not url.startswith(("https://", "http://", "mailto:")):
+                continue
+            validos.append({"texto": texto, "url": url})
+        return validos[:6]
+
+    def _url_para(self, tipo: str) -> str:
+        enlaces = self.enlaces_validos()
+        for item in enlaces:
+            texto = item["texto"].lower()
+            url = item["url"].lower()
+            if tipo == "linkedin" and ("linkedin" in texto or "linkedin.com" in url):
+                return item["url"]
+            if tipo == "github" and ("github" in texto or "github.com" in url):
+                return item["url"]
+            if tipo == "email" and item["url"].lower().startswith("mailto:"):
+                return item["url"]
+        if tipo == "web":
+            for item in enlaces:
+                if item["url"].startswith(("https://", "http://")) and not any(
+                    d in item["url"].lower() for d in ("linkedin.com", "github.com")
+                ):
+                    return item["url"]
+        return "" if tipo in {"linkedin", "github", "email"} else ""
+
+    def render_html(self, absolute: bool = True) -> str:
+        import html as html_lib
+
+        from django.conf import settings as dj_settings
+        from django.templatetags.static import static
+
+        host = getattr(dj_settings, "CANONICAL_HOST", "javierhenao.com") or "javierhenao.com"
+        base = f"https://{host}" if absolute else ""
+        esc = html_lib.escape
+        enlaces = self.enlaces_validos()
+        links_html = ' <span style="color:#9ca3af;">|</span> '.join(
+            f'<a href="{esc(item["url"], quote=True)}" style="color:#6b7280;text-decoration:underline;">{esc(item["texto"])}</a>'
+            for item in enlaces
+        )
+        filas = []
+        if self.linea1:
+            filas.append(
+                f'<tr><td style="padding:0 0 6px;font-size:13px;line-height:1.5;color:#6b7280;">{esc(self.linea1)}</td></tr>'
+            )
+        if self.linea2:
+            filas.append(
+                f'<tr><td style="padding:0 0 14px;font-size:13px;line-height:1.5;color:#6b7280;">{esc(self.linea2)}</td></tr>'
+            )
+        if links_html:
+            filas.append(
+                f'<tr><td style="padding:0 0 14px;font-size:13px;line-height:1.6;">{links_html}</td></tr>'
+            )
+        iconos = []
+        definiciones = [
+            ("linkedin", self.icono_linkedin, "icono-linkedin.png", "LinkedIn"),
+            ("github", self.icono_github, "icono-github.png", "GitHub"),
+            ("web", self.icono_web, "icono-web.png", "Sitio web"),
+            ("email", self.icono_email, "icono-email.png", "Correo electrónico"),
+        ]
+        for tipo, activo, archivo, alt in definiciones:
+            if not activo:
+                continue
+            url = self._url_para(tipo)
+            if not url:
+                continue
+            imagen = f"{base}{static('correo/firma/' + archivo)}"
+            iconos.append(
+                f'<td style="padding:0 5px;vertical-align:middle;">'
+                f'<a href="{esc(url, quote=True)}" style="text-decoration:none;">'
+                f'<img src="{esc(imagen, quote=True)}" width="36" height="36" alt="{esc(alt)}" '
+                f'style="display:block;width:36px;height:36px;border:0;border-radius:18px;"></a></td>'
+            )
+        if iconos:
+            filas.append(
+                '<tr><td style="padding:0;">'
+                '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" '
+                'style="margin:0 auto;border-collapse:collapse;"><tr>' + "".join(iconos) + "</tr></table>"
+                "</td></tr>"
+            )
+        if not filas:
+            return ""
+        return (
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" '
+            'style="margin:28px auto 0;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;'
+            'color:#6b7280;text-align:center;max-width:560px;">'
+            + "".join(filas)
+            + "</table>"
+        )
+
+    def render_text(self) -> str:
+        lineas = []
+        if self.linea1:
+            lineas.append(self.linea1)
+        if self.linea2:
+            lineas.append(self.linea2)
+        enlaces = self.enlaces_validos()
+        if enlaces:
+            lineas.append(" | ".join(f"{item['texto']}: {item['url']}" for item in enlaces))
+        return "\n".join(lineas)
+
+
+class BorradorCorreo(models.Model):
+    """Borrador local del compositor: se guarda aunque esté incompleto."""
+
+    MODO_NUEVO = "nuevo"
+    MODO_RESPONDER = "responder"
+    MODO_REENVIAR = "reenviar"
+    MODOS = [
+        (MODO_NUEVO, "Nuevo"),
+        (MODO_RESPONDER, "Responder"),
+        (MODO_REENVIAR, "Reenviar"),
+    ]
+
+    modo = models.CharField(max_length=12, choices=MODOS, default=MODO_NUEVO)
+    thread_id = models.CharField(max_length=80, blank=True, default="")
+    email_id = models.CharField(max_length=80, blank=True, default="")
+    to_texto = models.TextField(blank=True, default="")
+    cc_texto = models.TextField(blank=True, default="")
+    bcc_texto = models.TextField(blank=True, default="")
+    asunto = models.CharField(max_length=300, blank=True, default="")
+    html = models.TextField(blank=True, default="")
+    text = models.TextField(blank=True, default="")
+    incluir_firma = models.BooleanField(default=True)
+    solicitar_lectura = models.BooleanField(default=False)
+    cv_es = models.BooleanField(default=False)
+    cv_en = models.BooleanField(default=False)
+    creado = models.DateTimeField(auto_now_add=True)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-actualizado", "-id"]
+        verbose_name = "borrador de correo"
+        verbose_name_plural = "borradores de correo"
+
+    def __str__(self):
+        return self.asunto or self.to_texto or f"Borrador #{self.pk}"
+
+
+class AdjuntoBorrador(models.Model):
+    borrador = models.ForeignKey(
+        BorradorCorreo, on_delete=models.CASCADE, related_name="adjuntos"
+    )
+    nombre = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=160, blank=True, default="")
+    tamano = models.PositiveIntegerField(default=0)
+    ruta = models.CharField(max_length=500, blank=True, default="")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        verbose_name = "adjunto de borrador"
+        verbose_name_plural = "adjuntos de borrador"
+
+    def __str__(self):
+        return self.nombre
+
+
 class EventoCuota(models.Model):
     TIPO_ENVIADO = "enviado"
     TIPO_RECIBIDO = "recibido"

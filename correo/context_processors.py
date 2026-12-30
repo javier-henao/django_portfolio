@@ -17,4 +17,10 @@ def panel(request):
             data["panel_quota"] = quota.resumen()
         except Exception:  # noqa: BLE001 - el panel no debe caerse por la cuota
             data["panel_quota"] = quota.resumen_local()
+        try:
+            from .models import BorradorCorreo
+
+            data["panel_borradores_count"] = BorradorCorreo.objects.count()
+        except Exception:  # noqa: BLE001
+            data["panel_borradores_count"] = 0
     return data

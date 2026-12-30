@@ -849,6 +849,69 @@
 .compose-send-hint:empty { display: none; }
 .compose-status { margin-left: auto; }
 
+.signature-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+}
+.signature-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.signature-head > div { display: flex; flex-direction: column; gap: 2px; }
+.signature-preview {
+  padding: 12px 14px;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: #ffffff;
+  color: #202020;
+  overflow-x: auto;
+}
+.signature-preview .panel-eyebrow { color: #6b7280; margin-bottom: 6px; }
+.signature-canvas { display: flex; justify-content: center; min-width: 0; }
+.signature-canvas table { max-width: 100%; }
+.signature-box .signature-preview { background: #ffffff; }
+.signature-preview--dialog { margin-top: 4px; }
+
+.panel-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.panel-dialog::backdrop { background: rgb(0 0 0 / 0.62); }
+.panel-dialog .panel-card-head h2 { margin: 0; font-size: 1.6rem; }
+.firma-links,
+.firma-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--rule-hair) solid var(--color-rule);
+}
+.firma-links legend,
+.firma-icons legend {
+  padding: 0 6px;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.firma-icons-row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+.draft-attachments { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.draft-attachments[hidden] { display: none; }
+.draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.draft-actions form { margin: 0; }
+.draft-row-inner { cursor: default; }
+
 .danger-zone { margin-top: 20px; padding-top: 16px; border-top: var(--rule-hair) solid var(--color-rule); }
 
 /* Tareas */
@@ -1041,6 +1104,7 @@
   .panel-tools { gap: 8px; }
   .editor-group { border-right: 0; padding-right: 0; }
   .compose-status { margin-left: 0; flex-basis: 100%; }
+  .panel-dialog { padding: 16px; }
   .task-actions { flex-direction: column; align-items: flex-end; gap: 4px; }
   .attachment-actions { margin-left: 0; }
 }

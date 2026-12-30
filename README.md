@@ -241,6 +241,20 @@ candado en móvil) que enlaza a `/panel/`; sin sesión redirige al login.
   formato en vivo, se marca `aria-invalid` con el motivo y se bloquea **Enviar**
   hasta que todas las direcciones sean válidas y haya mensaje; el servidor repite
   la validación con la misma regla (acepta `Nombre <correo@dominio.com>`).
+- **Borradores automáticos:** lo escrito en el compositor se guarda en Django
+  (cada segundo y al salir de la página con `keepalive`), aunque falten
+  destinatario, asunto o cuerpo. La carpeta **Borradores** permite continuar
+  editando (restaura texto, formato, CV, adjuntos subidos, firma, confirmación
+  de lectura y contexto de respuesta/reenvío) o descartar; al enviar se limpia.
+  Los adjuntos del borrador viven en `PRIVATE_MAIL_ROOT/drafts/` y se borran con
+  el borrador.
+- **Firma editable:** bloque centrado estilo pie de correo (copyright/título,
+  ubicación, fila de enlaces con `|` e iconos circulares PNG para LinkedIn,
+  GitHub, web y correo). Se activa o desactiva por correo con **Incluir firma**
+  y se edita desde el compositor con vista previa en vivo; se guarda en
+  `FirmaCorreo` (también editable en `/admin/`), con valores iniciales tomados
+  de `Profile`. El servidor la añade tras el cuerpo saneado, en HTML y texto
+  plano, con URLs absolutas para los clientes de correo.
 - **Compositor:** editor TipTap autoalojado con fuentes seguras para correo,
   tamaños, colores, listas, citas, alineación, enlaces y botón CTA. Incluye
   botones **Adjuntar CV (Español)** y **Adjuntar CV (English)** (usan
