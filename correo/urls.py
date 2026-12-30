@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.hoy, name="hoy"),
     path("login/", views.PanelLoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),
+    path("sesion/extender/", views.extender_sesion, name="extender_sesion"),
     path("correo/", views.bandeja, name="bandeja"),
     path("correo/hilo/<str:thread_id>/", views.hilo, name="hilo"),
     path("correo/redactar/", views.componer, {"modo": "nuevo"}, name="redactar"),

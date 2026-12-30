@@ -18,10 +18,16 @@ def panel(request):
             return {"panel_unread": 0}
     from django.conf import settings
 
+    idle_seconds = int(settings.SESSION_COOKIE_AGE)
+    warn_seconds = max(
+        1,
+        min(int(getattr(settings, "SESSION_WARN_SECONDS", 60)), max(1, idle_seconds // 2)),
+    )
     data = {
         "panel_authenticated": authenticated,
         "panel_is_superuser": is_superuser,
-        "panel_idle_seconds": int(settings.SESSION_COOKIE_AGE),
+        "panel_idle_seconds": idle_seconds,
+        "panel_idle_warn_seconds": warn_seconds,
     }
     if is_superuser:
         try:

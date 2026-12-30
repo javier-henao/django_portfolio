@@ -318,3 +318,15 @@ full-width 1px rules, never by cards inside cards. Photographs and plates are
 - **Don't** turn the layout into identical card grids or scatter the hero into icon tiles; the poster name, the contact strip and the plates carry the work.
 - **Don't** add a Figma-only or sketch illustration; use real captures, or the brand plate cover for work still in progress.
 - **Don't** invent feedback or testimonials; the Trayectoria rows come from the CV and are edited in the admin.
+
+## UI/UX architecture
+
+Behavior, content, accessibility, components and governance follow the
+[`docs/ui-ux/`](docs/ui-ux/README.md) guides built on top of this visual system.
+They add: explicit UX principles and privacy-safe metrics, voice and tone,
+information architecture, a stateful component catalog, WCAG 2.2 AA QA with
+axe-core in CI, accessible `<dialog>` confirmations, a pre-expiry session
+warning with **Extender sesión**, ARIA-connected panel forms, semantic
+info/warning tokens and print styles. The Darkroom tokens, zero radius,
+hairline rules, amber safelight and typography above remain the single visual
+source of truth.

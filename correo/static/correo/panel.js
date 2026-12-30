@@ -32,15 +32,113 @@
     });
   }
 
-  /* Confirmaciones simples para acciones destructivas */
+  /* Confirmaciones accesibles con <dialog> nativo y retorno de foco */
   function initConfirms() {
+    var dialog = $("[data-confirm-dialog]");
+    if (!dialog) return;
+    var titleEl = $("[data-confirm-title]", dialog);
+    var detailEl = $("[data-confirm-detail]", dialog);
+    var cancelBtn = $("[data-confirm-cancel]", dialog);
+    var acceptBtn = $("[data-confirm-accept]", dialog);
+    var pendingForm = null;
+    var pendingSubmitter = null;
+    var trigger = null;
+
+    function actionLabel(submitter) {
+      if (!submitter) return "Confirmar";
+      var label = submitter.getAttribute("data-confirm-action");
+      if (!label) label = submitter.textContent || submitter.value || "";
+      return label.trim() || "Confirmar";
+    }
+
     document.addEventListener("submit", function (event) {
       var form = event.target;
-      if (!form.matches || !form.matches("form[data-confirm]")) return;
-      if (!window.confirm(form.getAttribute("data-confirm"))) {
-        event.preventDefault();
+      if (!form || !form.matches || !form.matches("form[data-confirm]")) return;
+      if (form.dataset.confirmAccepted === "1") {
+        delete form.dataset.confirmAccepted;
+        return;
       }
+      if (typeof dialog.showModal !== "function") return;
+      event.preventDefault();
+      pendingForm = form;
+      pendingSubmitter = event.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+      trigger = pendingSubmitter || document.activeElement;
+      var label = actionLabel(pendingSubmitter);
+      var title = form.getAttribute("data-confirm-title") || ("¿" + label + "?");
+      if (titleEl) titleEl.textContent = title;
+      if (detailEl) detailEl.textContent = form.getAttribute("data-confirm") || "";
+      if (cancelBtn) cancelBtn.textContent = "Cancelar";
+      if (acceptBtn) {
+        acceptBtn.textContent = label;
+        var esPeligro = form.hasAttribute("data-confirm-danger") || !!(pendingSubmitter && (
+          pendingSubmitter.classList.contains("btn--danger") ||
+          pendingSubmitter.classList.contains("panel-link--danger")
+        ));
+        acceptBtn.classList.toggle("btn--danger", esPeligro);
+        acceptBtn.classList.toggle("btn--primary", !esPeligro);
+      }
+      if (!dialog.open) dialog.showModal();
+      if (cancelBtn) cancelBtn.focus();
     });
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener("click", function () {
+        var form = pendingForm;
+        var submitter = pendingSubmitter;
+        if (!form) return;
+        form.dataset.confirmAccepted = "1";
+        if (dialog.open) dialog.close("confirm");
+        if (typeof form.requestSubmit === "function") {
+          if (submitter) form.requestSubmit(submitter);
+          else form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      });
+    }
+
+    function restoreFocus() {
+      var target = trigger;
+      pendingForm = null;
+      pendingSubmitter = null;
+      trigger = null;
+      if (target && typeof target.focus === "function" && document.contains(target)) {
+        window.setTimeout(function () { target.focus(); }, 0);
+      }
+    }
+
+    dialog.addEventListener("close", restoreFocus);
+    dialog.addEventListener("cancel", function () {
+      pendingForm = null;
+      pendingSubmitter = null;
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close("cancel");
+    });
+  }
+
+  /* Mostrar/ocultar contraseña en el login */
+  function initPasswordToggle() {
+    $$("[data-password-toggle]").forEach(function (button) {
+      var targetId = button.getAttribute("aria-controls");
+      var input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      button.addEventListener("click", function () {
+        var mostraba = input.type === "password";
+        input.type = mostraba ? "text" : "password";
+        button.setAttribute("aria-pressed", mostraba ? "true" : "false");
+        button.setAttribute("aria-label", mostraba ? "Ocultar contraseña" : "Mostrar contraseña");
+        button.textContent = mostraba ? "Ocultar" : "Mostrar";
+        input.focus();
+      });
+    });
+  }
+
+  /* Enfocar el resumen de errores cuando el servidor devuelve un formulario inválido */
+  function initFormErrors() {
+    var errors = $("[data-form-errors]");
+    if (!errors) return;
+    errors.focus();
   }
 
   /* Imágenes remotas: cargar solo a petición, a través del proxy privado */
@@ -655,49 +753,162 @@
     });
   }
 
-  /* Cierre automático de sesión tras inactividad */
+  /* Cierre automático de sesión con aviso previo y opción de extender */
   function initIdleLogout() {
     var meta = $('meta[name="session-idle-seconds"]');
     var logoutForm = $(".panel-logout");
     if (!meta || !logoutForm) return;
     var seconds = parseInt(meta.getAttribute("content") || "900", 10);
     if (!seconds || seconds < 1) return;
+    var warnMeta = $('meta[name="session-idle-warn-seconds"]');
+    var warnSeconds = parseInt(warnMeta ? warnMeta.getAttribute("content") : "60", 10);
+    if (!warnSeconds || warnSeconds < 1) warnSeconds = Math.min(60, Math.floor(seconds / 2));
+    warnSeconds = Math.min(warnSeconds, Math.max(1, seconds - 1));
     var idleMs = seconds * 1000;
+    var warnMs = warnSeconds * 1000;
+    var syncMs = Math.min(60000, Math.max(5000, Math.floor(idleMs / 3)));
     var last = Date.now();
+    var lastPing = Date.now();
     var timer = null;
-    function logout() {
-      var reason = $("[data-logout-reason]", logoutForm);
-      if (reason) reason.value = "inactividad";
+    var warning = $("[data-session-warning]");
+    var countdownEl = $("[data-session-countdown]", warning || document);
+    var srEl = $("[data-session-warning-sr]", warning || document);
+    var statusEl = $("[data-session-status]", warning || document);
+    var extendBtn = $("[data-session-extend]", warning || document);
+    var logoutNowBtn = $("[data-session-logout]", warning || document);
+    var warningShown = false;
+    var extending = false;
+    var lastCountdown = null;
+    var csrfMeta = $('meta[name="csrf-token"]');
+
+    function csrfToken() {
+      if (csrfMeta && csrfMeta.content) return csrfMeta.content;
+      var input = logoutForm.querySelector('input[name="csrfmiddlewaretoken"]');
+      return input ? input.value : "";
+    }
+    function doLogout(reason) {
+      var reasonInput = $("[data-logout-reason]", logoutForm);
+      if (reasonInput) reasonInput.value = reason || "";
       logoutForm.submit();
     }
-    function check() {
+    function formatSeconds(value) {
+      var total = Math.max(0, Math.ceil(value));
+      if (total >= 60) {
+        var minutes = Math.floor(total / 60);
+        var rest = total % 60;
+        return minutes + ":" + (rest < 10 ? "0" : "") + rest;
+      }
+      return String(total);
+    }
+    function hideWarning() {
+      if (!warning) return;
+      warning.hidden = true;
+      warningShown = false;
+      lastCountdown = null;
+    }
+    function showWarning(remaining) {
+      if (!warning || warningShown) return;
+      warning.hidden = false;
+      warningShown = true;
+      if (srEl) {
+        srEl.textContent = "Tu sesión está por cerrarse por inactividad. Tienes " +
+          Math.ceil(remaining / 1000) + " segundos para extenderla.";
+      }
+    }
+    function setStatus(text) {
+      if (statusEl) statusEl.textContent = text || "";
+    }
+    function extendSession(silent) {
+      if (extending) return Promise.resolve(false);
+      extending = true;
+      return fetch("/panel/sesion/extender/", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Accept": "application/json",
+          "X-Requested-With": "fetch",
+          "X-CSRFToken": csrfToken(),
+        },
+      }).then(function (res) {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.json().catch(function () { return { ok: true }; });
+      }).then(function (payload) {
+        if (!payload || payload.ok === false) throw new Error("respuesta");
+        var now = Date.now();
+        last = now;
+        lastPing = now;
+        hideWarning();
+        if (!silent) setStatus("Sesión extendida.");
+        return true;
+      }).catch(function () {
+        if (!silent) setStatus("No se pudo extender la sesión. Inténtalo de nuevo.");
+        return false;
+      }).then(function (ok) {
+        extending = false;
+        schedule();
+        return ok;
+      });
+    }
+    function maybeSync() {
+      if (document.hidden) return;
+      if (Date.now() - lastPing >= syncMs) extendSession(true);
+    }
+    function schedule() {
+      window.clearTimeout(timer);
       var remaining = idleMs - (Date.now() - last);
       if (remaining <= 0) {
-        logout();
+        hideWarning();
+        doLogout("inactividad");
         return;
       }
-      timer = window.setTimeout(check, Math.max(1000, remaining));
+      if (remaining <= warnMs) showWarning(remaining);
+      else if (warningShown) hideWarning();
+      if (warningShown && countdownEl) {
+        var text = formatSeconds(remaining / 1000);
+        if (text !== lastCountdown) {
+          countdownEl.textContent = text;
+          lastCountdown = text;
+        }
+      }
+      timer = window.setTimeout(schedule, 500);
     }
-    function activity() {
+    function activity(event) {
+      // Los clics/gestos dentro del aviso no deben ocultarlo antes de atender
+      // al botón: primero se pulsa «Extender sesión» o «Cerrar sesión ahora».
+      if (event && warning && warning.contains(event.target)) return;
       last = Date.now();
+      if (warningShown) {
+        hideWarning();
+        setStatus("");
+      }
+      maybeSync();
+      schedule();
     }
     ["pointerdown", "keydown", "mousemove", "scroll", "touchstart", "input", "change", "click"].forEach(function (evt) {
       document.addEventListener(evt, activity, { passive: true });
     });
+    if (extendBtn) {
+      extendBtn.addEventListener("click", function () {
+        setStatus("Extendiendo sesión…");
+        extendSession(false);
+      });
+    }
+    if (logoutNowBtn) {
+      logoutNowBtn.addEventListener("click", function () { doLogout(""); });
+    }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
-      if (Date.now() - last >= idleMs) logout();
-      else {
-        window.clearTimeout(timer);
-        check();
-      }
+      if (Date.now() - last >= idleMs) doLogout("inactividad");
+      else schedule();
     });
-    check();
+    schedule();
   }
 
   function initAll() {
     initTheme();
     initConfirms();
+    initPasswordToggle();
+    initFormErrors();
     initRemoteImages();
     initQuota();
     initCompose();

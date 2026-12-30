@@ -297,6 +297,8 @@ SESSION_COOKIE_AGE = int(
     os.getenv("SESSION_COOKIE_AGE", str(SESSION_IDLE_MINUTES * 60))
 )
 SESSION_SAVE_EVERY_REQUEST = True
+# Aviso previo antes del cierre por inactividad (el usuario puede extender).
+SESSION_WARN_SECONDS = int(os.getenv("SESSION_WARN_SECONDS", "60"))
 
 AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "5"))
 AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("AXES_COOLOFF_MINUTES", "15")))
@@ -332,8 +334,8 @@ SECURE_HSTS_SECONDS = int(
 # No incluir subdominios: casin.javierhenao.com se sirve aparte.
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
 SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)
-CSRF_COOKIE_SECURE = not DEBUG
-SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
+SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
 
 # El sitio no usa estilos inline; se permite 'unsafe-inline' solo para el
 # <style> mínimo del admin de Django. Los scripts inline llevan nonce.

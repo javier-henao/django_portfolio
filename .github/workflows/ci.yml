@@ -85,6 +85,8 @@ jobs:
       DATABASE_URL: postgresql://app:app@127.0.0.1:5432/app
       SECRET_KEY: ci-only-not-a-production-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
       SECURE_SSL_REDIRECT: "False"
+      SESSION_COOKIE_SECURE: "False"
+      CSRF_COOKIE_SECURE: "False"
       DEBUG: "False"
       ALLOWED_HOSTS: testserver,localhost,127.0.0.1
     steps:
@@ -116,6 +118,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8000/readyz/
           python scripts/smoke_test.py http://127.0.0.1:8000
+          python scripts/a11y_test.py http://127.0.0.1:8000
       - name: Log del servidor si falla
         if: failure()
         run: tail -n 80 server.log || true

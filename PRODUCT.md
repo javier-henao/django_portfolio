@@ -134,3 +134,16 @@ to Javier; no metrics, testimonials or client logos are invented.
   visitor action only — dock magnification, topic-tab crossfade, shared-element
   title and frame from card to player, and a blurred scrim that focuses the
   video. Every spatial motion has a reduced-motion path.
+
+## UX architecture
+
+- UI/UX governance lives in [`docs/ui-ux/`](docs/ui-ux/README.md): UX
+  principles, information map, voice and tone, component catalog,
+  accessibility/QA checklist and design decisions.
+- Privacy: no user analytics or tracking. Experience metrics are CI checks
+  (axe-core, overflow, keyboard/focus flows) and local Lighthouse checks
+  documented in `docs/ui-ux/accesibilidad-qa.md`.
+- Private panel conventions: accessible destructive confirmations, form error
+  summaries with focus, password visibility toggle, sliding 15-minute session
+  with a 60-second warning and **Extender sesión** (`SESSION_WARN_SECONDS`), and
+  reversible hide/restore for trash threads and drafts.

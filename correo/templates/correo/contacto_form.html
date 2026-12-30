@@ -1,4 +1,5 @@
 {% extends "correo/base.html" %}
+{% load panel_forms %}
 {% block title %}{% if contacto %}{{ contacto.nombre }}{% else %}Nuevo contacto{% endif %}{% endblock %}
 {% block content %}
 <div class="panel-wrap panel-wrap--narrow">
@@ -20,18 +21,8 @@
       <h2 id="datos-contacto">Datos</h2>
       <form method="post" class="panel-form" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="panel-alert panel-alert--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-        {% for field in form %}
-        <div class="panel-field{% if field.field.widget.input_type == 'checkbox' %} panel-field--check{% endif %}">
-          {% if field.field.widget.input_type == 'checkbox' %}
-          <label class="panel-check">{{ field }} {{ field.label }}</label>
-          {% else %}
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% endif %}
-          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        {% endfor %}
+        {% include "correo/_form_errors.html" %}
+        {% for field in form %}{% panel_field field %}{% endfor %}
         <div class="panel-actions">
           <button type="submit" class="btn btn--primary">Guardar contacto</button>
           <a class="btn" href="{% url 'correo:contactos' %}">Cancelar</a>

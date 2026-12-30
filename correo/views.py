@@ -159,6 +159,17 @@ def logout_view(request):
     return redirect("correo:login")
 
 
+@superuser_required
+@require_POST
+def extender_sesion(request):
+    """Renueva la sesión deslizante sin recargar la página (aviso de inactividad)."""
+    request.session.set_expiry(settings.SESSION_COOKIE_AGE)
+    request.session.modified = True
+    return JsonResponse(
+        {"ok": True, "idle_seconds": int(settings.SESSION_COOKIE_AGE)}
+    )
+
+
 # ---------------------------------------------------------------------------
 # Utilidades de presentación
 # ---------------------------------------------------------------------------

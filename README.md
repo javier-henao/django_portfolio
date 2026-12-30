@@ -479,6 +479,36 @@ El manifiesto se regenera en cada despliegue porque `start.sh` ejecuta
   datos, explica el fallo, ofrece reintento y correo de contacto, y comparte el
   nonce CSP.
 
+### Arquitectura UI/UX
+
+La experiencia de usuario, el contenido, los componentes, la accesibilidad y su
+gobernanza están documentados en [`docs/ui-ux/`](docs/ui-ux/README.md)
+(principios, mapa de información, voz y tono, catálogo de componentes,
+checklist WCAG 2.2 AA/QA y decisiones). Se apoya en el sistema visual Darkroom
+de [`DESIGN.md`](DESIGN.md) y el contexto de [`PRODUCT.md`](PRODUCT.md).
+
+- **Confirmaciones accesibles:** las acciones con `data-confirm` usan un
+  `<dialog>` nativo con título, consecuencia, **Cancelar** enfocado, `Esc` y
+  retorno de foco; sin JS el formulario sigue enviándose.
+- **Sesión avisada:** 15 min de inactividad con aviso 60 s antes
+  (`SESSION_WARN_SECONDS`) y **Extender sesión**
+  (`POST /panel/sesion/extender/`). La actividad real sincroniza la sesión del
+  servidor de forma silenciosa y limitada; la inactividad real cierra la sesión.
+- **Formularios del panel:** parciales `_field.html` y `_form_errors.html` con
+  etiquetas, ayuda (`aria-describedby`), errores (`aria-invalid`, `role=alert`)
+  y resumen de errores enfocado que enlaza a cada campo.
+- **Login:** botón mostrar/ocultar contraseña accesible y error genérico
+  asociado al campo.
+- **Impresión:** `@media print` oculta cabecera, dock, footer, botones, barras
+  laterales y avisos; el contenido se imprime limpio.
+- **QA automatizado:** `scripts/a11y_test.py` ejecuta **axe-core** (WCAG 2.2
+  AA) y comprobaciones Playwright sobre páginas públicas ES/EN y del panel
+  (crea y elimina un superusuario temporal en local), incluyendo overflow
+  320–1440 px, zoom 200 %, movimiento reducido, confirmación y aviso de sesión.
+  CI falla ante violaciones `serious`/`critical`. Core Web Vitals/Lighthouse se
+  revisan en local según [`docs/ui-ux/accesibilidad-qa.md`](docs/ui-ux/accesibilidad-qa.md);
+  no se añade analítica ni rastreo de usuarios.
+
 ### Diagnóstico
 
 - `GET /healthz/` es el **liveness** de Railway: devuelve `{"status": "ok"}` sin
@@ -496,7 +526,9 @@ python manage.py check
 python manage.py check --deploy
 pytest --cov --cov-report=term-missing
 pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
-playwright install chromium && python scripts/smoke_test.py http://127.0.0.1:8000
+playwright install chromium
+python scripts/smoke_test.py http://127.0.0.1:8000
+python scripts/a11y_test.py http://127.0.0.1:8000
 ```
 
 `manage.py test` sigue funcionando como alternativa a `pytest` (ambos usan
@@ -518,7 +550,7 @@ correos ni modifica datos.
 El repositorio incluye CI en [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 levanta PostgreSQL 17 como servicio y ejecuta `ruff check`,
 `makemigrations --check`, `manage.py check`, `pytest` con cobertura mínima del
-85 %, `pip-audit` y el smoke test Playwright en cada push a `main` y en cada
-pull request. El workflow
+85 %, `pip-audit`, el smoke test Playwright y `scripts/a11y_test.py`
+(axe-core + Playwright) en cada push a `main` y en cada pull request. El workflow
 [`.github/workflows/backup-postgres.yml`](.github/workflows/backup-postgres.yml)
 programa el respaldo diario cuando están configurados los secretos de backup.

@@ -1,0 +1,14 @@
+{% if es_checkbox %}
+<div class="panel-field panel-field--check{% if errores %} panel-field--error{% endif %}">
+  <label class="panel-check" for="{{ field.id_for_label }}">{{ widget_html }} {{ field.label }}</label>
+  {% if ayuda %}<p class="panel-muted panel-help" id="{{ help_id }}">{{ ayuda }}</p>{% endif %}
+  {% for error in errores %}<p class="panel-error" role="alert"{% if forloop.first and error_id %} id="{{ error_id }}"{% endif %}>{{ error }}</p>{% endfor %}
+</div>
+{% else %}
+<div class="panel-field{% if errores %} panel-field--error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ widget_html }}
+  {% if ayuda %}<p class="panel-muted panel-help" id="{{ help_id }}">{{ ayuda }}</p>{% endif %}
+  {% for error in errores %}<p class="panel-error" role="alert"{% if forloop.first and error_id %} id="{{ error_id }}"{% endif %}>{{ error }}</p>{% endfor %}
+</div>
+{% endif %}

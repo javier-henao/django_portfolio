@@ -1,4 +1,5 @@
 {% extends "correo/base.html" %}
+{% load panel_forms %}
 {% block title %}{% if tarea %}Editar tarea{% else %}Nueva tarea{% endif %}{% endblock %}
 {% block content %}
 <div class="panel-wrap panel-wrap--narrow">
@@ -12,17 +13,12 @@
     <form method="post" class="panel-form" novalidate>
       {% csrf_token %}
       {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-      {% if form.non_field_errors %}<div class="panel-alert panel-alert--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "correo/_form_errors.html" %}
       {% for field in form %}
         {% if field.is_hidden %}
           {{ field }}
         {% else %}
-        <div class="panel-field">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% if field.help_text %}<p class="panel-muted">{{ field.help_text }}</p>{% endif %}
-          {% for error in field.errors %}<p class="panel-error" role="alert">{{ error }}</p>{% endfor %}
-        </div>
+          {% panel_field field %}
         {% endif %}
       {% endfor %}
       <div class="panel-actions">

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="session-idle-seconds" content="{{ panel_idle_seconds|default:900 }}">
+  <meta name="session-idle-warn-seconds" content="{{ panel_idle_warn_seconds|default:60 }}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Panel privado{% endblock %} · Javier Henao</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'main.css' %}">
@@ -64,7 +66,30 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if panel_is_superuser %}<script src="{% static 'correo/panel.js' %}" defer></script>{% endif %}
+  {% if panel_is_superuser %}
+  <div class="panel-session-warning" data-session-warning hidden>
+    <div class="panel-session-warning-inner">
+      <p class="panel-session-warning-text" data-session-warning-text>Tu sesión está por cerrarse por inactividad. Se cerrará en <strong data-session-countdown aria-hidden="true">60</strong><span aria-hidden="true"> s</span>.</p>
+      <p class="visually-hidden" data-session-warning-sr role="status" aria-live="polite"></p>
+      <div class="panel-session-actions">
+        <button type="button" class="btn btn--sm btn--primary" data-session-extend>Extender sesión</button>
+        <button type="button" class="panel-link-btn" data-session-logout>Cerrar sesión ahora</button>
+      </div>
+      <p class="panel-muted panel-session-status" data-session-status role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <dialog class="panel-dialog panel-dialog--confirm" data-confirm-dialog aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-detail">
+    <form method="dialog" class="panel-confirm-form">
+      <h2 id="confirm-dialog-title" data-confirm-title>Confirmar acción</h2>
+      <p class="panel-muted" id="confirm-dialog-detail" data-confirm-detail></p>
+      <div class="panel-actions panel-dialog-actions">
+        <button type="submit" value="cancel" class="btn" data-confirm-cancel>Cancelar</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept>Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
+  <script src="{% static 'correo/panel.js' %}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
