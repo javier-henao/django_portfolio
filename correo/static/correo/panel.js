@@ -522,6 +522,8 @@
     var dialogPreview = $("[data-signature-dialog-preview]", dialog);
     var errorEl = $("[data-signature-error]", dialog);
     var saveBtn = $("[data-signature-save]", dialog);
+    var linkRows = $$("[data-signature-link-row]", form);
+    var orderStatus = $("[data-signature-order-status]", form);
     var previewTimer = null;
 
     function showDialog() {
@@ -583,6 +585,37 @@
         if (event.target === dialog) closeDialog();
       });
     }
+    function moveLink(row, direction) {
+      var index = linkRows.indexOf(row);
+      var targetIndex = index + (direction === "up" ? -1 : 1);
+      if (index < 0 || targetIndex < 0 || targetIndex >= linkRows.length) return;
+      var target = linkRows[targetIndex];
+      ["_texto", "_url"].forEach(function (suffix) {
+        var currentInput = row.querySelector('input[name$="' + suffix + '"]');
+        var targetInput = target.querySelector('input[name$="' + suffix + '"]');
+        if (!currentInput || !targetInput) return;
+        var tmp = currentInput.value;
+        currentInput.value = targetInput.value;
+        targetInput.value = tmp;
+      });
+      if (orderStatus) {
+        orderStatus.textContent = "Enlace movido a la posición " + (targetIndex + 1) + ".";
+      }
+      var nextButton = target.querySelector('[data-signature-move="' + direction + '"]');
+      if (!nextButton || nextButton.disabled) {
+        var otherDirection = direction === "up" ? "down" : "up";
+        nextButton = target.querySelector('[data-signature-move="' + otherDirection + '"]');
+      }
+      if (nextButton && !nextButton.disabled) nextButton.focus();
+      window.clearTimeout(previewTimer);
+      previewTimer = window.setTimeout(updatePreview, 80);
+    }
+    $$("[data-signature-move]", form).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var row = button.closest("[data-signature-link-row]");
+        if (row) moveLink(row, button.getAttribute("data-signature-move"));
+      });
+    });
     form.addEventListener("input", function () {
       if (errorEl) errorEl.hidden = true;
       window.clearTimeout(previewTimer);

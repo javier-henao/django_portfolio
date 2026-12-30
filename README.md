@@ -291,12 +291,17 @@ correos (los borradores se cuentan desde la base local).
   Los adjuntos del borrador viven en `PRIVATE_MAIL_ROOT/drafts/` y se borran con
   el borrador.
 - **Firma editable:** bloque centrado estilo pie de correo (copyright/título,
-  ubicación, fila de enlaces con `|` e iconos circulares PNG para LinkedIn,
-  GitHub, web y correo). Se activa o desactiva por correo con **Incluir firma**
-  y se edita desde el compositor con vista previa en vivo; se guarda en
-  `FirmaCorreo` (también editable en `/admin/`), con valores iniciales tomados
-  de `Profile`. El servidor la añade tras el cuerpo saneado, en HTML y texto
-  plano, con URLs absolutas para los clientes de correo.
+  ubicación, fila de enlaces con `|` —hasta 5— e iconos circulares PNG con
+  glifos oficiales de LinkedIn, GitHub y WhatsApp y glifos tipo Material para
+  web y correo, en círculos grises). Los iconos se muestran **en el mismo orden
+  que los enlaces superiores**; el diálogo de edición permite subir/bajar cada
+  enlace (↑/↓) y activar o desactivar tipos de icono. La firma por defecto
+  incluye el enlace de WhatsApp tomado de `Profile` y una migración lo añade a
+  la firma guardada si aún no lo tenía. Se activa o desactiva por correo con
+  **Incluir firma** y se edita desde el compositor con vista previa en vivo; se
+  guarda en `FirmaCorreo` (también editable en `/admin/`), con valores
+  iniciales tomados de `Profile`. El servidor la añade tras el cuerpo saneado,
+  en HTML y texto plano, con URLs absolutas para los clientes de correo.
 - **Compositor:** editor TipTap autoalojado con fuentes seguras para correo,
   tamaños, colores, listas, citas, alineación, enlaces y botón CTA. Incluye
   botones **Adjuntar CV (Español)** y **Adjuntar CV (English)** (usan

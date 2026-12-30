@@ -11,7 +11,7 @@ def contexto_firma() -> dict:
     """Contexto para el compositor y el diálogo de edición de firma."""
     firma = FirmaCorreo.load()
     enlaces = firma.enlaces_validos()
-    enlaces = (enlaces + [{"texto": "", "url": ""}] * 4)[:4]
+    enlaces = (enlaces + [{"texto": "", "url": ""}] * 5)[:5]
     return {
         "firma": firma,
         "firma_links": enlaces,
@@ -30,7 +30,7 @@ def actualizar_firma(post_data, actor=None):
     linea1 = post_data.get("linea1", "").strip()[:200]
     linea2 = post_data.get("linea2", "").strip()[:200]
     enlaces = []
-    for i in range(1, 5):
+    for i in range(1, 6):
         texto = post_data.get(f"enlace{i}_texto", "").strip()[:80]
         url = post_data.get(f"enlace{i}_url", "").strip()
         if not texto and not url:
@@ -52,6 +52,7 @@ def actualizar_firma(post_data, actor=None):
     firma.icono_github = verdadero(post_data.get("icono_github"))
     firma.icono_web = verdadero(post_data.get("icono_web"))
     firma.icono_email = verdadero(post_data.get("icono_email"))
+    firma.icono_whatsapp = verdadero(post_data.get("icono_whatsapp"))
     accion = post_data.get("accion", "guardar")
     guardado = accion != "preview"
     if guardado:

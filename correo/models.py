@@ -342,6 +342,7 @@ class FirmaCorreo(models.Model):
     icono_github = models.BooleanField(default=True)
     icono_web = models.BooleanField(default=True)
     icono_email = models.BooleanField(default=True)
+    icono_whatsapp = models.BooleanField(default=True)
     actualizado = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -371,6 +372,8 @@ class FirmaCorreo(models.Model):
             enlaces.append({"texto": "GitHub", "url": site.github_url})
         if site.linkedin_url:
             enlaces.append({"texto": "LinkedIn", "url": site.linkedin_url})
+        if site.whatsapp_link:
+            enlaces.append({"texto": "WhatsApp", "url": site.whatsapp_link})
         if site.contact_email:
             enlaces.append({"texto": "Contacto", "url": f"mailto:{site.contact_email}"})
         return cls(
@@ -382,6 +385,7 @@ class FirmaCorreo(models.Model):
             icono_github=bool(site.github_url),
             icono_web=True,
             icono_email=bool(site.contact_email),
+            icono_whatsapp=bool(site.whatsapp_link),
         )
 
     def save(self, *args, **kwargs):
@@ -400,26 +404,63 @@ class FirmaCorreo(models.Model):
             if not url.startswith(("https://", "http://", "mailto:")):
                 continue
             validos.append({"texto": texto, "url": url})
-        return validos[:6]
+        return validos[:5]
 
-    def _url_para(self, tipo: str) -> str:
-        enlaces = self.enlaces_validos()
-        for item in enlaces:
-            texto = item["texto"].lower()
-            url = item["url"].lower()
-            if tipo == "linkedin" and ("linkedin" in texto or "linkedin.com" in url):
-                return item["url"]
-            if tipo == "github" and ("github" in texto or "github.com" in url):
-                return item["url"]
-            if tipo == "email" and item["url"].lower().startswith("mailto:"):
-                return item["url"]
-        if tipo == "web":
-            for item in enlaces:
-                if item["url"].startswith(("https://", "http://")) and not any(
-                    d in item["url"].lower() for d in ("linkedin.com", "github.com")
-                ):
-                    return item["url"]
-        return "" if tipo in {"linkedin", "github", "email"} else ""
+    ICONOS = {
+        "linkedin": ("icono-linkedin.png", "LinkedIn", "icono_linkedin"),
+        "github": ("icono-github.png", "GitHub", "icono_github"),
+        "web": ("icono-web.png", "Sitio web", "icono_web"),
+        "whatsapp": ("icono-whatsapp.png", "WhatsApp", "icono_whatsapp"),
+        "email": ("icono-email.png", "Correo electrónico", "icono_email"),
+    }
+
+    @staticmethod
+    def tipo_icono_para_enlace(enlace: dict) -> str:
+        """Determina el icono que corresponde a un enlace según su URL/texto."""
+        texto = (enlace.get("texto") or "").lower()
+        url = (enlace.get("url") or "").strip().lower()
+        if url.startswith("mailto:"):
+            return "email"
+        if "linkedin" in texto or "linkedin.com" in url:
+            return "linkedin"
+        if "github" in texto or "github.com" in url:
+            return "github"
+        if (
+            "whatsapp" in texto
+            or "wa.me" in url
+            or "whatsapp.com" in url
+            or "whatsapp:" in url
+        ):
+            return "whatsapp"
+        if url.startswith(("http://", "https://")):
+            return "web"
+        return ""
+
+    def iconos_para_enlaces(self) -> list[dict]:
+        """Iconos activos en el mismo orden en que aparecen los enlaces.
+
+        Cada enlace recibe el icono de su tipo (LinkedIn, GitHub, web o correo)
+        si está marcado en la firma. Así, si los enlaces se reordenan, los
+        iconos se muestran exactamente en ese nuevo orden.
+        """
+        iconos = []
+        for enlace in self.enlaces_validos():
+            tipo = self.tipo_icono_para_enlace(enlace)
+            if not tipo:
+                continue
+            archivo, alt, campo = self.ICONOS[tipo]
+            if not getattr(self, campo, False):
+                continue
+            iconos.append(
+                {
+                    "tipo": tipo,
+                    "archivo": archivo,
+                    "alt": alt,
+                    "url": enlace["url"],
+                    "texto": enlace["texto"],
+                }
+            )
+        return iconos
 
     def render_html(self, absolute: bool = True) -> str:
         import html as html_lib
@@ -449,23 +490,14 @@ class FirmaCorreo(models.Model):
                 f'<tr><td style="padding:0 0 14px;font-size:13px;line-height:1.6;">{links_html}</td></tr>'
             )
         iconos = []
-        definiciones = [
-            ("linkedin", self.icono_linkedin, "icono-linkedin.png", "LinkedIn"),
-            ("github", self.icono_github, "icono-github.png", "GitHub"),
-            ("web", self.icono_web, "icono-web.png", "Sitio web"),
-            ("email", self.icono_email, "icono-email.png", "Correo electrónico"),
-        ]
-        for tipo, activo, archivo, alt in definiciones:
-            if not activo:
-                continue
-            url = self._url_para(tipo)
-            if not url:
-                continue
-            imagen = f"{base}{static('correo/firma/' + archivo)}"
+        # Los iconos siguen el orden de los enlaces superiores, no un orden fijo
+        # por tipo. Cada enlace activo aporta su icono en su posición.
+        for icono in self.iconos_para_enlaces():
+            imagen = f"{base}{static('correo/firma/' + icono['archivo'])}"
             iconos.append(
                 f'<td style="padding:0 5px;vertical-align:middle;">'
-                f'<a href="{esc(url, quote=True)}" style="text-decoration:none;">'
-                f'<img src="{esc(imagen, quote=True)}" width="36" height="36" alt="{esc(alt)}" '
+                f'<a href="{esc(icono["url"], quote=True)}" style="text-decoration:none;">'
+                f'<img src="{esc(imagen, quote=True)}" width="36" height="36" alt="{esc(icono["alt"])}" '
                 f'style="display:block;width:36px;height:36px;border:0;border-radius:18px;"></a></td>'
             )
         if iconos:

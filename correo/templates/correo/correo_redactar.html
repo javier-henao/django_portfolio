@@ -199,19 +199,27 @@
         <input id="firma-linea2" type="text" name="linea2" maxlength="200" value="{{ firma.linea2 }}">
       </div>
       <fieldset class="firma-links">
-        <legend>Enlaces (hasta 4; deja vacío para quitar)</legend>
+        <legend>Enlaces (hasta 5; deja vacío para quitar)</legend>
+        <p class="panel-muted firma-links-hint">Los iconos se muestran en el mismo orden que estos enlaces. Usa ↑ y ↓ para cambiar su posición.</p>
         {% for enlace in firma_links %}
-        <div class="compose-row-2">
-          <div class="panel-field">
-            <label for="firma-enlace{{ forloop.counter }}-texto">Enlace {{ forloop.counter }}: texto</label>
-            <input id="firma-enlace{{ forloop.counter }}-texto" type="text" name="enlace{{ forloop.counter }}_texto" maxlength="80" value="{{ enlace.texto }}">
+        <div class="firma-link-row" data-signature-link-row>
+          <div class="compose-row-2 firma-link-fields">
+            <div class="panel-field">
+              <label for="firma-enlace{{ forloop.counter }}-texto">Enlace {{ forloop.counter }}: texto</label>
+              <input id="firma-enlace{{ forloop.counter }}-texto" type="text" name="enlace{{ forloop.counter }}_texto" maxlength="80" value="{{ enlace.texto }}">
+            </div>
+            <div class="panel-field">
+              <label for="firma-enlace{{ forloop.counter }}-url">Enlace {{ forloop.counter }}: URL</label>
+              <input id="firma-enlace{{ forloop.counter }}-url" type="text" name="enlace{{ forloop.counter }}_url" maxlength="500" value="{{ enlace.url }}" placeholder="https://… o mailto:…">
+            </div>
           </div>
-          <div class="panel-field">
-            <label for="firma-enlace{{ forloop.counter }}-url">Enlace {{ forloop.counter }}: URL</label>
-            <input id="firma-enlace{{ forloop.counter }}-url" type="text" name="enlace{{ forloop.counter }}_url" maxlength="500" value="{{ enlace.url }}" placeholder="https://… o mailto:…">
+          <div class="firma-link-order">
+            <button type="button" class="btn btn--sm firma-order-btn" data-signature-move="up" aria-label="Subir enlace {{ forloop.counter }}" title="Subir enlace"{% if forloop.first %} disabled{% endif %}>↑</button>
+            <button type="button" class="btn btn--sm firma-order-btn" data-signature-move="down" aria-label="Bajar enlace {{ forloop.counter }}" title="Bajar enlace"{% if forloop.last %} disabled{% endif %}>↓</button>
           </div>
         </div>
         {% endfor %}
+        <p class="visually-hidden" data-signature-order-status role="status" aria-live="polite"></p>
       </fieldset>
       <fieldset class="firma-icons">
         <legend>Iconos circulares</legend>
@@ -219,6 +227,7 @@
           <label class="panel-check"><input type="checkbox" name="icono_linkedin" value="1"{% if firma.icono_linkedin %} checked{% endif %}> LinkedIn</label>
           <label class="panel-check"><input type="checkbox" name="icono_github" value="1"{% if firma.icono_github %} checked{% endif %}> GitHub</label>
           <label class="panel-check"><input type="checkbox" name="icono_web" value="1"{% if firma.icono_web %} checked{% endif %}> Web</label>
+          <label class="panel-check"><input type="checkbox" name="icono_whatsapp" value="1"{% if firma.icono_whatsapp %} checked{% endif %}> WhatsApp</label>
           <label class="panel-check"><input type="checkbox" name="icono_email" value="1"{% if firma.icono_email %} checked{% endif %}> Correo</label>
         </div>
       </fieldset>

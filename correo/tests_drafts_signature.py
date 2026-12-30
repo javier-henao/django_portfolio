@@ -194,15 +194,25 @@ class SignatureTests(PanelMailBase):
         FirmaCorreo.objects.all().delete()
         firma = FirmaCorreo.load()
         self.assertIn("Javier Henao", firma.linea1)
-        self.assertIn("javierhenao.com", [e["texto"] for e in firma.enlaces])
+        self.assertEqual(
+            [e["texto"] for e in firma.enlaces_validos()],
+            ["javierhenao.com", "GitHub", "LinkedIn", "WhatsApp", "Contacto"],
+        )
+        self.assertEqual(
+            [i["tipo"] for i in firma.iconos_para_enlaces()],
+            ["web", "github", "linkedin", "whatsapp", "email"],
+        )
+        self.assertIn("https://wa.me/573104293734", [e["url"] for e in firma.enlaces])
         html_sig = firma.render_html()
         self.assertIn('align="center"', html_sig)
         self.assertIn("icono-linkedin", html_sig)
+        self.assertIn("icono-whatsapp", html_sig)
         self.assertIn("https://javierhenao.com/static/correo/firma/", html_sig)
         self.assertIn("mailto:contacto@javierhenao.com", html_sig)
         texto = firma.render_text()
         self.assertIn("Javier Henao", texto)
         self.assertIn("GitHub", texto)
+        self.assertIn("WhatsApp: https://wa.me/573104293734", texto)
 
         response = self.client.get("/panel/correo/redactar/")
         self.assertContains(response, "Incluir firma al final del correo")
@@ -295,6 +305,223 @@ class SignatureTests(PanelMailBase):
         # El compositor muestra la firma guardada
         composer = self.client.get("/panel/correo/redactar/")
         self.assertContains(composer, "© 2026 Javier Henao · Prueba")
+
+    def test_icon_order_follows_link_order(self):
+        firma = FirmaCorreo.objects.create(
+            pk=1,
+            linea1="© 2026 Javier Henao",
+            enlaces=[
+                {"texto": "Contacto", "url": "mailto:contacto@javierhenao.com"},
+                {"texto": "GitHub", "url": "https://github.com/javier-henao"},
+                {"texto": "Web", "url": "https://javierhenao.com"},
+                {"texto": "LinkedIn", "url": "https://www.linkedin.com/in/javierhenao"},
+            ],
+            icono_linkedin=True,
+            icono_github=True,
+            icono_web=True,
+            icono_email=True,
+        )
+        self.assertEqual(
+            [i["tipo"] for i in firma.iconos_para_enlaces()],
+            ["email", "github", "web", "linkedin"],
+        )
+        html = firma.render_html()
+        posiciones = [
+            html.index(f"icono-{tipo}") for tipo in ("email", "github", "web", "linkedin")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+        # Cada enlace tiene su icono enlazado a la misma URL.
+        self.assertIn('href="mailto:contacto@javierhenao.com"', html)
+        self.assertIn("correo/firma/icono-linkedin", html)
+
+        # Si se desactiva un tipo, se omite su icono sin alterar el orden del resto.
+        firma.icono_github = False
+        html_sin_github = firma.render_html()
+        self.assertNotIn("icono-github", html_sin_github)
+        posiciones = [
+            html_sin_github.index(f"icono-{tipo}")
+            for tipo in ("email", "web", "linkedin")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+
+    def test_two_links_of_same_type_keep_their_positions(self):
+        firma = FirmaCorreo.objects.create(
+            pk=1,
+            linea1="© 2026",
+            enlaces=[
+                {"texto": "Portafolio", "url": "https://javierhenao.com"},
+                {"texto": "Blog", "url": "https://blog.javierhenao.com"},
+            ],
+            icono_linkedin=False,
+            icono_github=False,
+            icono_web=True,
+            icono_email=False,
+        )
+        self.assertEqual(
+            [i["url"] for i in firma.iconos_para_enlaces()],
+            ["https://javierhenao.com", "https://blog.javierhenao.com"],
+        )
+        html = firma.render_html()
+        self.assertEqual(html.count("correo/firma/icono-web"), 2)
+
+    def test_signature_dialog_has_reorder_controls_and_hint(self):
+        response = self.client.get("/panel/correo/redactar/")
+        self.assertContains(response, "Los iconos se muestran en el mismo orden que estos enlaces.")
+        self.assertContains(response, 'data-signature-move="up"')
+        self.assertContains(response, 'data-signature-move="down"')
+        self.assertContains(response, 'aria-label="Subir enlace 2"')
+        self.assertContains(response, 'aria-label="Bajar enlace 3"')
+        self.assertContains(response, 'aria-label="Bajar enlace 4"')
+        self.assertContains(response, 'name="icono_whatsapp"')
+        self.assertContains(response, "> WhatsApp</label>")
+
+    def test_migracion_whatsapp_agrega_enlace_existente_sin_duplicar(self):
+        import importlib
+
+        from django.apps import apps as global_apps
+
+        migracion = importlib.import_module("correo.migrations.0006_firma_whatsapp")
+        firma = FirmaCorreo.objects.create(
+            pk=1,
+            linea1="© 2026 Javier Henao",
+            enlaces=[
+                {"texto": "javierhenao.com", "url": "https://javierhenao.com"},
+                {"texto": "GitHub", "url": "https://github.com/javier-henao"},
+                {"texto": "LinkedIn", "url": "https://www.linkedin.com/in/javier-henao"},
+                {"texto": "Contacto", "url": "mailto:contacto@javierhenao.com"},
+            ],
+            icono_linkedin=True,
+            icono_github=True,
+            icono_web=True,
+            icono_email=True,
+            icono_whatsapp=False,
+        )
+        migracion.agregar_whatsapp_firma_existente(global_apps, None)
+        firma.refresh_from_db()
+        self.assertEqual(
+            [e["texto"] for e in firma.enlaces],
+            ["javierhenao.com", "GitHub", "LinkedIn", "WhatsApp", "Contacto"],
+        )
+        self.assertTrue(firma.icono_whatsapp)
+        self.assertIn("https://wa.me/", firma.enlaces[3]["url"])
+        # Idempotente: una segunda ejecución no duplica el enlace.
+        migracion.agregar_whatsapp_firma_existente(global_apps, None)
+        firma.refresh_from_db()
+        self.assertEqual(
+            sum(
+                1
+                for e in firma.enlaces
+                if "whatsapp" in e["texto"].lower() or "wa.me" in e["url"].lower()
+            ),
+            1,
+        )
+
+    def test_whatsapp_icon_follows_its_link_position_and_can_be_disabled(self):
+        firma = FirmaCorreo.objects.create(
+            pk=1,
+            linea1="© 2026",
+            enlaces=[
+                {"texto": "LinkedIn", "url": "https://www.linkedin.com/in/javier-henao"},
+                {"texto": "Escríbeme", "url": "https://wa.me/573104293734"},
+                {"texto": "Web", "url": "https://javierhenao.com"},
+                {"texto": "Contacto", "url": "mailto:contacto@javierhenao.com"},
+            ],
+            icono_linkedin=True,
+            icono_github=True,
+            icono_web=True,
+            icono_email=True,
+            icono_whatsapp=True,
+        )
+        self.assertEqual(
+            [i["tipo"] for i in firma.iconos_para_enlaces()],
+            ["linkedin", "whatsapp", "web", "email"],
+        )
+        html = firma.render_html()
+        posiciones = [
+            html.index(f"icono-{tipo}")
+            for tipo in ("linkedin", "whatsapp", "web", "email")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+        # El icono de WhatsApp apunta al enlace wa.me y tiene texto alternativo.
+        self.assertIn('href="https://wa.me/573104293734"', html)
+        self.assertIn('alt="WhatsApp"', html)
+
+        firma.icono_whatsapp = False
+        html_sin = firma.render_html()
+        self.assertNotIn("icono-whatsapp", html_sin)
+        posiciones = [
+            html_sin.index(f"icono-{tipo}") for tipo in ("linkedin", "web", "email")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+
+    def test_guardar_firma_con_whatsapp_y_quinto_enlace(self):
+        payload = {
+            "linea1": "© 2026 Javier Henao",
+            "linea2": "El Cerrito",
+            "enlace1_texto": "Web",
+            "enlace1_url": "https://javierhenao.com",
+            "enlace2_texto": "GitHub",
+            "enlace2_url": "https://github.com/javier-henao",
+            "enlace3_texto": "LinkedIn",
+            "enlace3_url": "https://www.linkedin.com/in/javier-henao",
+            "enlace4_texto": "WhatsApp",
+            "enlace4_url": "https://wa.me/573104293734",
+            "enlace5_texto": "Contacto",
+            "enlace5_url": "mailto:contacto@javierhenao.com",
+            "icono_linkedin": "1",
+            "icono_github": "1",
+            "icono_web": "1",
+            "icono_whatsapp": "1",
+            "icono_email": "1",
+            "accion": "guardar",
+        }
+        response = self.client.post(
+            "/panel/correo/firma/", payload, HTTP_X_REQUESTED_WITH="fetch"
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.json()["html"]
+        posiciones = [
+            html.index(f"icono-{tipo}")
+            for tipo in ("web", "github", "linkedin", "whatsapp", "email")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+        firma = FirmaCorreo.objects.get()
+        self.assertEqual(len(firma.enlaces_validos()), 5)
+        self.assertTrue(firma.icono_whatsapp)
+
+    def test_saved_link_order_determines_preview_order(self):
+        payload = {
+            "linea1": "© 2026 Javier Henao",
+            "linea2": "El Cerrito",
+            "enlace1_texto": "Contacto",
+            "enlace1_url": "mailto:contacto@javierhenao.com",
+            "enlace2_texto": "LinkedIn",
+            "enlace2_url": "https://www.linkedin.com/in/javierhenao",
+            "enlace3_texto": "GitHub",
+            "enlace3_url": "https://github.com/javier-henao",
+            "enlace4_texto": "Web",
+            "enlace4_url": "https://javierhenao.com",
+            "icono_linkedin": "1",
+            "icono_github": "1",
+            "icono_web": "1",
+            "icono_email": "1",
+            "accion": "guardar",
+        }
+        response = self.client.post(
+            "/panel/correo/firma/", payload, HTTP_X_REQUESTED_WITH="fetch"
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.json()["html"]
+        posiciones = [
+            html.index(f"icono-{tipo}")
+            for tipo in ("email", "linkedin", "github", "web")
+        ]
+        self.assertEqual(posiciones, sorted(posiciones))
+        firma = FirmaCorreo.objects.get()
+        self.assertEqual(
+            [e["texto"] for e in firma.enlaces_validos()],
+            ["Contacto", "LinkedIn", "GitHub", "Web"],
+        )
 
     def test_signature_rendered_after_sanitized_body(self):
         FirmaCorreo.objects.create(

@@ -914,6 +914,19 @@
   font-size: var(--text-sm);
 }
 .firma-icons-row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.firma-links-hint { margin: 0; font-size: var(--text-sm); }
+.firma-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: var(--rule-hair) dashed var(--color-rule);
+}
+.firma-link-row:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.firma-link-fields { flex: 1; }
+.firma-link-order { display: flex; justify-content: flex-end; gap: 6px; }
+.firma-order-btn { min-width: 40px; min-height: 34px; padding: 2px 10px; }
+.firma-order-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 
 .draft-attachments { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .draft-attachments[hidden] { display: none; }
