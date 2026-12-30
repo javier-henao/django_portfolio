@@ -7,6 +7,7 @@ from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.models.fields import CharField, URLField
 from django.db.models.fields.files import ImageField
+from django.utils import timezone
 from django.utils.text import slugify
 
 TRAINING_RESOURCE_MAX_MB = 25
@@ -470,6 +471,65 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} <{self.email}>"
+
+
+class VisitaPublica(models.Model):
+    """Visita anónima a una página pública, visible solo en el panel privado.
+
+    No guarda IP ni User-Agent completos: solo un hash diario (HMAC-SHA256)
+    para contar visitantes únicos del día, la ruta pública sin query string y
+    país/ciudad/región tomados de las cabeceras de Cloudflare si están
+    disponibles.
+    """
+
+    visitado_en = models.DateTimeField(
+        "visitado en", default=timezone.now, db_index=True
+    )
+    ruta = models.CharField("ruta", max_length=255)
+    pais_codigo = models.CharField(
+        "código de país", max_length=2, blank=True, default=""
+    )
+    pais_nombre = models.CharField("país", max_length=120, blank=True, default="")
+    ciudad = models.CharField("ciudad", max_length=120, blank=True, default="")
+    region = models.CharField("región", max_length=120, blank=True, default="")
+    visitante_hash = models.CharField(
+        "hash de visitante", max_length=64, blank=True, default="", db_index=True
+    )
+
+    class Meta:
+        ordering = ["-visitado_en", "-id"]
+        verbose_name = "visita pública"
+        verbose_name_plural = "visitas públicas"
+        indexes = [
+            models.Index(
+                fields=["pais_codigo", "ciudad"], name="portfolio_visita_geo_idx"
+            ),
+            models.Index(
+                fields=["visitado_en", "visitante_hash"],
+                name="portfolio_visita_uni_idx",
+            ),
+        ]
+
+    def __str__(self):
+        ubicacion = ", ".join(p for p in (self.ciudad, self.pais_nombre) if p)
+        return f"{self.ruta} · {ubicacion or 'sin ubicación'} · {self.visitado_en:%d/%m/%Y %H:%M}"
+
+    @property
+    def pais_legible(self) -> str:
+        return self.pais_nombre or self.pais_codigo or "No disponible"
+
+    @property
+    def ciudad_legible(self) -> str:
+        partes = [p for p in (self.ciudad, self.region) if p]
+        return ", ".join(partes) if partes else "No disponible"
+
+    @property
+    def ubicacion_legible(self) -> str:
+        partes = [self.ciudad]
+        if self.pais_legible != "No disponible":
+            partes.append(self.pais_legible)
+        partes = [p for p in partes if p]
+        return ", ".join(partes) if partes else "No disponible"
 
 
 class Experience(models.Model):

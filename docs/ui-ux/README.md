@@ -10,7 +10,7 @@ componentes, accesibilidad y gobernanza.
 
 | Documento | Qué contiene |
 |---|---|
-| [`principios.md`](principios.md) | Principios UX, perfiles, tareas y métricas de experiencia sin rastreo |
+| [`principios.md`](principios.md) | Principios UX, perfiles, tareas y métricas de experiencia sin rastreo de terceros |
 | [`mapa-informacion.md`](mapa-informacion.md) | Mapa de rutas públicas y privadas, navegación, filtros y flujos críticos |
 | [`voz-y-tono.md`](voz-y-tono.md) | Voz, patrones de microcopy y mensajes clave en español e inglés |
 | [`componentes.md`](componentes.md) | Catálogo de componentes con anatomía, estados y accesibilidad |

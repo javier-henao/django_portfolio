@@ -1162,6 +1162,89 @@
 .panel-quick-links li:first-child a { border-top: 0; }
 .panel-quick-links a:hover { color: var(--color-accent-text); }
 
+/* Visitas públicas (panel privado) */
+.visitas-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.visitas-metric { padding: 14px 16px; }
+.visitas-metric dt {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.visitas-metric dd {
+  margin: 4px 0 0;
+  color: var(--color-ink);
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.visitas-mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 10px;
+}
+.visitas-mini dt {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.visitas-mini dd {
+  margin: 2px 0 0;
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.visitas-ultima { margin: 0; overflow-wrap: anywhere; }
+.visitas-table-wrap { overflow-x: auto; }
+.visitas-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.visitas-table th {
+  padding: 8px 10px;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.visitas-table td {
+  padding: 10px;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.visitas-table tbody tr:first-child td { border-top: 0; }
+.visitas-fecha { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.visitas-table code { font-family: var(--font-mono); font-size: 0.9em; }
+.visitas-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.visitas-rank { list-style: none; margin: 0; padding: 0; }
+.visitas-rank li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+.visitas-rank li:first-child { border-top: 0; padding-top: 0; }
+.visitas-rank span { overflow-wrap: anywhere; }
+.visitas-rank strong { color: var(--color-ink); font-weight: 400; font-variant-numeric: tabular-nums; }
+.visitas-privacidad { margin-top: 18px; }
+
 /* Responsive */
 @media (max-width: 60rem) {
   .panel-grid-2,

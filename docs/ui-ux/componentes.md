@@ -45,6 +45,7 @@ Todos los componentes respetan foco visible (`:focus-visible`), contraste AA y
 | Etiquetas / chips | `.label-chip`, `.label-dot`, `.label-checks` | normal, seleccionada | Texto + punto de color; checkboxes reales. |
 | Timeline de correo | `.email-timeline` | paso pendiente, info, ok, error | Lista semántica; estado con texto e icono, no solo color. |
 | Cuota | `.quota-*` | ok, aviso, crítico, agotado | Valores numéricos con `tabular-nums`; estado con texto; enlace para actualizar. |
+| Visitas | `.visitas-metrics`, `.visitas-mini`, `.visitas-table`, `.visitas-rank`, `.panel-tabs` | vacío, con datos, filtros, paginado | Solo panel privado; `dl` con contadores `tabular-nums`, tabla con `caption` y `scope="col"`, enlaces de periodo con `aria-current="page"`, nota de privacidad y retención visible. |
 | Firma de correo | `.signature-preview`, `.signature-canvas` | preview, guardada, oculta | Vista previa en vivo; iconos PNG con `alt`; reordenar enlaces con ↑/↓ y estado `aria-live`. |
 | Archivos y adjuntos | `.attachment-list`, `.attachment-item`, `.attach-box` | vacío, cargado, error, analizado | Tamaño permitido visible; nombre del archivo escapado; análisis determinista; descargas auditadas. |
 | Tabs | `.panel-tabs`, `.panel-tab`, `.is-active` | activa, inactiva, hover, focus | Enlaces reales con `aria-current="page"`; no sustituyen la acción primaria. |

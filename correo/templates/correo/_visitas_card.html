@@ -1,0 +1,17 @@
+<section class="panel-card" aria-labelledby="hoy-visitas" data-visitas>
+  <div class="panel-card-head">
+    <h2 id="hoy-visitas">Visitas</h2>
+    <a class="panel-link" href="{% url 'correo:visitas' %}">Ver detalle →</a>
+  </div>
+  <dl class="visitas-mini">
+    <div><dt>Visitas hoy</dt><dd>{{ resumen_visitas.hoy }}</dd></div>
+    <div><dt>Únicos hoy</dt><dd>{{ resumen_visitas.unicos_hoy }}</dd></div>
+    <div><dt>Últimos 7 días</dt><dd>{{ resumen_visitas.ultimos_7 }}</dd></div>
+    <div><dt>Total</dt><dd>{{ resumen_visitas.total }}</dd></div>
+  </dl>
+  {% if resumen_visitas.ultima %}
+  <p class="panel-muted visitas-ultima">Última visita: {{ resumen_visitas.ultima.visitado_en|date:"d/m/Y H:i" }} · {{ resumen_visitas.ultima.ubicacion_legible }}</p>
+  {% else %}
+  <p class="panel-muted">Aún no hay visitas registradas en páginas públicas.</p>
+  {% endif %}
+</section>

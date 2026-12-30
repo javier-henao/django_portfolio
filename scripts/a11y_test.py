@@ -45,6 +45,7 @@ PUBLIC_PAGES_EN = ["/en/", "/en/perfil/", "/en/contacto/"]
 PUBLIC_MOBILE_PAGES = ["/", "/contacto/"]
 PANEL_PAGES = [
     "/panel/",
+    "/panel/visitas/",
     "/panel/contactos/",
     "/panel/contactos/nuevo/",
     "/panel/tareas/",
@@ -54,7 +55,7 @@ PANEL_PAGES = [
 ]
 PANEL_MOBILE_PAGES = ["/panel/", "/panel/contactos/nuevo/"]
 OVERFLOW_PUBLIC = ["/", "/contacto/", "/proyectos/"]
-OVERFLOW_PANEL = ["/panel/", "/panel/calendario/"]
+OVERFLOW_PANEL = ["/panel/", "/panel/visitas/", "/panel/calendario/"]
 VIEWPORTS = [
     ("320", 320, 800),
     ("390", 390, 844),

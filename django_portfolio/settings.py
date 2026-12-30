@@ -112,6 +112,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "portfolio.middleware.RegistroVisitasMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
@@ -284,6 +285,8 @@ PRIVATE_MAIL_MAX_BYTES = int(
     os.getenv("PRIVATE_MAIL_MAX_BYTES", str(10 * 1024 * 1024))
 )
 PRIVATE_MAIL_RETENTION_DAYS = int(os.getenv("PRIVATE_MAIL_RETENTION_DAYS", "30"))
+# Retención de visitas públicas agregadas en el panel (días).
+VISITAS_RETENCION_DIAS = int(os.getenv("VISITAS_RETENCION_DIAS", "90"))
 
 # Acceso privado: misma cuenta de superusuario y límite de intentos (django-axes)
 LOGIN_URL = "/panel/login/"

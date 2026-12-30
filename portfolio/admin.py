@@ -15,6 +15,7 @@ from .models import (
     TrainingResource,
     TrainingTopic,
     TrainingVideo,
+    VisitaPublica,
 )
 
 admin.site.site_header = "Portafolio"
@@ -392,3 +393,31 @@ class TrainingVideoAdmin(admin.ModelAdmin):
         ),
         ("English", {"fields": ("title_en", "summary_en")}),
     )
+
+
+@admin.register(VisitaPublica)
+class VisitaPublicaAdmin(admin.ModelAdmin):
+    """Solo lectura: las visitas se consultan en el panel privado."""
+
+    list_display = ("visitado_en", "ruta", "pais_nombre", "ciudad", "region")
+    list_filter = ("pais_nombre",)
+    search_fields = ("ruta", "pais_nombre", "ciudad", "region")
+    readonly_fields = (
+        "visitado_en",
+        "ruta",
+        "pais_codigo",
+        "pais_nombre",
+        "ciudad",
+        "region",
+        "visitante_hash",
+    )
+    date_hierarchy = "visitado_en"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

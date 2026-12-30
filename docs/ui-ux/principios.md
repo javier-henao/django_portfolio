@@ -41,8 +41,10 @@ siempre valida permisos y datos.
 
 ## Métricas de experiencia
 
-Sin analítica ni rastreadores de usuarios. Se usan métricas de calidad
-verificables en CI y revisión manual:
+Sin analítica de terceros ni cookies de rastreo. Las visitas públicas se
+registran en PostgreSQL de primera parte (ruta, fecha/hora, país/ciudad de
+Cloudflare y hash diario, sin IP ni User-Agent completos) y solo se ven en
+`/panel/visitas/`. Las métricas de calidad se verifican en CI y revisión manual:
 
 | Métrica | Objetivo | Cómo se comprueba |
 |---|---|---|
@@ -55,6 +57,8 @@ verificables en CI y revisión manual:
 | Core Web Vitals | LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms (móvil) | Comprobación local documentada con Lighthouse; no bloquea CI |
 | Defectos de accesibilidad manuales | 0 abiertos por release | Checklist de `accesibilidad-qa.md` |
 
-No se inventan métricas de negocio (conversiones, clientes, testimonios). Si en
-el futuro se añade analítica, debe ser opcional, con consentimiento y sin datos
-personales en URLs.
+No se inventan métricas de negocio (conversiones, clientes, testimonios). Las
+visitas públicas son la única medición de tráfico: no hay scripts de terceros,
+no se guardan IP ni User-Agent completos y la retención es de 90 días por
+defecto (`VISITAS_RETENCION_DIAS`, comando `limpiar_visitas`). No se incluyen
+datos sensibles ni query strings en las rutas registradas.

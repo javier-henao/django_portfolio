@@ -6,6 +6,7 @@ app_name = "correo"
 
 urlpatterns = [
     path("", views.hoy, name="hoy"),
+    path("visitas/", views.visitas, name="visitas"),
     path("login/", views.PanelLoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("sesion/extender/", views.extender_sesion, name="extender_sesion"),

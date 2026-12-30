@@ -51,7 +51,7 @@ reducido, sin depender de un ratón ni de animaciones.
   formularios, ocultación/reactivación, auditoría y estilos (`tests_a11y.py`,
   `tests_audit.py`, `tests_ocultos.py`).
 - `scripts/a11y_test.py` (Playwright + axe-core): escanea rutas públicas ES/EN,
-  login y panel privado (con superusuario temporal) en escritorio y móvil;
+  login, panel privado y `/panel/visitas/` (con superusuario temporal) en escritorio y móvil;
   falla con violaciones `serious` o `critical`; comprueba ausencia de scroll
   horizontal, foco de confirmación, aviso de sesión, `prefers-reduced-motion`
   y zoom.
@@ -81,7 +81,8 @@ reducido, sin depender de un ratón ni de animaciones.
 
 ## Core Web Vitals (comprobación local)
 
-Sin analítica ni rastreo de usuarios, la comprobación de rendimiento es local y
+Sin analítica de terceros ni rastreo de usuarios (solo el registro propio de
+visitas descrito en `decisiones.md`), la comprobación de rendimiento es local y
 no bloquea CI:
 
 ```bash

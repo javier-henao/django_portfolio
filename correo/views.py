@@ -30,6 +30,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import analysis, contadores, mime, quota, resend_client, selectors
+from . import visitas as visitas_panel
 from .forms import ContactoForm, EventoForm, TareaForm
 from .models import AdjuntoEntrante, BorradorCorreo, Contacto, EventoCalendario, Tarea
 from .resend_client import ResendError
@@ -245,7 +246,22 @@ def hoy(request):
         mail_configurado=client.configured,
         mail_error=mail_error,
         hay_correo_no_leido=any(not t.get("read") for t in threads),
+        resumen_visitas=visitas_panel.resumen_hoy(),
     )
+
+
+@superuser_required
+def visitas(request):
+    """Panel privado de visitas públicas (contador, ubicación y fecha/hora)."""
+    periodo = request.GET.get("periodo", "7")
+    if periodo not in visitas_panel.PERIODOS:
+        periodo = "7"
+    try:
+        pagina = max(1, int(request.GET.get("pagina", "1")))
+    except (TypeError, ValueError):
+        pagina = 1
+    contexto = visitas_panel.contexto_panel(periodo=periodo, pagina=pagina)
+    return _panel(request, "correo/visitas.html", "visitas", **contexto)
 
 
 # ---------------------------------------------------------------------------

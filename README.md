@@ -325,6 +325,18 @@ correos (los borradores se cuentan desde la base local).
   alimentado por el formulario de contacto, los envíos del panel y el webhook
   `inbox.email.received`. Límites configurables con `RESEND_DAILY_LIMIT` y
   `RESEND_MONTHLY_LIMIT`.
+- **Visitas (`/panel/visitas/`):** visible solo en el panel privado. Muestra
+  contador de visitas y visitantes únicos del día, últimos 7/30 días, total,
+  países y ciudades principales y una tabla paginada con fecha/hora, país,
+  ciudad/región y página pública visitada (filtros `7/30/90/todo`). Un
+  middleware de primera parte registra solo páginas HTML públicas `GET`
+  exitosas (excluye panel, admin, estáticos, salud, bots, prefetch y al
+  superusuario) con la ruta sin query string, fecha/hora, país/ciudad de las
+  cabeceras de Cloudflare y un hash diario HMAC para únicos; **no guarda IP ni
+  User-Agent completos, no usa cookies ni servicios de terceros**. Se muestra
+  también una tarjeta resumen en **Hoy**. Para ciudad/región hay que activar en
+  Cloudflare **Managed Transform → Add visitor location headers**; `CF-IPCountry`
+  suele llegar automáticamente. Sin cabecera se muestra «No disponible».
 - **Archivos (`/panel/archivos/`):** análisis determinista sin IA de PDF,
   DOCX, XLSX, PPTX, CSV, texto, imágenes, ZIP e ICS: metadatos, extracción de
   texto, tablas, lista de ZIP y avisos (ejecutables, macros, PDF cifrados,
@@ -343,7 +355,8 @@ correos (los borradores se cuentan desde la base local).
   servidor), `RESEND_INBOX_ID`, `MAIL_INBOUND_SECRET`,
   `RESEND_WEBHOOK_SECRET`; opcionales `RESEND_INBOX_ADDRESS`,
   `RESEND_DAILY_LIMIT`, `RESEND_MONTHLY_LIMIT`, `PRIVATE_MAIL_MAX_BYTES`
-  (10 MiB) y `PRIVATE_MAIL_RETENTION_DAYS` (30).
+  (10 MiB), `PRIVATE_MAIL_RETENTION_DAYS` (30), `VISITAS_RETENCION_DIAS` (90)
+  y `SESSION_WARN_SECONDS` (60).
 - **Configuración externa:** pasos detallados en
   [`cloudflare/email-worker/README.md`](cloudflare/email-worker/README.md)
   (Inbox de Resend en modo forwarding, clave Full access, Worker de Cloudflare
@@ -354,7 +367,9 @@ correos (los borradores se cuentan desde la base local).
   público; no se sirven sin sesión de superusuario.
 - **Limpieza:** `python manage.py limpiar_correo_privado --dias 30` borra las
   copias locales y adjuntos antiguos (no toca Resend ni tu correo personal).
-  Puede programarse como cron en Railway o ejecutarse desde `railway ssh`.
+  `python manage.py limpiar_visitas` aplica la retención de `VisitaPublica`
+  (90 días por defecto; `--dias N` para cambiarla). Pueden programarse como
+  cron en Railway o ejecutarse desde `railway ssh`.
 
 ### Idiomas (ES / EN)
 
@@ -507,7 +522,8 @@ de [`DESIGN.md`](DESIGN.md) y el contexto de [`PRODUCT.md`](PRODUCT.md).
   320–1440 px, zoom 200 %, movimiento reducido, confirmación y aviso de sesión.
   CI falla ante violaciones `serious`/`critical`. Core Web Vitals/Lighthouse se
   revisan en local según [`docs/ui-ux/accesibilidad-qa.md`](docs/ui-ux/accesibilidad-qa.md);
-  no se añade analítica ni rastreo de usuarios.
+  sin analítica de terceros ni rastreo: solo el registro propio de visitas
+  descrito arriba, visible en el panel privado.
 
 ### Diagnóstico
 

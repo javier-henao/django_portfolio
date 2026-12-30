@@ -26,7 +26,8 @@ con `aria-current="page"`.
 | Ruta | Función | Acceso |
 |---|---|---|
 | `/panel/login/` | Acceso de superusuario; aviso de bloqueo o sesión expirada | Público (noindex) |
-| `/panel/` | Hoy: correo reciente, cuota, tareas y eventos | Superusuario |
+| `/panel/` | Hoy: correo reciente, cuota, tarjeta de visitas, tareas y eventos | Superusuario |
+| `/panel/visitas/` | Visitas públicas: contadores, únicos del día, países/ciudades y tabla por periodo (`7/30/90/todo`) | Superusuario |
 | `/panel/correo/` | Bandeja: carpetas, etiquetas, búsqueda y filtros en URL | Superusuario |
 | `/panel/correo/hilo/<id>/` | Hilo, línea de tiempo, acciones y etiquetas | Superusuario |
 | `/panel/correo/redactar/` (y responder/reenviar) | Compositor, firma, adjuntos, borrador automático | Superusuario |

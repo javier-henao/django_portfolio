@@ -33,6 +33,7 @@
       </a>
       <nav class="panel-nav" aria-label="Secciones del panel">
         <a href="{% url 'correo:hoy' %}"{% if panel_active == "hoy" %} aria-current="page"{% endif %}>Hoy</a>
+        <a href="{% url 'correo:visitas' %}"{% if panel_active == "visitas" %} aria-current="page"{% endif %}>Visitas</a>
         <a href="{% url 'correo:bandeja' %}"{% if panel_active == "correo" %} aria-current="page"{% endif %}>Correo</a>
         <a href="{% url 'correo:calendario' %}"{% if panel_active == "calendario" %} aria-current="page"{% endif %}>Calendario</a>
         <a href="{% url 'correo:contactos' %}"{% if panel_active == "contactos" %} aria-current="page"{% endif %}>Contactos</a>
